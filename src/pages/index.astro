@@ -57,6 +57,8 @@ const faqs = [
   { c: 'tools', q: 'Do I need a new WhatsApp number?', a: 'Not necessarily. Your current number may need registering on the WhatsApp Business Platform. We explain what changes before anything is switched over.' },
   { c: 'tools', q: 'Can it tell customers how much they will save?', a: 'No. Savings depend on usage, exports, the buyback rate and the tariff, and all of these change. The tools explain the factors. They never promise a number.' },
   { c: 'data', q: 'Where is customer information kept?', a: 'In a database set up for your company. We do not sell it or use it for anyone else.' },
+  { c: 'data', q: 'Do you need my DISCO portal passwords?', a: 'No. To start, you send a few sample inquiries with customer names and numbers removed. We never ask for portal passwords, and your team stays in charge of every filing.' },
+  { c: 'tools', q: 'Can I stop whenever I want?', a: 'Yes. Start with one tool, review it together, then keep it, change it or stop. You can also ask us to delete your company’s data.' },
   { c: 'money', q: 'How much does it cost?', a: 'It depends on the tools and how many inquiries you get. Message us for a written price, including the expected Meta fees.' },
 ];
 
@@ -192,24 +194,37 @@ const schema = [
 
   <section class="band faq" aria-labelledby="faq-h">
     <div class="wrap faq-grid">
-      <div class="head">
-        <p class="kicker">Questions</p>
-        <h2 id="faq-h">Common questions.</h2>
-        <div class="pills" role="group" aria-label="Filter questions" data-pills hidden>
-          <button type="button" class="pillb" data-cat="all" aria-pressed="true">All</button>
-          <button type="button" class="pillb" data-cat="tools" aria-pressed="false">The tools</button>
-          <button type="button" class="pillb" data-cat="money" aria-pressed="false">Fees</button>
-          <button type="button" class="pillb" data-cat="data" aria-pressed="false">Data</button>
+      <div class="faq-side">
+        <div class="head">
+          <p class="kicker">Questions</p>
+          <h2 id="faq-h">Common questions.</h2>
         </div>
-        <a class="btn btn-wa" href={wa('Hi Dhoopworks, I have a question that is not on your website.')} target="_blank" rel="noopener"><Icon name="chat" />Ask something else</a>
+        <div class="faq-tools" data-faq-tools hidden>
+          <label class="search"><span class="sr">Search the questions</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="search" placeholder="Search, for example fees" data-faq-search autocomplete="off" />
+          </label>
+          <div class="pills" role="group" aria-label="Filter questions" data-pills>
+            <button type="button" class="pillb" data-cat="all" aria-pressed="true">All</button>
+            <button type="button" class="pillb" data-cat="tools" aria-pressed="false">The tools</button>
+            <button type="button" class="pillb" data-cat="money" aria-pressed="false">Fees</button>
+            <button type="button" class="pillb" data-cat="data" aria-pressed="false">Data</button>
+          </div>
+        </div>
+        <div class="ask-card">
+          <strong>Not on the list?</strong>
+          <span>Ask us directly. We reply on WhatsApp, and if the answer is “this will not work for you”, we say so.</span>
+          <a class="btn btn-wa" href={wa('Hi Dhoopworks, I have a question that is not on your website.')} target="_blank" rel="noopener"><Icon name="chat" />Ask on WhatsApp</a>
+        </div>
       </div>
-      <div class="faq-list">
-        {faqs.map((f) => (
+      <div class="faq-list" data-faq-list>
+        {faqs.map((f, i) => (
           <details data-cat={f.c}>
-            <summary><span>{f.q}</span><i aria-hidden="true"></i></summary>
+            <summary><b aria-hidden="true">{String(i + 1).padStart(2, '0')}</b><span>{f.q}</span><i aria-hidden="true"></i></summary>
             <p>{f.a}</p>
           </details>
         ))}
+        <p class="none" data-faq-none hidden>No question matches that. <a href={wa('Hi Dhoopworks, I have a question that is not on your website.')} target="_blank" rel="noopener">Ask us on WhatsApp</a>.</p>
       </div>
     </div>
   </section>
@@ -298,33 +313,54 @@ const schema = [
 
   .faq { background: var(--day-2); }
   .faq-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(1rem, 0.5rem + 4vw, 5rem); align-items: start; }
+  .faq-side { display: grid; gap: 1.3rem; align-content: start; position: sticky; top: 100px; }
   .faq .head { justify-items: start; margin-bottom: 0; }
   .faq .head h2 { font-size: var(--s3); }
+  .faq-tools { display: grid; gap: 0.9rem; }
+  .faq-tools[hidden] { display: none; }
+  .search { position: relative; display: block; color: var(--ink-3); }
+  .search svg { position: absolute; left: 14px; top: 50%; translate: 0 -50%; }
+  .search input { width: 100%; min-height: 48px; border-radius: 14px; border: 0; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); padding: 0 1rem 0 42px; font: 500 1rem var(--f); color: var(--ink); transition: box-shadow .2s; }
+  .search input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 5px rgba(255, 176, 0, 0.3); }
   .pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .pills[hidden] { display: none; }
-  :global(.js) .pills { display: flex; }
-  .pillb { font: 600 var(--s-1)/1 var(--f); min-height: 40px; padding: 0 1rem; border-radius: 99px; border: 0; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); cursor: pointer; transition: background 0.3s, color 0.3s; }
-  .pillb:hover { background: rgba(10, 19, 48, 0.06); }
+  .pillb { font: 600 var(--s-1)/1 var(--f); min-height: 40px; padding: 0 1rem; border-radius: 99px; border: 0; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); cursor: pointer; transition: background 0.3s, color 0.3s, transform .3s var(--ease); }
+  .pillb:hover { transform: translateY(-2px); }
   .pillb[aria-pressed='true'] { background: var(--ink); color: #fff; box-shadow: none; }
-  .faq-list { display: grid; gap: 0.6rem; }
-  details { background: #fff; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 0.3s; }
+  .ask-card { display: grid; gap: 0.7rem; justify-items: start; padding: 1.3rem 1.4rem; border-radius: 20px; background: var(--ink); color: #d3dbf1; line-height: 1.45; }
+  .ask-card strong { color: #fff; font: 700 var(--s1)/1.2 var(--fd); }
+  .faq-list { display: grid; gap: 0.7rem; }
+  details { background: #fff; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .3s, translate .3s var(--ease); position: relative; overflow: clip; }
+  details:hover { translate: 0 -2px; }
   details[hidden] { display: none; }
-  details[open] { box-shadow: inset 0 0 0 1.5px var(--ink); }
-  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.15rem 1.4rem; font: 650 var(--s1)/1.25 var(--fd); letter-spacing: -0.02em; }
+  details[open] { box-shadow: inset 0 0 0 1.5px var(--ink), 0 16px 32px -18px rgba(10, 19, 48, .35); }
+  details::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--sun); transform: scaleY(0); transform-origin: top; transition: transform .45s var(--ease); }
+  details[open]::before { transform: none; }
+  summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; padding: 1.2rem 1.4rem; font: 650 var(--s1)/1.25 var(--fd); letter-spacing: -0.02em; min-height: 64px; }
+  summary:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; border-radius: 18px; }
+  summary b { font: 500 .78rem var(--fm, monospace); color: var(--ink-3); letter-spacing: .04em; }
   summary::-webkit-details-marker { display: none; }
-  summary i { flex: none; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-2); position: relative; transition: transform 0.4s var(--ease), background 0.3s; }
+  summary i { flex: none; width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-2); position: relative; transition: transform 0.4s var(--ease), background 0.3s; }
   summary i::before, summary i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; background: var(--ink); }
   summary i::after { transform: rotate(90deg); transition: transform 0.4s var(--ease); }
   details[open] summary i { background: var(--sun); transform: rotate(180deg); }
   details[open] summary i::after { transform: none; }
-  details p { padding: 0 1.4rem 1.4rem; color: var(--ink-2); max-width: 62ch; }
+  details p { padding: 0 1.4rem 1.5rem calc(1.4rem + 2.4rem); color: var(--ink-2); max-width: 64ch; line-height: 1.6; }
+  .none { padding: 1.2rem 1.4rem; color: var(--ink-2); }
+  .none a { text-decoration: underline; font-weight: 600; }
+  @supports (interpolate-size: allow-keywords) {
+    :global(:root) { interpolate-size: allow-keywords; }
+    details::details-content { block-size: 0; overflow: clip; transition: block-size .45s var(--ease), content-visibility .45s allow-discrete; }
+    details[open]::details-content { block-size: auto; }
+  }
+  @media (max-width: 900px) { .faq-side { position: static; } details p { padding-left: 1.4rem; } }
+  @media (prefers-reduced-motion: reduce) { details, details::before, details::details-content { transition: none; } }
   @media (max-width: 900px) { .faq-grid { grid-template-columns: 1fr; } }
 
   .contact { background: var(--day); }
   .flow { list-style: none; display: flex; flex-wrap: wrap; gap: 0.8rem 1.6rem; margin: -1.4rem 0 2rem; }
   .flow li { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 600; color: var(--ink-2); }
   .flow .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: var(--ink); font-size: 0.85rem; }
-  .c-card { background: var(--day-2); border-radius: 26px; padding: clamp(1.3rem, 1rem + 2vw, 2.6rem); box-shadow: inset 0 0 0 1px var(--line); }
+  .c-card { min-width: 0; }
   .c-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(1.6rem, 1rem + 3vw, 4rem); align-items: start; }
   .c-side .head { margin-bottom: 1.6rem; }
   .next { list-style: none; display: grid; gap: 1.1rem; }

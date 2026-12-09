@@ -85,15 +85,29 @@ if (matchMedia('(hover: hover)').matches) {
   }, { passive: true }));
 }
 
-// FAQ filter
-const pills = $('[data-pills]');
-if (pills) {
-  pills.hidden = false;
-  pills.addEventListener('click', (e) => {
+// FAQ: category pills and search work together
+const faqTools = $('[data-faq-tools]');
+if (faqTools) {
+  faqTools.hidden = false;
+  const input = $('[data-faq-search]');
+  const none = $('[data-faq-none]');
+  let cat = 'all';
+  const apply = () => {
+    const q = (input?.value || '').trim().toLowerCase();
+    let shown = 0;
+    $$('details[data-cat]').forEach((d) => {
+      const ok = (cat === 'all' || d.dataset.cat === cat) && (!q || d.textContent.toLowerCase().includes(q));
+      d.hidden = !ok; if (ok) shown++;
+    });
+    if (none) none.hidden = shown > 0;
+  };
+  $('[data-pills]')?.addEventListener('click', (e) => {
     const b = e.target.closest('[data-cat]'); if (!b) return;
-    $$('[data-cat]', pills).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    $$('details[data-cat]').forEach((d) => { d.hidden = b.dataset.cat !== 'all' && d.dataset.cat !== b.dataset.cat; });
+    cat = b.dataset.cat;
+    $$('[data-cat]', faqTools).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    apply();
   });
+  input?.addEventListener('input', apply);
 }
 
 // Journey: first step on, plain list when motion is off

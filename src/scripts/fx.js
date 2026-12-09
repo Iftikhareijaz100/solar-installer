@@ -9,7 +9,9 @@ const root = document.documentElement;
 
 // Smooth scroll
 if (!reduced) {
+  const y0 = window.scrollY;
   const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.95, anchors: false });
+  if (y0 > 0) { lenis.scrollTo(y0, { immediate: true, force: true }); window.scrollTo(0, y0); }
   root.classList.add('lenis', 'lenis-smooth');
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));

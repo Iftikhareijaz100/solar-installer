@@ -2,134 +2,186 @@
 import Icon from './Icons.astro';
 import { wa } from '../site.js';
 const { id = 'contact-form' } = Astro.props;
+const sizes = ['Just me', '2–5 people', '6–20 people', 'More than 20'];
+const needs = ['WhatsApp inquiries', 'Quotations', 'Net billing files', 'After-sales and warranty', 'Not sure yet'];
 ---
 <form class="cform" id={id} action="/api/contact" method="post" novalidate>
-  <div class="row two">
-    <div class="field">
-      <label for={`${id}-name`}>Your name</label>
-      <input id={`${id}-name`} name="name" autocomplete="name" required maxlength="80" />
+  <div class="form-top"><b>Tell us about your company</b><span>About one minute. We reply on WhatsApp.</span></div>
+  <div class="body">
+    <div class="row two">
+      <div class="field"><label for={`${id}-name`}>Your name</label><input id={`${id}-name`} name="name" autocomplete="name" required maxlength="80" aria-describedby={`${id}-name-e`} /><small class="e" id={`${id}-name-e`}></small></div>
+      <div class="field"><label for={`${id}-company`}>Company name</label><input id={`${id}-company`} name="company" autocomplete="organization" required maxlength="120" aria-describedby={`${id}-company-e`} /><small class="e" id={`${id}-company-e`}></small></div>
     </div>
+    <div class="row two">
+      <div class="field"><label for={`${id}-phone`}>WhatsApp number</label><input id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="03xx xxxxxxx" required maxlength="20" aria-describedby={`${id}-phone-e`} /><small class="e" id={`${id}-phone-e`}></small></div>
+      <div class="field"><label for={`${id}-city`}>City</label><input id={`${id}-city`} name="city" autocomplete="address-level2" required maxlength="60" aria-describedby={`${id}-city-e`} /><small class="e" id={`${id}-city-e`}></small></div>
+    </div>
+
+    <fieldset class="chips"><legend>Team size <span class="opt">(optional)</span></legend>
+      <div class="chipset">{sizes.map((v) => <label class="chip"><input type="radio" name="team_size" value={v} /><span>{v}</span></label>)}</div>
+    </fieldset>
+    <fieldset class="chips"><legend>Most urgent problem <span class="opt">(optional)</span></legend>
+      <div class="chipset">{needs.map((v) => <label class="chip"><input type="radio" name="interest" value={v} /><span>{v}</span></label>)}</div>
+    </fieldset>
+
     <div class="field">
-      <label for={`${id}-company`}>Company name</label>
-      <input id={`${id}-company`} name="company" autocomplete="organization" required maxlength="120" />
+      <label for={`${id}-msg`}>Anything we should know? <span class="opt">(optional)</span></label>
+      <textarea id={`${id}-msg`} name="message" rows="3" maxlength="2000"></textarea>
+    </div>
+    <div class="hp" aria-hidden="true"><label for={`${id}-web`}>Leave this empty</label><input id={`${id}-web`} name="website" tabindex="-1" autocomplete="off" /></div>
+    <input type="hidden" name="started" value="" />
+    <label class="consent">
+      <input type="checkbox" name="consent" value="yes" required />
+      <i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
+      <span>You can contact me on WhatsApp or phone about this request. I have read the <a href="/privacy">privacy page</a>.</span>
+    </label>
+    <small class="e consent-e" data-consent-e></small>
+    <div class="actions">
+      <button class="btn send" type="submit"><span class="lbl">Send</span><Icon name="arrow" /><i class="spin" aria-hidden="true"></i></button>
+      <span class="or">or</span>
+      <a class="btn btn-wa" href={wa()} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
+    </div>
+    <p class="status" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="done" hidden tabindex="-1">
+    <svg class="tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="#1f9d55" stroke-width="3"/><path d="M15 27l8 8 14-16" fill="none" stroke="#1f9d55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h3 data-done-title>Thank you. We have your message.</h3>
+    <p>We will reply on WhatsApp. If this is not a fit for your company, we will tell you plainly.</p>
+    <div class="d-actions">
+      <a class="btn btn-wa" data-done-wa href={wa()} target="_blank" rel="noopener"><Icon name="chat" />Message us now</a>
+      <button class="btn-ghost" type="button" data-again>Send another</button>
     </div>
   </div>
-  <div class="row two">
-    <div class="field">
-      <label for={`${id}-phone`}>WhatsApp number</label>
-      <input id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="03xx xxxxxxx" required maxlength="20" />
-    </div>
-    <div class="field">
-      <label for={`${id}-city`}>City</label>
-      <input id={`${id}-city`} name="city" autocomplete="address-level2" required maxlength="60" />
-    </div>
-  </div>
-  <div class="row two">
-    <div class="field">
-      <label for={`${id}-size`}>Team size</label>
-      <select id={`${id}-size`} name="team_size">
-        <option value="">Choose one</option>
-        <option>Just me</option>
-        <option>2–5 people</option>
-        <option>6–20 people</option>
-        <option>More than 20</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for={`${id}-interest`}>Most urgent problem</label>
-      <select id={`${id}-interest`} name="interest">
-        <option value="">Choose one</option>
-        <option>WhatsApp inquiries</option>
-        <option>Quotations</option>
-        <option>Net billing files</option>
-        <option>After-sales and warranty</option>
-        <option>Not sure yet</option>
-      </select>
-    </div>
-  </div>
-  <div class="field">
-    <label for={`${id}-msg`}>Anything we should know? <span class="opt">(optional)</span></label>
-    <textarea id={`${id}-msg`} name="message" rows="4" maxlength="2000"></textarea>
-  </div>
-  <div class="hp" aria-hidden="true">
-    <label for={`${id}-web`}>Leave this empty</label>
-    <input id={`${id}-web`} name="website" tabindex="-1" autocomplete="off" />
-  </div>
-  <input type="hidden" name="started" value="" />
-  <label class="consent">
-    <input type="checkbox" name="consent" value="yes" required />
-    <span>You can contact me on WhatsApp or phone about this request. I have read the <a href="/privacy">privacy page</a>.</span>
-  </label>
-  <div class="actions">
-    <button class="btn" type="submit">Send <Icon name="arrow" /></button>
-    <span class="or">or</span>
-    <a class="btn btn-wa" href={wa()} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
-  </div>
-  <p class="status" role="status" aria-live="polite"></p>
 </form>
 
 <style>
-  .cform { display: grid; gap: 1.1rem; }
+  .cform { display: grid; border-radius: 22px; overflow: clip; background: var(--day-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .form-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.3rem 1rem; padding: 1.1rem clamp(1.2rem, 1rem + 1.6vw, 2.2rem); background: var(--ink); color: #fff; }
+  .form-top b { font: 700 var(--s1)/1.2 var(--fd); letter-spacing: -0.02em; }
+  .form-top span { color: #c4cde6; font-size: var(--s-1); }
+  .body { display: grid; gap: 1.15rem; padding: clamp(1.2rem, 1rem + 1.6vw, 2.2rem); }
   .row.two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
-  .field { display: grid; gap: 0.4rem; }
-  .field label { font-weight: 600; font-size: 0.92rem; }
+  .field { display: grid; gap: 0.4rem; align-content: start; }
+  .field label, .chips legend { font-weight: 650; font-size: 0.92rem; color: var(--ink); }
   .opt { font-weight: 400; color: var(--ink-3); }
-  .cform input:not([type=checkbox]), .cform select, .cform textarea {
-    width: 100%; min-height: 50px; font: 400 1rem/1.4 var(--f); color: var(--ink);
-    background: #fff; border: 1px solid var(--line-2); border-radius: 12px; padding: 0.75rem 0.95rem;
-    transition: border-color 0.2s, box-shadow 0.2s;
+  .cform input:not([type=checkbox]):not([type=radio]), .cform textarea {
+    width: 100%; min-height: 52px; font: 400 1rem/1.4 var(--f); color: var(--ink);
+    background: #fff; border: 0; box-shadow: inset 0 0 0 1px var(--line-2); border-radius: 13px; padding: 0.75rem 1rem;
+    transition: box-shadow 0.2s, background .2s;
   }
-  .cform textarea { resize: vertical; }
-  .cform input:focus, .cform select:focus, .cform textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(11,15,23,0.08); }
-  .cform [aria-invalid='true'] { border-color: #b3261e !important; box-shadow: 0 0 0 4px rgba(179,38,30,0.1) !important; }
+  .cform textarea { resize: vertical; min-height: 96px; }
+  .cform input::placeholder { color: #6b7490; }
+  .cform input:not([type=checkbox]):not([type=radio]):hover, .cform textarea:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
+  .cform input:not([type=checkbox]):not([type=radio]):focus, .cform textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 5px rgba(255, 176, 0, 0.35); }
+  .cform [aria-invalid='true'] { box-shadow: inset 0 0 0 2px #b3261e, 0 0 0 4px rgba(179,38,30,0.12) !important; }
+  .e { color: #a3211a; font-weight: 600; font-size: 0.85rem; min-height: 0; }
+  .e:empty { display: none; }
+  fieldset.chips { border: 0; padding: 0; margin: 0; display: grid; gap: 0.55rem; min-width: 0; }
+  .chipset { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip { position: relative; }
+  .chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 99px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); font-weight: 600; font-size: 0.93rem; color: var(--ink); transition: background .2s, color .2s, box-shadow .2s, transform .3s var(--ease); }
+  .chip:hover span { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--ink-3); }
+  .chip input:checked + span { background: var(--ink); color: #fff; box-shadow: none; }
+  .chip input:focus-visible + span { outline: 3px solid var(--sun); outline-offset: 2px; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .consent { display: grid; grid-template-columns: 22px 1fr; gap: 0.7rem; align-items: start; font-size: 0.9rem; color: var(--ink-2); }
-  .consent input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ink); }
+  .consent { position: relative; display: grid; grid-template-columns: 24px 1fr; gap: 0.75rem; align-items: start; font-size: 0.92rem; color: var(--ink-2); line-height: 1.45; cursor: pointer; }
+  .consent input { position: absolute; opacity: 0; width: 24px; height: 24px; margin: 0; cursor: pointer; }
+  .consent i { width: 24px; height: 24px; border-radius: 7px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink-3); display: grid; place-items: center; color: transparent; transition: background .2s, color .2s; }
+  .consent input:checked + i { background: var(--ink); color: #fff; box-shadow: none; }
+  .consent input:focus-visible + i { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .consent input[aria-invalid='true'] + i { box-shadow: inset 0 0 0 2px #b3261e; }
+  .consent a { text-decoration: underline; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
   .or { color: var(--ink-3); }
-  .status { min-height: 1.6em; font-weight: 600; }
+  .send { position: relative; min-width: 140px; }
+  .spin { display: none; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff; animation: sp .7s linear infinite; }
+  .send.busy .spin { display: inline-block; }
+  .send.busy svg { display: none; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .status { min-height: 1.4em; font-weight: 600; }
   .status.ok { color: var(--ok); }
-  .status.err { color: #b3261e; }
-  @media (max-width: 620px) { .row.two { grid-template-columns: 1fr; } }
+  .status.err { color: #a3211a; }
+  .done { padding: clamp(2rem, 1.2rem + 4vw, 4rem) clamp(1.2rem, 1rem + 2vw, 2.4rem); display: grid; justify-items: center; text-align: center; gap: 0.9rem; }
+  .done[hidden] { display: none; }
+  .done h3 { font: 700 var(--s3)/1.1 var(--fd); letter-spacing: -0.03em; }
+  .done p { color: var(--ink-2); max-width: 44ch; }
+  .tick { width: 72px; height: 72px; }
+  .tick circle { stroke-dasharray: 152; stroke-dashoffset: 152; animation: draw .7s .05s ease forwards; }
+  .tick path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .5s .6s ease forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .d-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; align-items: center; margin-top: 0.5rem; }
+  .btn-ghost { font: 600 1rem var(--f); min-height: 48px; padding: 0 1.2rem; border-radius: 99px; border: 0; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); cursor: pointer; }
+  .btn-ghost:hover { background: rgba(10,19,48,.06); }
+  .cform.sent .body { display: none; }
+  .cform.sent .form-top { display: none; }
+  @media (max-width: 620px) { .row.two { grid-template-columns: 1fr; } .actions .btn { flex: 1 1 100%; } .or { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .tick circle, .tick path { animation: none; stroke-dashoffset: 0; } .spin { animation-duration: 1.6s; } }
 </style>
 
 <script>
   document.querySelectorAll('form.cform').forEach((form) => {
-    const started = form.querySelector('input[name=started]');
+    const started = form.querySelector('input[name=started]') as HTMLInputElement | null;
     if (started) started.value = String(Date.now());
-    const status = form.querySelector('.status');
+    const status = form.querySelector('.status') as HTMLElement;
+    const done = form.querySelector('.done') as HTMLElement;
     const q = new URLSearchParams(location.search);
-    if (q.has('sent')) { status.className = 'status ok'; status.textContent = 'Thank you. We have your message and will reply on WhatsApp.'; }
+    const showDone = (name?: string, company?: string) => {
+      form.classList.add('sent'); (done as HTMLElement).hidden = false;
+      const t = form.querySelector('[data-done-title]'); if (t && name) t.textContent = `Thank you, ${name.split(' ')[0]}. We have your message.`;
+      const w = form.querySelector('[data-done-wa]') as HTMLAnchorElement | null;
+      if (w && company) w.href = `https://wa.me/923152552692?text=${encodeURIComponent(`Hi Dhoopworks, I am from ${company}. I just sent the form on your website.`)}`;
+      done.focus({ preventScroll: false });
+    };
+    if (q.has('sent')) showDone();
     if (q.has('error')) { status.className = 'status err'; status.textContent = 'That didn’t go through. Please try again, or message us on WhatsApp.'; }
+
+    const msgs: Record<string, string> = { name: 'Please enter your name.', company: 'Please enter your company name.', phone: 'Enter a WhatsApp number with at least 10 digits.', city: 'Please enter your city.' };
+    const setErr = (el: HTMLInputElement, text: string) => {
+      const bad = !!text; el.setAttribute('aria-invalid', String(bad));
+      const e = el.type === 'checkbox' ? form.querySelector('[data-consent-e]') : document.getElementById(el.getAttribute('aria-describedby') || '');
+      if (e) e.textContent = text;
+    };
+    const check = (el: HTMLInputElement) => {
+      if (el.type === 'checkbox') return setErr(el, el.checked ? '' : 'Please tick this so we can reply to you.'), el.checked;
+      const v = el.value.trim(); let m = '';
+      if (!v) m = msgs[el.name] || 'Required.';
+      else if (el.name === 'phone' && v.replace(/\D/g, '').length < 10) m = msgs.phone;
+      setErr(el, m); return !m;
+    };
+    form.querySelectorAll<HTMLInputElement>('[required]').forEach((el) => {
+      el.addEventListener('blur', () => { if (el.value || el.type === 'checkbox') check(el); });
+      el.addEventListener('input', () => { if (el.getAttribute('aria-invalid') === 'true') check(el); });
+      el.addEventListener('change', () => { if (el.type === 'checkbox') check(el); });
+    });
+
+    form.querySelector('[data-again]')?.addEventListener('click', () => { form.classList.remove('sent'); done.hidden = true; status.textContent = ''; (form.querySelector('input[name=name]') as HTMLInputElement)?.focus(); });
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      let bad = null;
-      form.querySelectorAll('[required]').forEach((el) => {
-        const ok = el.type === 'checkbox' ? el.checked : el.value.trim().length > 0;
-        el.setAttribute('aria-invalid', String(!ok));
-        if (!ok && !bad) bad = el;
-      });
-      const phone = form.querySelector('[name=phone]');
-      if (phone && phone.value && phone.value.replace(/\D/g, '').length < 10) { phone.setAttribute('aria-invalid', 'true'); bad ||= phone; }
-      if (bad) { status.className = 'status err'; status.textContent = 'Please fill in the highlighted fields.'; bad.focus(); return; }
-      const btn = form.querySelector('button[type=submit]');
-      btn.disabled = true;
+      let first: HTMLInputElement | null = null;
+      form.querySelectorAll<HTMLInputElement>('[required]').forEach((el) => { if (!check(el) && !first) first = el; });
+      if (first) { status.className = 'status err'; status.textContent = 'Please fix the highlighted fields.'; (first as HTMLInputElement).focus(); return; }
+      const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
+      btn.disabled = true; btn.classList.add('busy');
       status.className = 'status'; status.textContent = 'Sending…';
+      const data = Object.fromEntries(new FormData(form) as any);
       try {
-        const res = await fetch(form.action, {
+        const res = await fetch(form.getAttribute('action') || '/api/contact', {
           method: 'POST',
           headers: { 'content-type': 'application/json', accept: 'application/json' },
-          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+          body: JSON.stringify(data),
         });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok) throw new Error(data.error || 'failed');
-        form.reset();
-        status.className = 'status ok';
-        status.textContent = 'Thank you. We have your message and will reply on WhatsApp.';
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok || !j.ok) throw new Error(j.error || 'failed');
+        status.textContent = '';
+        showDone(String(data.name || ''), String(data.company || ''));
+        (form as HTMLFormElement).reset(); if (started) started.value = String(Date.now());
       } catch {
         status.className = 'status err';
         status.textContent = 'That didn’t go through. Please try again, or message us on WhatsApp.';
-      } finally { btn.disabled = false; }
+      } finally { btn.disabled = false; btn.classList.remove('busy'); }
     });
   });
 </script>
