@@ -3,10 +3,12 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Pains from '../components/Pains.astro';
 import Stat from '../components/Stat.astro';
+import Scenes from '../components/Scenes.astro';
 import Tools from '../components/Tools.astro';
 import Journey from '../components/Journey.astro';
 import Agreement from '../components/Agreement.astro';
 import Demo from '../components/Demo.astro';
+import CtaBand from '../components/CtaBand.astro';
 import ContactForm from '../components/ContactForm.astro';
 import Icon from '../components/Icons.astro';
 import { wa, SITE } from '../site.js';
@@ -83,6 +85,7 @@ const schema = [
 >
   <Hero />
   <Demo />
+  <CtaBand title="Want this on your own inquiries?" text="Send a few with customer details removed. We show what the tools would do. No cost, no commitment." message="Hi Dhoopworks, I would like to see what your tools would do with a few of our real inquiries." />
   <Pains />
   <Stat />
 
@@ -112,7 +115,9 @@ const schema = [
     </div>
   </section>
 
+  <Scenes />
   <Tools />
+  <CtaBand title="Not sure which tool you need?" text="Tell us how your team handles inquiries today. We will say which tool helps, or that none does." message="Hi Dhoopworks, I run a solar installation company. Which of your tools would help us most?" />
   <Journey />
   <Agreement />
 
@@ -206,11 +211,19 @@ const schema = [
   </section>
 
   <section class="band contact" id="contact" aria-labelledby="contact-h">
-    <div class="wrap">
-      <div class="head">
-        <p class="kicker">Contact</p>
-        <h2 id="contact-h">Tell us how your company works.</h2>
-        <p>We reply on WhatsApp. If we are not a fit, we will say so.</p>
+    <div class="wrap c-grid">
+      <div class="c-side">
+        <div class="head">
+          <p class="kicker">Contact</p>
+          <h2 id="contact-h">Tell us how your company works.</h2>
+          <p>We reply on WhatsApp. If we are not a fit, we will say so.</p>
+        </div>
+        <ol class="next" aria-label="What happens after you send">
+          <li><b>1</b><span><strong>You send two lines.</strong> Who you are and what takes most of your team’s time.</span></li>
+          <li><b>2</b><span><strong>We reply on WhatsApp.</strong> With questions, or an honest “this is not for you”.</span></li>
+          <li><b>3</b><span><strong>You decide.</strong> Test on your past inquiries first. Price in writing before anything starts.</span></li>
+        </ol>
+        <p class="direct">Prefer to talk now? <a class="btn btn-wa" href={wa()} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a></p>
       </div>
       <div class="c-card"><ContactForm id="home-form" /></div>
     </div>
@@ -307,5 +320,13 @@ const schema = [
   .flow { list-style: none; display: flex; flex-wrap: wrap; gap: 0.8rem 1.6rem; margin: -1.4rem 0 2rem; }
   .flow li { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 600; color: var(--ink-2); }
   .flow .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: var(--ink); font-size: 0.85rem; }
-  .c-card { background: var(--day-2); border-radius: 26px; padding: clamp(1.3rem, 1rem + 2vw, 2.6rem); box-shadow: inset 0 0 0 1px var(--line); max-width: 860px; }
+  .c-card { background: var(--day-2); border-radius: 26px; padding: clamp(1.3rem, 1rem + 2vw, 2.6rem); box-shadow: inset 0 0 0 1px var(--line); }
+  .c-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(1.6rem, 1rem + 3vw, 4rem); align-items: start; }
+  .c-side .head { margin-bottom: 1.6rem; }
+  .next { list-style: none; display: grid; gap: 1.1rem; }
+  .next li { display: grid; grid-template-columns: 34px 1fr; gap: 0.9rem; align-items: start; color: var(--ink-2); line-height: 1.45; }
+  .next b { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font: 700 0.95rem var(--fd); }
+  .next strong { color: var(--ink); }
+  .direct { margin-top: 1.6rem; display: flex; align-items: center; flex-wrap: wrap; gap: 0.8rem; color: var(--ink-2); font-weight: 600; }
+  @media (max-width: 900px) { .c-grid { grid-template-columns: 1fr; } }
 </style>

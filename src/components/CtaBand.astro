@@ -1,0 +1,19 @@
+---
+import Icon from './Icons.astro';
+import { wa } from '../site.js';
+const { title, text, message } = Astro.props;
+---
+<aside class="cta-band" aria-label="Talk to us">
+  <div class="wrap in">
+    <div class="t"><strong>{title}</strong><span>{text}</span></div>
+    <a class="btn btn-wa" data-magnetic href={wa(message)} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
+  </div>
+</aside>
+<style>
+  .cta-band { background: var(--ink); color: #fff; }
+  .in { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem 2rem; flex-wrap: wrap; padding-block: clamp(1.4rem, 1rem + 1.6vw, 2.2rem); }
+  .t { display: grid; gap: 0.25rem; max-width: 60ch; }
+  strong { font: 700 var(--s2)/1.15 var(--fd); letter-spacing: -0.02em; }
+  span { color: #d3dbf1; font-size: var(--s0); }
+  @media (max-width: 640px) { .in .btn { width: 100%; } }
+</style>

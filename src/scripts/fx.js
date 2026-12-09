@@ -2,7 +2,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { initField } from './field.js';
 
 gsap.registerPlugin(ScrollTrigger);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -28,13 +27,24 @@ if (!reduced) {
   });
 }
 
+// Arriving on a #section link (for example from the Limits page): land exactly on that section
+// once smooth scroll and pinned sections are ready, so it never ends up at the top or mid-way.
+if (location.hash.length > 1) {
+  let target = null;
+  try { target = document.querySelector(location.hash); } catch (_) {}
+  if (target) {
+    const land = () => window.scrollTo(0, Math.max(0, target.getBoundingClientRect().top + window.scrollY - 162));
+    land();
+    requestAnimationFrame(land);
+    setTimeout(land, 250);
+    setTimeout(land, 900);
+  }
+}
+
 // Hero: sun-lit roof, content drifts away on scroll
 const hero = document.querySelector('[data-hero]');
-let field;
 if (hero) {
-  field = initField({ gsap, hero, canvas: hero.querySelector('[data-field]'), sun: hero.querySelector('[data-sun]'), reduced });
   if (!reduced) {
-    ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', scrub: true, onUpdate: (s) => field.setScroll(s.progress) });
     gsap.to('[data-hero-copy]', { yPercent: -10, opacity: 0.25, ease: 'none', scrollTrigger: { trigger: hero, start: '20% top', end: 'bottom top', scrub: true } });
   }
 }
