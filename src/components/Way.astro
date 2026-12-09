@@ -1,0 +1,71 @@
+---
+import Icon from './Icons.astro';
+const rows = [
+  ['Starts with', 'A package or a list of tools', 'One task you choose'],
+  ['Before you pay', 'A sales call and a promise', 'Your own past inquiries, answered as a test'],
+  ['What you see', 'Reports full of big numbers', 'Work counted, in a WhatsApp message'],
+  ['What it promises', 'More leads and more sales', 'Nothing about sales or savings'],
+  ['How we talk', 'Meetings, tickets, dashboards', 'WhatsApp, with a real person'],
+];
+---
+<section class="band way" id="way" aria-labelledby="way-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">Our way</p>
+      <h2 id="way-h">We count the work. We do not promise results.</h2>
+      <p class="lead">Every week you get one WhatsApp message with what was done. You can check every number against your own phone.</p>
+    </div>
+    <div class="grid">
+      <div class="tbl" data-reveal role="table" aria-label="The usual way compared with Dhoopworks">
+        <div class="tr th" role="row"><span role="columnheader"></span><span role="columnheader">The usual way</span><span role="columnheader" class="us">Dhoopworks</span></div>
+        {rows.map(([a, b, c]) => (
+          <div class="tr" role="row"><span role="rowheader" class="k">{a}</span><span role="cell" class="them">{b}</span><span role="cell" class="us"><Icon name="check" width="16" height="16" />{c}</span></div>
+        ))}
+      </div>
+      <figure class="phone" data-reveal style="--d:1">
+        <div class="bar"><i></i><b>Dhoopworks</b><em>Example</em></div>
+        <div class="msg">
+          <p><strong>Weekly summary</strong></p>
+          <ul>
+            <li><span class="num">43</span> inquiries answered</li>
+            <li><span class="num">12</span> of them after 8 pm</li>
+            <li><span class="num">9</span> passed to your team</li>
+            <li><span class="num">3</span> quotes waiting for you to approve</li>
+            <li><span class="num">2</span> files missing a paper</li>
+          </ul>
+          <small>Sent every Monday. Numbers shown are an example, not a real customer.</small>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .way { background: var(--day-2); }
+  .lead { color: var(--ink-2); max-width: 56ch; font-size: var(--s1); margin-top: 0.8rem; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(1.2rem, 3vw, 3rem); align-items: center; }
+  .tbl { background: #fff; border-radius: 24px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line), 0 30px 60px -44px rgba(10, 19, 48, 0.5); }
+  .tr { display: grid; grid-template-columns: 0.8fr 1fr 1.2fr; gap: 1rem; padding: 1rem clamp(1rem, 2vw, 1.6rem); align-items: center; border-top: 1px solid var(--line); }
+  .tr:first-child { border-top: 0; }
+  .th { font: 700 var(--s-1)/1.2 var(--fd); color: var(--ink-3); background: var(--day-2); }
+  .th .us { color: var(--ink); }
+  .k { font-weight: 700; color: var(--ink); }
+  .them { color: var(--ink-3); }
+  .us { color: var(--ink); font-weight: 600; display: flex; gap: 0.5rem; align-items: flex-start; }
+  .us :global(svg) { flex: none; margin-top: 0.2rem; color: #0a8f4e; }
+  .phone { margin: 0; background: #e7f6ec; border-radius: 28px; padding: 0.8rem; box-shadow: 0 40px 70px -44px rgba(10, 19, 48, 0.6); max-width: 22rem; justify-self: center; width: 100%; }
+  .bar { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.6rem 0.8rem; }
+  .bar i { width: 34px; height: 34px; border-radius: 50%; background: var(--night); display: block; }
+  .bar b { flex: 1; }
+  .bar em { font-style: normal; font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 99px; background: var(--sun); color: var(--ink); }
+  .msg { background: #fff; border-radius: 6px 20px 20px 20px; padding: 1rem 1.1rem; display: grid; gap: 0.6rem; }
+  .msg ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+  .msg .num { font-weight: 800; margin-right: 0.35rem; }
+  .msg small { color: var(--ink-3); }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) {
+    .tr { grid-template-columns: 1fr; gap: 0.25rem; }
+    .th { display: none; }
+    .them::before { content: 'Usual: '; font-weight: 700; }
+  }
+</style>
