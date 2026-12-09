@@ -1,0 +1,135 @@
+---
+import Icon from './Icons.astro';
+import { wa } from '../site.js';
+const { id = 'contact-form' } = Astro.props;
+---
+<form class="cform" id={id} action="/api/contact" method="post" novalidate>
+  <div class="row two">
+    <div class="field">
+      <label for={`${id}-name`}>Your name</label>
+      <input id={`${id}-name`} name="name" autocomplete="name" required maxlength="80" />
+    </div>
+    <div class="field">
+      <label for={`${id}-company`}>Company name</label>
+      <input id={`${id}-company`} name="company" autocomplete="organization" required maxlength="120" />
+    </div>
+  </div>
+  <div class="row two">
+    <div class="field">
+      <label for={`${id}-phone`}>WhatsApp number</label>
+      <input id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="03xx xxxxxxx" required maxlength="20" />
+    </div>
+    <div class="field">
+      <label for={`${id}-city`}>City</label>
+      <input id={`${id}-city`} name="city" autocomplete="address-level2" required maxlength="60" />
+    </div>
+  </div>
+  <div class="row two">
+    <div class="field">
+      <label for={`${id}-size`}>Team size</label>
+      <select id={`${id}-size`} name="team_size">
+        <option value="">Choose one</option>
+        <option>Just me</option>
+        <option>2–5 people</option>
+        <option>6–20 people</option>
+        <option>More than 20</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for={`${id}-interest`}>Most urgent problem</label>
+      <select id={`${id}-interest`} name="interest">
+        <option value="">Choose one</option>
+        <option>WhatsApp inquiries</option>
+        <option>Quotations</option>
+        <option>Net billing files</option>
+        <option>After-sales and warranty</option>
+        <option>Not sure yet</option>
+      </select>
+    </div>
+  </div>
+  <div class="field">
+    <label for={`${id}-msg`}>Anything we should know? <span class="opt">(optional)</span></label>
+    <textarea id={`${id}-msg`} name="message" rows="4" maxlength="2000"></textarea>
+  </div>
+  <div class="hp" aria-hidden="true">
+    <label for={`${id}-web`}>Leave this empty</label>
+    <input id={`${id}-web`} name="website" tabindex="-1" autocomplete="off" />
+  </div>
+  <input type="hidden" name="started" value="" />
+  <label class="consent">
+    <input type="checkbox" name="consent" value="yes" required />
+    <span>You can contact me on WhatsApp or phone about this request. I have read the <a href="/privacy">privacy page</a>.</span>
+  </label>
+  <div class="actions">
+    <button class="btn" type="submit">Send <Icon name="arrow" /></button>
+    <span class="or">or</span>
+    <a class="btn btn-wa" href={wa()} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
+  </div>
+  <p class="status" role="status" aria-live="polite"></p>
+</form>
+
+<style>
+  .cform { display: grid; gap: 1.1rem; }
+  .row.two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+  .field { display: grid; gap: 0.4rem; }
+  .field label { font-weight: 700; font-size: var(--step--1); }
+  .opt { font-weight: 400; color: var(--ink-3); }
+  .cform input:not([type=checkbox]), .cform select, .cform textarea {
+    width: 100%; min-height: 50px; font: 400 var(--step-0)/1.4 var(--f-body); color: var(--ink);
+    background: #fff; border: 1.5px solid var(--line-strong); border-radius: 10px; padding: 0.7rem 0.9rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .cform textarea { resize: vertical; }
+  .cform input:focus, .cform select:focus, .cform textarea:focus { outline: none; border-color: var(--panel); box-shadow: 0 0 0 3px color-mix(in srgb, var(--panel) 20%, transparent); }
+  .cform [aria-invalid='true'] { border-color: #b3261e !important; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .consent { display: grid; grid-template-columns: 22px 1fr; gap: 0.7rem; align-items: start; font-size: var(--step--1); color: var(--ink-2); }
+  .consent input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--panel); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+  .or { color: var(--ink-3); }
+  .status { min-height: 1.6em; font-weight: 700; }
+  .status.ok { color: #1d6b3a; }
+  .status.err { color: #b3261e; }
+  @media (max-width: 620px) { .row.two { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  document.querySelectorAll('form.cform').forEach((form) => {
+    const started = form.querySelector('input[name=started]');
+    if (started) started.value = String(Date.now());
+    const status = form.querySelector('.status');
+    const q = new URLSearchParams(location.search);
+    if (q.has('sent')) { status.className = 'status ok'; status.textContent = 'Thank you. We have your message and will reply on WhatsApp.'; }
+    if (q.has('error')) { status.className = 'status err'; status.textContent = 'That didn’t go through. Please try again, or message us on WhatsApp.'; }
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      let bad = null;
+      form.querySelectorAll('[required]').forEach((el) => {
+        const ok = el.type === 'checkbox' ? el.checked : el.value.trim().length > 0;
+        el.setAttribute('aria-invalid', String(!ok));
+        if (!ok && !bad) bad = el;
+      });
+      const phone = form.querySelector('[name=phone]');
+      if (phone && phone.value && phone.value.replace(/\D/g, '').length < 10) { phone.setAttribute('aria-invalid', 'true'); bad ||= phone; }
+      if (bad) { status.className = 'status err'; status.textContent = 'Please fill in the highlighted fields.'; bad.focus(); return; }
+      const btn = form.querySelector('button[type=submit]');
+      btn.disabled = true;
+      status.className = 'status'; status.textContent = 'Sending…';
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || 'failed');
+        form.reset();
+        status.className = 'status ok';
+        status.textContent = 'Thank you. We have your message and will reply on WhatsApp.';
+      } catch {
+        status.className = 'status err';
+        status.textContent = 'That didn’t go through. Please try again, or message us on WhatsApp.';
+      } finally { btn.disabled = false; }
+    });
+  });
+</script>

@@ -1,0 +1,126 @@
+---
+const scenes = [
+  {
+    time: '07:40', t: 0.18, tag: 'Leads',
+    title: '38 unread WhatsApps before the first chai.',
+    body: 'Your Facebook ad ran overnight. Half the messages say “price for 10 kW?” with no bill, no city and no sanctioned load. The good leads are somewhere in the pile.',
+    fix: 'A first reply goes out within minutes. It asks for the bill photo, city and sanctioned load, and labels each chat so your team starts with the serious ones.',
+  },
+  {
+    time: '11:15', t: 0.36, tag: 'Rules',
+    title: '“Is net metering still on?”',
+    body: 'A customer read a forwarded message. New applications moved to net billing on 9 February 2026, but people with existing net metering agreements keep their terms until those agreements end. Explaining this ten times a day is slow, and getting it wrong costs trust.',
+    fix: 'Your team approves one plain-English explanation, with the date it was last checked. Every reply uses it, and none of them quotes a buyback rate as if it were fixed.',
+  },
+  {
+    time: '14:30', t: 0.52, tag: 'Quotes',
+    title: 'The quote is wrong again.',
+    body: 'Your supplier moved the per-watt rate this morning. Three quotes you sent yesterday are already out of date, and one customer is comparing them with a cheaper shop.',
+    fix: 'All quotes come from one rate sheet. Change a rate once and the drafts waiting for approval update. Sent quotes show the date they are valid until.',
+  },
+  {
+    time: '16:45', t: 0.7, tag: 'DISCO file',
+    title: 'The file came back from the DISCO.',
+    body: 'The single line diagram is missing and the site plan doesn’t show the disconnect switch. The customer has called twice asking “when will the meter come?”',
+    fix: 'Each customer has a checklist. A file can’t be marked ready until every paper is in. Customers get a short status update that your team has written.',
+  },
+  {
+    time: '21:10', t: 0.88, tag: 'After-sales',
+    title: 'An inverter is beeping at a customer’s house.',
+    body: 'You have no serial number, no install date and no photos. Your technician calls back without knowing if it’s under warranty or which brand’s service centre to try.',
+    fix: 'Fault reports arrive with the system record attached: equipment, serial numbers, install date and warranty terms. The callback starts with facts.',
+  },
+];
+---
+<section class="day section" id="day" aria-labelledby="day-h">
+  <div class="wrap day-grid">
+    <div class="day-stick">
+      <p class="eyebrow">One day at a solar company</p>
+      <h2 id="day-h">The roof work is the easy part.</h2>
+      <div class="clock" aria-hidden="true">
+        <svg viewBox="0 0 220 120" class="mini-arc">
+          <path d="M14 108 A96 92 0 0 1 206 108" fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" />
+          <circle class="mini-sun" r="11" cx="0" cy="0" fill="#f2a900" style="transform: translate(42px, 52px)" />
+          <path d="M2 112h216" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5" />
+        </svg>
+        <p class="clock-time mono" data-clock>06:00</p>
+      </div>
+      <p class="day-note">Five moments from a normal day. Each one shows where the time goes, and what the tools change.</p>
+    </div>
+
+    <ol class="scenes">
+      {scenes.map((s) => (
+        <li class="scene-card" data-time={s.time} data-t={s.t} data-reveal>
+          <div class="sc-meta"><span class="mono sc-time">{s.time}</span><span class="sc-tag">{s.tag}</span></div>
+          <h3>{s.title}</h3>
+          <p class="sc-body">{s.body}</p>
+          <div class="sc-fix">
+            <span class="mono">With Dhoopworks</span>
+            <p>{s.fix}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .day { --tint: 0; background: color-mix(in srgb, var(--paper-2) calc(100% - var(--tint) * 1%), #e9d3a9); transition: background-color 0.9s; }
+  .day-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 1rem + 5vw, 6rem); }
+  .day-stick { position: sticky; top: 110px; align-self: start; display: grid; gap: 1.4rem; }
+  .day-stick h2 { font-size: var(--step-4); max-width: 12ch; }
+  .clock { display: flex; align-items: flex-end; gap: 1.2rem; color: var(--ink); }
+  .mini-arc { width: 200px; height: auto; flex: none; }
+  .mini-sun { transition: transform 0.8s var(--ease-out); }
+  .clock-time { font-size: var(--step-4); line-height: 0.9; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .day-note { color: var(--ink-2); max-width: 36ch; }
+
+  .scenes { list-style: none; display: grid; gap: clamp(1.4rem, 1rem + 2vw, 2.4rem); padding-block: 0 8vh; }
+  .scene-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: clamp(1.3rem, 1rem + 1.6vw, 2.2rem);
+    display: grid; gap: 0.9rem;
+    position: relative;
+  }
+  .scene-card::before { content: ''; position: absolute; left: -1px; top: 22px; bottom: 22px; width: 3px; border-radius: 3px; background: var(--sun); transform: scaleY(0); transform-origin: top; transition: transform 0.7s var(--ease-out); }
+  .scene-card.active::before { transform: scaleY(1); }
+  .sc-meta { display: flex; gap: 0.8rem; align-items: center; }
+  .sc-time { font-size: var(--step-1); color: var(--copper-text); }
+  .sc-tag { font-size: var(--step--1); font-weight: 700; padding: 0.15rem 0.6rem; border-radius: 99px; background: var(--paper-2); color: var(--ink-2); }
+  .scene-card h3 { font-size: var(--step-2); }
+  .sc-body { color: var(--ink-2); }
+  .sc-fix { border-top: 1px dashed var(--line-strong); padding-top: 0.9rem; display: grid; gap: 0.35rem; }
+  .sc-fix .mono { font-size: var(--step--1); color: var(--panel-3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .sc-fix p { font-weight: 700; }
+
+  @media (max-width: 880px) {
+    .day-grid { grid-template-columns: 1fr; }
+    .day-stick { position: relative; top: 0; }
+    .clock { display: none; }
+  }
+</style>
+
+<script>
+  const cards = [...document.querySelectorAll('.scene-card')];
+  const clock = document.querySelector('[data-clock]');
+  const miniSun = document.querySelector('.mini-sun');
+  const day = document.querySelector('.day');
+  if (cards.length && 'IntersectionObserver' in window) {
+    const set = (card) => {
+      cards.forEach((c) => c.classList.toggle('active', c === card));
+      const t = parseFloat(card.dataset.t);
+      if (clock) clock.textContent = card.dataset.time;
+      const a = Math.PI * t;
+      if (miniSun) miniSun.style.transform = `translate(${(110 - 96 * Math.cos(a)).toFixed(1)}px, ${(108 - 92 * Math.sin(a)).toFixed(1)}px)`;
+      // warm the background toward midday, cool it toward night
+      day?.style.setProperty('--tint', String(Math.round(Math.sin(a) * 38)));
+    };
+    const io = new IntersectionObserver((entries) => {
+      const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (vis) set(vis.target);
+    }, { rootMargin: '-40% 0px -45% 0px', threshold: [0, 0.25, 0.5] });
+    cards.forEach((c) => io.observe(c));
+  }
+</script>

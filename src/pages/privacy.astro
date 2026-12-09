@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import { wa, SITE } from '../site.js';
+---
+<Base title="Privacy" description="What Dhoopworks collects on this website, why, where it is kept and how to ask us to delete it." path="/privacy">
+  <section class="p-page">
+    <div class="wrap">
+      <p class="eyebrow">Privacy</p>
+      <h1>Privacy on this website</h1>
+      <p class="updated mono">Last updated {SITE.rulesChecked}</p>
+      <div class="prose">
+        <p>This page explains what information the Dhoopworks website collects, why we collect it, and what you can ask us to do with it. It covers this website only. If your company uses our tools, how your customers’ data is handled is set out in the agreement we make with you.</p>
+
+        <h2>What we collect</h2>
+        <h3>When you send the contact form</h3>
+        <p>Your name, company name, WhatsApp number, city, team size, the problem you chose, your message, and the date and time you sent it. We use this only to reply to you about your request.</p>
+        <h3>When you visit a page</h3>
+        <p>We count visits anonymously. For each visit we record only the page address (for example “/quotes”) and the date. We don’t use cookies, we don’t store your IP address, and we don’t build a profile of you. These counts show us which pages are useful.</p>
+        <h3>The live demo</h3>
+        <p>Text you type into the demo stays in your browser. It isn’t sent to us or saved anywhere.</p>
+        <h3>When you message us on WhatsApp</h3>
+        <p>Chats on WhatsApp are handled by WhatsApp (Meta) under its own privacy policy. We see your number, your name as shown on WhatsApp, and the messages you send us.</p>
+
+        <h2>Who processes it</h2>
+        <ul>
+          <li><strong>Vercel</strong> hosts this website. Like any web host, it processes technical data such as IP addresses to deliver pages and protect against abuse.</li>
+          <li><strong>Supabase</strong> stores contact form messages and the anonymous visit counts in a database that only we can access.</li>
+        </ul>
+        <p>These providers may store data outside Pakistan.</p>
+
+        <h2>What we don’t do</h2>
+        <ul>
+          <li>We don’t sell or rent your information.</li>
+          <li>We don’t add you to marketing lists or send bulk messages.</li>
+          <li>We don’t use advertising trackers on this website.</li>
+        </ul>
+
+        <h2>How long we keep it</h2>
+        <p>We keep contact form messages for up to 24 months after our last conversation, then delete them, unless you become a customer, in which case our agreement applies. Visit counts contain no personal information and are kept as totals.</p>
+
+        <h2>Your choices</h2>
+        <p>You can ask us to show you, correct or delete what you have sent us. Message us on <a href={wa('Hi Dhoopworks, I have a privacy request.')} target="_blank" rel="noopener">WhatsApp {SITE.phoneDisplay}</a> and we’ll do it within 30 days. We may need to confirm the request comes from the number you used.</p>
+
+        <h2>The law</h2>
+        <p>Pakistan does not yet have a general personal data protection law in force. The Prevention of Electronic Crimes Act 2016 and other laws still apply. We follow the practices on this page whatever the law requires, and we will update this page if the law changes.</p>
+
+        <h2>Changes</h2>
+        <p>If we change how we handle information, we’ll update this page and the date at the top.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .p-page { padding: clamp(2.5rem, 1.5rem + 4vw, 6rem) 0 clamp(4rem, 3rem + 4vw, 7rem); }
+  .p-page h1 { font-size: var(--step-4); letter-spacing: -0.03em; margin: 1rem 0 0.8rem; }
+  .updated { color: var(--ink-3); font-size: var(--step--1); margin-bottom: 2.5rem; }
+</style>

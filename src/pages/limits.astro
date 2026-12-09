@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icons.astro';
+import { wa } from '../site.js';
+
+const groups = [
+  {
+    h: 'Promises to your customers',
+    items: [
+      ['No savings promises', 'The tools never state a saving, a bill amount or a payback period. These depend on usage, exports, the current buyback credit and the DISCO tariff, and all of them change.'],
+      ['No buyback rate stated as fixed', 'Under net billing, exports are credited at a rate linked to the national average energy purchase price, which is revised. Replies explain how it works and use the figure your team has approved, with its date.'],
+      ['No approval or timeline promises', 'Nothing we build can make a DISCO approve a file or install a meter faster. Customer updates describe the stage a file is at, never a promised date.'],
+    ],
+  },
+  {
+    h: 'Your team’s decisions',
+    items: [
+      ['No quote goes out on its own', 'Every price and every quotation is approved by a person on your team before it is sent.'],
+      ['No system design', 'The tools organise survey information. Sizing, layout, cable selection and protection are your engineer’s job.'],
+      ['No fault diagnosis or warranty decisions', 'The after-sales desk collects details and photos. Your technician diagnoses, and the manufacturer or distributor decides warranty claims.'],
+    ],
+  },
+  {
+    h: 'Rules and paperwork',
+    items: [
+      ['No legal or regulatory advice', 'The rules summary on this site is a starting point, checked on the date shown. For a specific case, check the current NEPRA notification, your DISCO, or a qualified adviser.'],
+      ['No filing on your behalf', 'Applications are filed by your certified team on the DISCO’s system. We don’t log in to DISCO portals, and we don’t sign or stamp drawings.'],
+    ],
+  },
+  {
+    h: 'Messages and data',
+    items: [
+      ['No pretending to be human', 'Automatic messages say they are automatic. A person from your team can take over any chat.'],
+      ['No bulk messages to strangers', 'We don’t send marketing blasts to bought or scraped number lists. Messages go to people who contacted you, or who are already your customers.'],
+      ['WhatsApp isn’t free', 'Meta charges per message on the WhatsApp Business Platform, separately from our fee. We show you the expected cost first.'],
+      ['No selling your data', 'Your customers’ details are yours. We don’t sell them or use them for anyone else.'],
+    ],
+  },
+];
+---
+<Base title="What Dhoopworks can’t do" description="The limits built into Dhoopworks: no savings promises, no approval timelines, no quotes without a person approving them, no pretending to be human." path="/limits">
+  <section class="l-hero">
+    <div class="wrap">
+      <p class="eyebrow">Read this before you message us</p>
+      <h1>What Dhoopworks can’t do, and won’t pretend to.</h1>
+      <p class="lede">Solar customers have heard a lot of promises. The fastest way to lose their trust is a tool that makes one you can’t keep. These limits are part of how every tool is built.</p>
+    </div>
+  </section>
+
+  <div class="wrap l-body">
+    {groups.map((g, gi) => (
+      <section class="l-group" aria-labelledby={`g${gi}`}>
+        <h2 id={`g${gi}`}><span class="mono">{String(gi + 1).padStart(2, '0')}</span>{g.h}</h2>
+        <ul>
+          {g.items.map(([h, p]) => (
+            <li data-reveal>
+              <Icon name="cross" width="22" height="22" />
+              <div><h3>{h}</h3><p>{p}</p></div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <aside class="l-end">
+      <p>If any of these is a dealbreaker for you, it’s better to know now.</p>
+      <a class="btn btn-wa" href={wa('Hi Dhoopworks, I read your limits page and have a question.')} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .l-hero { padding: clamp(3rem, 2rem + 5vw, 7rem) 0 clamp(2rem, 1rem + 3vw, 4rem); }
+  .l-hero .wrap { display: grid; gap: 1.4rem; }
+  .l-hero h1 { font-size: var(--step-5); letter-spacing: -0.035em; max-width: 15ch; line-height: 0.98; }
+  .l-hero .lede { max-width: 52ch; }
+  .l-body { padding-bottom: clamp(4rem, 3rem + 5vw, 8rem); display: grid; gap: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
+  .l-group { display: grid; grid-template-columns: 0.7fr 1.3fr; gap: clamp(1rem, 0.5rem + 3vw, 4rem); border-top: 2px solid var(--ink); padding-top: 1.6rem; }
+  .l-group h2 { font-size: var(--step-2); display: grid; gap: 0.6rem; align-content: start; }
+  .l-group h2 .mono { font-size: var(--step--1); color: var(--copper-text); }
+  .l-group ul { list-style: none; display: grid; gap: 1.6rem; }
+  .l-group li { display: grid; grid-template-columns: 28px 1fr; gap: 0.9rem; }
+  .l-group li svg { color: var(--copper-text); margin-top: 2px; }
+  .l-group h3 { font-size: var(--step-1); line-height: 1.25; margin-bottom: 0.35rem; }
+  .l-group p { color: var(--ink-2); max-width: 60ch; }
+  .l-end { background: var(--panel); color: #fff; border-radius: var(--radius); padding: clamp(1.6rem, 1rem + 3vw, 3rem); display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: center; justify-content: space-between; }
+  .l-end p { font: 640 var(--step-2)/1.15 var(--f-display); max-width: 24ch; }
+  @media (max-width: 800px) { .l-group { grid-template-columns: 1fr; } }
+</style>

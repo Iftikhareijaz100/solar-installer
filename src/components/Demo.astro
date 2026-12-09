@@ -1,0 +1,287 @@
+---
+import Icon from './Icons.astro';
+const samples = [
+  {
+    label: '10 kW home, Lahore',
+    text: "Hi, what's the price for a 10 kW solar system? I'm in Lahore, LESCO. My bill was Rs 45,000 last month. I want net metering so my bill becomes zero.",
+  },
+  {
+    label: 'Shop with batteries, Karachi',
+    text: 'Need solar with batteries for my shop in Karachi. Load shedding is killing us. Single phase meter. How much will it cost?',
+  },
+  {
+    label: '25 kW factory, Faisalabad',
+    text: 'Hello, we need 25kW for our factory in Faisalabad, three phase, sanctioned load 20 kW. Please send a quotation with Longi panels.',
+  },
+];
+---
+<section class="demo section dark" id="demo" aria-labelledby="demo-h">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Live demo</p>
+      <h2 id="demo-h">Paste a WhatsApp inquiry. See what your team would get.</h2>
+      <p>Pick a sample or type your own. The demo reads the message, spots what's missing, raises the checks that matter under the 2026 rules, and drafts a reply for your team to approve.</p>
+    </div>
+
+    <div class="demo-grid">
+      <form class="demo-in" id="demo-form">
+        <div class="samples" role="group" aria-label="Sample inquiries">
+          {samples.map((s, i) => (
+            <button type="button" class="sample" data-sample={s.text} aria-pressed={i === 0 ? 'true' : 'false'}>{s.label}</button>
+          ))}
+        </div>
+        <label for="demo-text" class="mono demo-label">Customer message</label>
+        <textarea id="demo-text" rows="6" maxlength="800">{samples[0].text}</textarea>
+        <button class="btn demo-run" type="submit">Read this inquiry <Icon name="arrow" /></button>
+        <p class="demo-small">This demo runs only in your browser, using fixed rules. Nothing you type is sent or saved. The real tool works with your own wording, prices and DISCOs.</p>
+      </form>
+
+      <div class="demo-out" aria-live="polite">
+        <div class="out-tabs" role="tablist" aria-label="Demo results">
+          <button role="tab" id="tab-0" aria-controls="pane-0" aria-selected="true" tabindex="0">Details</button>
+          <button role="tab" id="tab-1" aria-controls="pane-1" aria-selected="false" tabindex="-1">Checks <span class="count" data-flag-count>0</span></button>
+          <button role="tab" id="tab-2" aria-controls="pane-2" aria-selected="false" tabindex="-1">Draft reply</button>
+          <button role="tab" id="tab-3" aria-controls="pane-3" aria-selected="false" tabindex="-1">Papers</button>
+        </div>
+        <div class="panes">
+          <div role="tabpanel" id="pane-0" aria-labelledby="tab-0" class="pane">
+            <dl class="facts" data-facts></dl>
+          </div>
+          <div role="tabpanel" id="pane-1" aria-labelledby="tab-1" class="pane" hidden>
+            <ul class="flags" data-flags></ul>
+          </div>
+          <div role="tabpanel" id="pane-2" aria-labelledby="tab-2" class="pane" hidden>
+            <div class="bubble" data-reply></div>
+            <p class="pane-note"><Icon name="check" width="16" height="16" /> Waits for your team to edit and approve. Nothing is sent automatically.</p>
+          </div>
+          <div role="tabpanel" id="pane-3" aria-labelledby="tab-3" class="pane" hidden>
+            <ul class="papers" data-papers></ul>
+            <p class="pane-note">Requirements differ between DISCOs and change over time. Your checklist is set up from your DISCO’s current list.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .demo-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(1.2rem, 0.8rem + 2vw, 2.4rem); align-items: start; }
+  .demo-in { display: grid; gap: 0.9rem; }
+  .samples { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .sample {
+    font: 700 var(--step--1)/1.2 var(--f-body); color: #dfe5ef; background: transparent; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.22); border-radius: 99px; padding: 0.55rem 0.9rem; min-height: 40px;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .sample:hover { border-color: rgba(255,255,255,0.5); }
+  .sample[aria-pressed='true'] { background: var(--sun); color: var(--ink); border-color: var(--sun); }
+  .demo-label { font-size: var(--step--1); color: var(--sun); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 0.4rem; }
+  textarea {
+    width: 100%; resize: vertical; min-height: 150px;
+    font: 400 var(--step-0)/1.5 var(--f-body); color: #fff;
+    background: var(--panel-2); border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; padding: 1rem;
+  }
+  textarea:focus { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .demo-run { --bg: var(--sun); --fg: var(--ink); justify-self: start; }
+  .demo-small { font-size: var(--step--1); color: #9fabbf; }
+
+  .demo-out { background: var(--paper); color: var(--ink); border-radius: 18px; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(0,0,0,0.6); }
+  .out-tabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--line); background: var(--paper-2); scrollbar-width: none; }
+  .out-tabs button {
+    flex: 1 0 auto; font: 700 var(--step--1)/1 var(--f-body); color: var(--ink-2); background: none; border: 0; cursor: pointer;
+    padding: 1.05rem 1rem; min-height: 48px; position: relative; display: inline-flex; gap: 0.4rem; align-items: center; justify-content: center;
+  }
+  .out-tabs button[aria-selected='true'] { color: var(--ink); }
+  .out-tabs button[aria-selected='true']::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--sun); }
+  .out-tabs button:focus-visible { outline-offset: -4px; }
+  .count { font-family: var(--f-mono); font-size: 0.78rem; background: var(--copper-text); color: #fff; border-radius: 99px; min-width: 1.4rem; height: 1.4rem; display: inline-grid; place-items: center; padding: 0 0.3rem; }
+  .panes { min-height: 360px; padding: clamp(1.1rem, 0.8rem + 1.4vw, 1.8rem); }
+  .pane { animation: pane-in 0.4s var(--ease-out); }
+  @keyframes pane-in { from { opacity: 0; transform: translateY(6px); } }
+
+  .facts { display: grid; grid-template-columns: auto 1fr; margin: 0; border-top: 1px solid var(--line); }
+  .facts :global(dt), .facts :global(dd) { padding: 0.7rem 0; border-bottom: 1px solid var(--line); margin: 0; }
+  .facts :global(dt) { font-family: var(--f-mono); font-size: var(--step--1); color: var(--ink-3); padding-right: 1.2rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .facts :global(dd) { font-weight: 700; }
+  .facts :global(dd.missing) { color: var(--copper-text); font-weight: 400; font-style: italic; }
+
+  .flags, .papers { list-style: none; display: grid; gap: 0.75rem; }
+  .flags :global(li) { display: grid; grid-template-columns: 22px 1fr; gap: 0.7rem; padding: 0.9rem 1rem; background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--copper); border-radius: 10px; }
+  .flags :global(li svg) { color: var(--copper-text); margin-top: 3px; }
+  .flags :global(strong) { display: block; margin-bottom: 0.2rem; }
+  .flags :global(p) { color: var(--ink-2); font-size: var(--step--1); }
+
+  .bubble { background: #fff; border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; padding: 1.1rem 1.2rem; white-space: pre-line; line-height: 1.55; max-width: 56ch; }
+  .pane-note { display: flex; gap: 0.5rem; align-items: center; margin-top: 1rem; font-size: var(--step--1); color: var(--ink-3); }
+
+  .papers :global(li) { display: grid; grid-template-columns: 24px 1fr; gap: 0.6rem; align-items: start; }
+  .papers :global(.box) { width: 20px; height: 20px; border-radius: 5px; border: 2px solid var(--ink-3); margin-top: 3px; }
+  .papers :global(li.extra .box) { border-color: var(--copper); background: color-mix(in srgb, var(--copper) 15%, transparent); }
+
+  @media (max-width: 900px) { .demo-grid { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const DISCOS = {
+    lesco: 'LESCO', 'k-electric': 'K-Electric', 'k electric': 'K-Electric', kesc: 'K-Electric', iesco: 'IESCO', fesco: 'FESCO', gepco: 'GEPCO',
+    mepco: 'MEPCO', pesco: 'PESCO', hesco: 'HESCO', sepco: 'SEPCO', qesco: 'QESCO', tesco: 'TESCO', hazeco: 'HAZECO',
+  };
+  const CITIES = {
+    lahore: ['Lahore', 'LESCO'], kasur: ['Kasur', 'LESCO'], okara: ['Okara', 'LESCO'], sheikhupura: ['Sheikhupura', 'LESCO'],
+    karachi: ['Karachi', 'K-Electric'], islamabad: ['Islamabad', 'IESCO'], rawalpindi: ['Rawalpindi', 'IESCO'], attock: ['Attock', 'IESCO'],
+    faisalabad: ['Faisalabad', 'FESCO'], sargodha: ['Sargodha', 'FESCO'], jhang: ['Jhang', 'FESCO'],
+    gujranwala: ['Gujranwala', 'GEPCO'], sialkot: ['Sialkot', 'GEPCO'], gujrat: ['Gujrat', 'GEPCO'],
+    multan: ['Multan', 'MEPCO'], bahawalpur: ['Bahawalpur', 'MEPCO'], 'dera ghazi khan': ['Dera Ghazi Khan', 'MEPCO'], sahiwal: ['Sahiwal', 'MEPCO'],
+    peshawar: ['Peshawar', 'PESCO'], mardan: ['Mardan', 'PESCO'], abbottabad: ['Abbottabad', 'PESCO or HAZECO (check)'],
+    hyderabad: ['Hyderabad', 'HESCO'], sukkur: ['Sukkur', 'SEPCO'], larkana: ['Larkana', 'SEPCO'], quetta: ['Quetta', 'QESCO'],
+  };
+  const BRANDS = ['Longi', 'Jinko', 'Trina', 'JA Solar', 'Canadian Solar', 'Huawei', 'Growatt', 'Solis', 'GoodWe', 'Inverex', 'Knox', 'Fronius', 'Sungrow', 'Tesla'];
+  const USES = [['factory', 'Factory'], ['mill', 'Factory'], ['shop', 'Shop'], ['store', 'Shop'], ['office', 'Office'], ['school', 'School'], ['hospital', 'Hospital'], ['clinic', 'Clinic'], ['tube well', 'Tube well'], ['tubewell', 'Tube well'], ['farm', 'Farm'], ['home', 'Home'], ['house', 'Home'], ['flat', 'Home']];
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const num = (s) => parseFloat(String(s).replace(/,/g, ''));
+
+  function read(text) {
+    const t = ' ' + text.toLowerCase() + ' ';
+    const r = {};
+    const sanc = t.match(/sanction(?:ed)?(?:\s+load)?\s*(?:is|of|=|:)?\s*(\d+(?:\.\d+)?)\s*(?:kw|kilo ?watts?)/);
+    if (sanc) r.sanctioned = num(sanc[1]);
+    const kwAll = [...t.matchAll(/(\d+(?:\.\d+)?)\s*(?:kw|kilo ?watts?)\b/g)];
+    const kw = kwAll.find((m) => !sanc || m.index < sanc.index || m.index >= sanc.index + sanc[0].length);
+    if (kw) r.kw = num(kw[1]);
+    for (const [k, v] of Object.entries(DISCOS)) if (t.includes(k)) { r.disco = v; break; }
+    for (const [k, v] of Object.entries(CITIES)) if (t.includes(k)) { r.city = v[0]; if (!r.disco) { r.disco = v[1]; r.discoGuessed = true; } break; }
+    const bill = t.match(/(?:rs\.?|pkr|rupees)\s*([\d,]+(?:\.\d+)?)\s*(k|thousand|lac|lakh)?/) || t.match(/bill[^\d]{0,25}([\d,]{3,}(?:\.\d+)?)\s*(k|thousand|lac|lakh)?/);
+    if (bill) {
+      let v = num(bill[1]);
+      if (bill[2] === 'k' || bill[2] === 'thousand') v *= 1000;
+      if (bill[2] === 'lac' || bill[2] === 'lakh') v *= 100000;
+      if (v >= 500) r.bill = v;
+    }
+    if (/single[ -]?phase|1[ -]?phase/.test(t)) r.phase = 'Single phase';
+    else if (/three[ -]?phase|3[ -]?phase/.test(t)) r.phase = 'Three phase';
+    r.battery = /batter|hybrid|backup|load ?shedding|lithium/.test(t);
+    r.netMetering = /net ?meter/.test(t);
+    r.zeroBill = /zero|no bill|free (?:electricity|bijli)|bill becomes|bill will be/.test(t);
+    r.brands = BRANDS.filter((b) => t.includes(b.toLowerCase()));
+    const use = USES.find(([k]) => t.includes(k));
+    if (use) r.use = use[1];
+    return r;
+  }
+
+  function flags(r) {
+    const f = [];
+    if (r.kw && r.sanctioned && r.kw > r.sanctioned)
+      f.push(['Size is above the sanctioned load', `They asked for ${r.kw} kW but the sanctioned load is ${r.sanctioned} kW. Under the 2026 Prosumer Regulations, a new grid-connected system can’t be bigger than the sanctioned load. Talk about a load extension with the DISCO, or keep the grid-connected part within the limit.`]);
+    else if (r.kw && !r.sanctioned)
+      f.push(['Sanctioned load not given', 'Ask for a photo of the bill before suggesting a size. A new net billing system can’t be bigger than the sanctioned load.']);
+    if (r.netMetering)
+      f.push(['Customer said “net metering”', 'New applications have been on net billing since 9 February 2026. Explain the difference before quoting, and don’t promise a buyback rate. It is linked to the national average energy purchase price and can change.']);
+    if (r.zeroBill)
+      f.push(['Expects a zero bill', 'Don’t promise savings. The result depends on their usage, how much they export, the current buyback credit and their DISCO’s tariff.']);
+    if (r.phase === 'Single phase')
+      f.push(['Single-phase connection', 'Check with the DISCO what a single-phase connection allows for a grid-connected system before you quote one.']);
+    if (r.battery)
+      f.push(['Backup is the real need', 'Ask which appliances must keep running and for how many hours before sizing batteries. Check the battery warranty terms in writing.']);
+    if (r.brands.length)
+      f.push([`Brand requested: ${r.brands.join(', ')}`, 'Quote from today’s rate sheet, give a validity date, and put the warranty terms and the service route in writing.']);
+    if (r.kw && r.kw >= 250)
+      f.push(['250 kW or more', 'The DISCO application needs a load flow study from a PEC-registered consultant and a NOC from the Electrical Inspector.']);
+    if (r.disco && r.discoGuessed)
+      f.push([`DISCO guessed from the city`, `We assumed ${r.disco} from “${r.city}”. Confirm it from the bill, because some areas are served by a different company.`]);
+    if (!f.length) f.push(['Not enough detail yet', 'The draft reply asks the basic questions first.']);
+    return f;
+  }
+
+  function reply(r) {
+    const asks = [];
+    asks.push('a clear photo of your latest electricity bill (it shows your sanctioned load and monthly units)');
+    if (!r.city) asks.push('your city and area');
+    if (!r.use) asks.push('whether this is for a home, shop, office or factory');
+    asks.push('roughly how much roof space you have, and whether the roof is concrete or a shed');
+    if (r.battery) asks.push('which appliances must run during load shedding, and for how many hours');
+    const size = r.kw ? `a ${r.kw} kW system` : 'a solar system';
+    const where = r.city ? ` in ${r.city}` : '';
+    let out = `Hello, and thank you for contacting [Your Company].\n\nWe’d be glad to help with ${size}${where}. To suggest the right size, could you send:\n`;
+    out += asks.map((a) => `• ${a}`).join('\n');
+    if (r.netMetering || r.zeroBill)
+      out += `\n\nA quick note: new solar connections are now on net billing, not the old net metering. Units you export are credited at a lower rate than the units you buy. We’ll explain what this means for your bill before you decide.`;
+    if (r.kw && r.sanctioned && r.kw > r.sanctioned)
+      out += `\n\nYour sanctioned load is ${r.sanctioned} kW. The rules don’t allow a new grid-connected system bigger than that, so we’ll discuss your options, including a load extension.`;
+    out += `\n\nWe’ll share a written quotation after a short site survey. We can’t promise a specific saving, because it depends on your usage and current rates.\n\n[Name], [Your Company]`;
+    return out;
+  }
+
+  function papers(r) {
+    const base = [
+      'Customer’s CNIC copy',
+      'Latest electricity bill',
+      'Proof of ownership, or the owner’s consent for tenants',
+      'Single line diagram of the system',
+      'Technical data sheets for the panels and inverter',
+      'Site plan showing where the external disconnect switch is',
+      'Certified installer’s documents and the signed installer agreement',
+    ];
+    const extra = [];
+    if (r.kw && r.kw >= 250) extra.push('Load flow study by a PEC-registered consultant', 'NOC from the Electrical Inspector');
+    if (r.disco) extra.push(`${r.disco}’s current checklist and forms (check before filing)`);
+    return { base, extra };
+  }
+
+  const form = document.getElementById('demo-form');
+  const ta = document.getElementById('demo-text');
+  const factsEl = document.querySelector('[data-facts]');
+  const flagsEl = document.querySelector('[data-flags]');
+  const replyEl = document.querySelector('[data-reply]');
+  const papersEl = document.querySelector('[data-papers]');
+  const countEl = document.querySelector('[data-flag-count]');
+  const flagSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4.5M12 17.5h.01"/></svg>';
+
+  function render() {
+    const r = read(ta.value);
+    const row = (k, v, missing) => `<dt>${k}</dt><dd class="${v ? '' : 'missing'}">${v ? esc(v) : missing}</dd>`;
+    factsEl.innerHTML =
+      row('Size asked', r.kw ? `${r.kw} kW` : '', 'Not stated') +
+      row('Sanctioned', r.sanctioned ? `${r.sanctioned} kW` : '', 'Ask for bill photo') +
+      row('City', r.city, 'Ask') +
+      row('DISCO', r.disco ? r.disco + (r.discoGuessed ? ' (from city)' : '') : '', 'Ask') +
+      row('Monthly bill', r.bill ? `Rs ${Math.round(r.bill).toLocaleString('en-PK')}` : '', 'Not stated') +
+      row('Connection', r.phase, 'Unknown') +
+      row('Use', r.use, 'Ask') +
+      row('Backup', r.battery ? 'Wants batteries / backup' : '', 'Not mentioned');
+    const f = flags(r);
+    countEl.textContent = String(f.length);
+    flagsEl.innerHTML = f.map(([h, p]) => `<li>${flagSvg}<div><strong>${esc(h)}</strong><p>${esc(p)}</p></div></li>`).join('');
+    replyEl.textContent = reply(r);
+    const p = papers(r);
+    papersEl.innerHTML = p.base.map((x) => `<li><span class="box"></span>${esc(x)}</li>`).join('') +
+      p.extra.map((x) => `<li class="extra"><span class="box"></span>${esc(x)}</li>`).join('');
+  }
+
+  document.querySelectorAll('.sample').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.sample').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    ta.value = b.dataset.sample;
+    render();
+  }));
+  ta.addEventListener('input', () => document.querySelectorAll('.sample').forEach((x) => x.setAttribute('aria-pressed', 'false')));
+  form.addEventListener('submit', (e) => { e.preventDefault(); render(); selectTab(1); });
+
+  const tabs = [...document.querySelectorAll('.out-tabs [role=tab]')];
+  function selectTab(i) {
+    tabs.forEach((t, j) => {
+      t.setAttribute('aria-selected', String(i === j));
+      t.tabIndex = i === j ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = i !== j;
+    });
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => selectTab(i));
+    t.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const n = (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+        selectTab(n); tabs[n].focus();
+      }
+    });
+  });
+  render();
+</script>
