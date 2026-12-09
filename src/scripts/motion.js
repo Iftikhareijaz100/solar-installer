@@ -3,6 +3,21 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
+// Cards in a row arrive one after another
+$$('[data-reveal]').forEach((el) => {
+  if (el.style.getPropertyValue('--d')) return;
+  const sibs = [...(el.parentElement?.children || [])].filter((c) => c.hasAttribute('data-reveal'));
+  if (sibs.length > 1) el.style.setProperty('--d', String(sibs.indexOf(el)));
+});
+// Cursor glow on dark sections
+if (matchMedia('(hover: hover)').matches) {
+  $$('.dark, .scenes').forEach((el) => el.addEventListener('pointermove', (e) => {
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', e.clientX - r.left + 'px');
+    el.style.setProperty('--my', e.clientY - r.top + 'px');
+  }, { passive: true }));
+}
+
 // Reveals
 const targets = $$('[data-reveal],[data-split],[data-io]');
 if ('IntersectionObserver' in window) {
@@ -10,7 +25,23 @@ if ('IntersectionObserver' in window) {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }, { rootMargin: '0px 0px -10% 0px' });
   targets.forEach((el) => io.observe(el));
+  window.__reveal = (el) => io.observe(el);
 } else targets.forEach((el) => el.classList.add('in'));
+// Section headings: words rise out of a mask. Split just before they scroll into view, so load stays light.
+{
+  const heads = $$('.head h2, .scenes h2').filter((h) => !h.hasAttribute('data-split') && !h.querySelector('.w') && !h.children.length);
+  const doSplit = (h) => {
+    const words = h.textContent.trim().split(/\s+/);
+    h.setAttribute('aria-label', h.textContent.trim());
+    h.innerHTML = words.map((w, i) => `<span class="w" aria-hidden="true"><span style="--i:${i}">${w}</span></span>`).join(' ');
+    h.setAttribute('data-split', '');
+    if (window.__reveal) window.__reveal(h); else h.classList.add('in');
+  };
+  if ('IntersectionObserver' in window && !reduced) {
+    const pre = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { pre.unobserve(e.target); doSplit(e.target); } }), { rootMargin: '0px 0px 700px 0px' });
+    heads.forEach((h) => pre.observe(h));
+  }
+}
 
 // Count-ups
 const ease = (x) => 1 - Math.pow(1 - x, 4);
@@ -127,4 +158,8 @@ if ('requestIdleCallback' in window) requestIdleCallback(countVisit, { timeout: 
 
 // Heavy motion layer, after the page has painted
 const loadFx = () => import('./fx.js').then(() => document.querySelector('.field')?.classList.add('on')).catch(() => {});
-if (document.readyState === 'complete') setTimeout(loadFx, 50); else addEventListener('load', () => setTimeout(loadFx, 50), { once: true });
+// Start the motion layer on the first touch, scroll or key press (or after 5 s), so the first paint is never delayed
+let fxStarted = false;
+const startFx = () => { if (fxStarted) return; fxStarted = true; ['scroll', 'pointermove', 'touchstart', 'keydown', 'wheel'].forEach((t) => removeEventListener(t, startFx)); loadFx(); };
+['scroll', 'pointermove', 'touchstart', 'keydown', 'wheel'].forEach((t) => addEventListener(t, startFx, { passive: true }));
+setTimeout(startFx, 5000);

@@ -49,6 +49,34 @@ if (hero) {
   }
 }
 
+// Hero depth: layers drift with the pointer, and the sun slides lower as you scroll
+if (hero && !reduced) {
+  const layers = [...hero.querySelectorAll('.L')].map((el) => ({ el, d: +el.dataset.depth, x: gsap.quickTo(el, 'x', { duration: 1.2, ease: 'power3' }), y: gsap.quickTo(el, 'y', { duration: 1.2, ease: 'power3' }) }));
+  if (matchMedia('(hover: hover)').matches) hero.addEventListener('pointermove', (e) => {
+    const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+    layers.forEach((l) => { l.x(nx * l.d); l.y(ny * l.d * 0.6); });
+  });
+  const sun = hero.querySelector('.rise-sun');
+  if (sun) gsap.to(sun.parentElement, { y: 70, scale: 1.08, transformOrigin: '50% 50%', ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+}
+
+// Kinetic type band slides sideways as you scroll, two rows in opposite directions
+document.querySelectorAll('[data-kinetic]').forEach((band) => {
+  if (reduced) return;
+  band.querySelectorAll('.row').forEach((row) => {
+    const dir = +row.dataset.row;
+    const dist = () => Math.max(0, row.scrollWidth - band.clientWidth);
+    gsap.fromTo(row, { x: () => (dir > 0 ? 0 : -dist()) }, { x: () => (dir > 0 ? -dist() : 0), ease: 'none', scrollTrigger: { trigger: band, start: 'top bottom', end: 'bottom top', scrub: 0.6, invalidateOnRefresh: true } });
+  });
+});
+
+// Cards and tiles settle in with a small scale as they enter
+if (!reduced) {
+  document.querySelectorAll('.c-card, .stage, .demo-grid, .agree').forEach((el) => {
+    gsap.from(el, { scale: 0.965, y: 30, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+  });
+}
+
 // Gold progress line in the header: the day moves on as you read
 const prog = document.querySelector('[data-sunprog]');
 if (prog && !reduced) {
