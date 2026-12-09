@@ -1,23 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icons.astro';
 ---
 <Base title="Page not found" description="This page doesn’t exist." path="/404" noindex>
-  <section class="nf">
-    <div class="wrap">
-      <p class="eyebrow mono">404</p>
-      <h1>This page is in the shade.</h1>
-      <p class="lede">The address may be wrong, or the page may have moved.</p>
-      <div class="nf-cta">
-        <a class="btn" href="/">Go to the home page <Icon name="arrow" /></a>
-        <a class="btn btn-ghost" href="/contact">Contact us</a>
-      </div>
+  <PageHero kicker="Error 404" title="This page is in the shade." lede="The address may be wrong, or the page may have moved.">
+    <div class="nf-cta">
+      <a class="btn btn-light" href="/">Go to the home page <Icon name="arrow" /></a>
+      <a class="btn btn-ghost" href="/contact">Contact us</a>
     </div>
-  </section>
+  </PageHero>
 </Base>
 <style>
-  .nf { padding: clamp(4rem, 3rem + 6vw, 10rem) 0; }
-  .nf .wrap { display: grid; gap: 1.4rem; }
-  .nf h1 { font-size: var(--step-5); letter-spacing: -0.035em; max-width: 12ch; }
   .nf-cta { display: flex; flex-wrap: wrap; gap: 0.8rem; }
 </style>

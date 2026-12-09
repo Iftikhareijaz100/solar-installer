@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icons.astro';
+import PageHero from '../components/PageHero.astro';
 import { wa } from '../site.js';
 
 const groups = [
@@ -39,18 +40,13 @@ const groups = [
 ];
 ---
 <Base title="What Dhoopworks can’t do" description="The limits built into Dhoopworks: no savings promises, no approval timelines, no quotes without a person approving them, no pretending to be human." path="/limits">
-  <section class="l-hero">
-    <div class="wrap">
-      <p class="eyebrow">Read this before you message us</p>
-      <h1>What Dhoopworks can’t do, and won’t pretend to.</h1>
-      <p class="lede">Solar customers have heard a lot of promises. The fastest way to lose their trust is a tool that makes one you can’t keep. These limits are part of how every tool is built.</p>
-    </div>
-  </section>
+  <PageHero kicker="Read this before you message us" title="What Dhoopworks can’t do, and won’t pretend to." lede="Solar customers have heard a lot of promises. The fastest way to lose their trust is a tool that makes one you can’t keep. These limits are part of how every tool is built." crumbs={[{ href: '/', label: 'Home' }, { label: 'Limits' }]} />
 
+  <section class="band l-band">
   <div class="wrap l-body">
     {groups.map((g, gi) => (
       <section class="l-group" aria-labelledby={`g${gi}`}>
-        <h2 id={`g${gi}`}><span class="mono">{String(gi + 1).padStart(2, '0')}</span>{g.h}</h2>
+        <h2 id={`g${gi}`}>{g.h}</h2>
         <ul>
           {g.items.map(([h, p]) => (
             <li data-reveal>
@@ -67,23 +63,22 @@ const groups = [
       <a class="btn btn-wa" href={wa('Hi Dhoopworks, I read your limits page and have a question.')} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
     </aside>
   </div>
+  </section>
 </Base>
 
 <style>
-  .l-hero { padding: clamp(3rem, 2rem + 5vw, 7rem) 0 clamp(2rem, 1rem + 3vw, 4rem); }
-  .l-hero .wrap { display: grid; gap: 1.4rem; }
-  .l-hero h1 { font-size: var(--step-5); letter-spacing: -0.035em; max-width: 15ch; line-height: 0.98; }
-  .l-hero .lede { max-width: 52ch; }
-  .l-body { padding-bottom: clamp(4rem, 3rem + 5vw, 8rem); display: grid; gap: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
-  .l-group { display: grid; grid-template-columns: 0.7fr 1.3fr; gap: clamp(1rem, 0.5rem + 3vw, 4rem); border-top: 2px solid var(--ink); padding-top: 1.6rem; }
-  .l-group h2 { font-size: var(--step-2); display: grid; gap: 0.6rem; align-content: start; }
-  .l-group h2 .mono { font-size: var(--step--1); color: var(--copper-text); }
-  .l-group ul { list-style: none; display: grid; gap: 1.6rem; }
-  .l-group li { display: grid; grid-template-columns: 28px 1fr; gap: 0.9rem; }
-  .l-group li svg { color: var(--copper-text); margin-top: 2px; }
-  .l-group h3 { font-size: var(--step-1); line-height: 1.25; margin-bottom: 0.35rem; }
+  .l-band { background: var(--day); }
+  .l-body { display: grid; gap: clamp(1.2rem, 1rem + 1.5vw, 2rem); }
+  .l-group { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: clamp(1rem, 0.5rem + 3vw, 4rem); background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: clamp(1.4rem, 1rem + 2vw, 2.6rem); box-shadow: 0 30px 60px -50px rgba(11,15,23,0.5); }
+  .l-group h2 { font-size: var(--s2); }
+  .l-group ul { list-style: none; display: grid; gap: 1.5rem; }
+  .l-group li { display: grid; grid-template-columns: 34px 1fr; gap: 0.9rem; }
+  .l-group li svg { width: 34px; height: 34px; padding: 8px; border-radius: 50%; background: #fff1d6; color: var(--warn); }
+  .l-group h3 { font-size: var(--s1); margin-bottom: 0.35rem; }
   .l-group p { color: var(--ink-2); max-width: 60ch; }
-  .l-end { background: var(--panel); color: #fff; border-radius: var(--radius); padding: clamp(1.6rem, 1rem + 3vw, 3rem); display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: center; justify-content: space-between; }
-  .l-end p { font: 640 var(--step-2)/1.15 var(--f-display); max-width: 24ch; }
+  .l-end { position: relative; overflow: hidden; background: var(--night); color: var(--t-d1); border-radius: 22px; padding: clamp(1.6rem, 1rem + 3vw, 3rem); display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: center; justify-content: space-between; }
+  .l-end::before { content: ''; position: absolute; right: -10%; top: -80%; width: 60%; height: 220%; background: radial-gradient(closest-side, rgba(255,197,61,0.3), transparent); pointer-events: none; }
+  .l-end p { position: relative; font-size: var(--s2); font-weight: 640; letter-spacing: -0.03em; line-height: 1.15; max-width: 24ch; }
+  .l-end .btn { position: relative; }
   @media (max-width: 800px) { .l-group { grid-template-columns: 1fr; } }
 </style>

@@ -1,0 +1,97 @@
+// Heavy motion layer. Loaded after the first paint, never blocks content.
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import { initField } from './field.js';
+
+gsap.registerPlugin(ScrollTrigger);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root = document.documentElement;
+
+// Smooth scroll
+if (!reduced) {
+  const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.95, anchors: false });
+  root.classList.add('lenis', 'lenis-smooth');
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href*="#"]');
+    if (!a) return;
+    const u = new URL(a.href, location.href);
+    if (u.pathname !== location.pathname || !u.hash || u.hash === '#') return;
+    const el = document.querySelector(u.hash);
+    if (!el) return;
+    e.preventDefault();
+    lenis.scrollTo(el, { offset: -78, duration: 1.4, easing: (x) => 1 - Math.pow(1 - x, 4) });
+    history.replaceState(null, '', u.hash);
+  });
+}
+
+// Hero: sun-lit roof, content drifts away on scroll
+const hero = document.querySelector('[data-hero]');
+let field;
+if (hero) {
+  field = initField({ gsap, hero, canvas: hero.querySelector('[data-field]'), sun: hero.querySelector('[data-sun]'), reduced });
+  if (!reduced) {
+    ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', scrub: true, onUpdate: (s) => field.setScroll(s.progress) });
+    gsap.to('[data-hero-copy]', { yPercent: -10, opacity: 0.25, ease: 'none', scrollTrigger: { trigger: hero, start: '20% top', end: 'bottom top', scrub: true } });
+  }
+}
+
+// Gold progress line in the header: the day moves on as you read
+const prog = document.querySelector('[data-sunprog]');
+if (prog && !reduced) {
+  gsap.to(prog, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.4 } });
+}
+
+// Job journey: scroll walks the sun down the seven steps (large screens only)
+const journey = document.querySelector('[data-journey]');
+if (journey && !reduced) {
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 960px)', () => {
+    const panels = [...journey.querySelectorAll('.panel')];
+    const stops = [...journey.querySelectorAll('.stop')];
+    const track = journey.querySelector('.track');
+    const n = panels.length;
+    let cur = -1;
+    const set = (i) => {
+      if (i === cur) return; cur = i;
+      panels.forEach((p, k) => p.classList.toggle('on', k === i));
+      stops.forEach((s, k) => s.classList.toggle('on', k <= i));
+    };
+    set(0);
+    const st = ScrollTrigger.create({
+      trigger: journey, start: 'top top', end: 'bottom bottom', scrub: true,
+      onUpdate: (self) => {
+        const p = self.progress;
+        track.style.setProperty('--p', (Math.max(0, Math.min(n - 1, p * n - 0.5)) / (n - 1)).toFixed(4));
+        set(Math.min(n - 1, Math.floor(p * n * 0.999)));
+      },
+    });
+    return () => st.kill();
+  });
+}
+
+// Magnetic buttons
+if (!reduced && matchMedia('(hover: hover)').matches) {
+  document.querySelectorAll('[data-magnetic]').forEach((el) => {
+    const xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3' });
+    const yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3' });
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      xTo((e.clientX - (r.left + r.width / 2)) * 0.22);
+      yTo((e.clientY - (r.top + r.height / 2)) * 0.3);
+    });
+    el.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
+  });
+}
+
+// Soft parallax on big glows
+if (!reduced) {
+  document.querySelectorAll(".glow").forEach((g) => {
+    gsap.fromTo(g, { y: -60 }, { y: 80, ease: 'none', scrollTrigger: { trigger: g.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+}
+
+ScrollTrigger.refresh();

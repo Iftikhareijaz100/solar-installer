@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icons.astro';
 import { TOOLS, wa, SITE } from '../site.js';
 import { TOOL_PAGES } from '../tool-content.js';
@@ -11,6 +12,7 @@ const { slug } = Astro.params;
 const tool = TOOLS.find((t) => t.slug === slug);
 const c = TOOL_PAGES[slug];
 const others = TOOLS.filter((t) => t.slug !== slug);
+const icons = { 'whatsapp-replies': 'inbox', quotes: 'quote', 'net-billing-files': 'file', 'after-sales': 'wrench' };
 const schema = [
   {
     '@context': 'https://schema.org',
@@ -25,86 +27,80 @@ const schema = [
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' },
       { '@type': 'ListItem', position: 2, name: tool.title, item: `${SITE.url}/${slug}` },
     ],
   },
 ];
 ---
 <Base title={c.metaTitle} description={c.description} path={`/${slug}`} waText={c.waText} schema={schema}>
-  <section class="t-hero">
-    <div class="wrap">
-      <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> <a href="/#tools">Tools</a> <span>/</span> <span aria-current="page">{tool.title}</span></nav>
-      <div class="t-hero-grid">
-        <div class="t-copy">
-          <p class="eyebrow">Tool {tool.num} · {tool.title}</p>
-          <h1>{c.h1}</h1>
-          <p class="lede">{c.lede}</p>
-          <div class="t-cta">
-            <a class="btn btn-wa" href={wa(c.waText)} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
-            <a class="btn btn-ghost" href="/#demo">See the live demo</a>
-          </div>
-        </div>
-        <ol class="t-flow" aria-label="How it flows">
-          {c.flow.map((f, i) => (
-            <li style={`--i:${i}`}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{f}</li>
-          ))}
-        </ol>
-      </div>
+  <PageHero kicker={tool.title} title={c.h1} lede={c.lede} crumbs={[{ href: '/', label: 'Home' }, { href: '/#product', label: 'Tools' }, { label: tool.title }]}>
+    <div class="t-cta">
+      <a class="btn btn-wa" href={wa(c.waText)} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
+      <a class="btn btn-ghost" href="/#demo">Try the live demo</a>
     </div>
-  </section>
+    <ol class="t-flow glass" slot="aside" aria-label="How it flows">
+      <li class="tf-h"><span class="tf-ico"><Icon name={icons[slug]} width="20" height="20" /></span>How it flows</li>
+      {c.flow.map((f, i) => (
+        <li class="tf-step" style={`--i:${i}`}><span class="num">{i + 1}</span>{f}</li>
+      ))}
+    </ol>
+  </PageHero>
 
-  <section class="section t-does">
+  <section class="band does">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">What it does</p>
+      <div class="head">
+        <p class="kicker">What it does</p>
         <h2>The work it takes off your team.</h2>
       </div>
       <ul class="does-grid">
-        {c.does.map(([h, p]) => (
-          <li data-reveal><Icon name="check" width="22" height="22" /><h3>{h}</h3><p>{p}</p></li>
+        {c.does.map(([h, p], i) => (
+          <li data-reveal style={`--d:${i}`}><span class="d-ico"><Icon name="check" width="20" height="20" /></span><h3>{h}</h3><p>{p}</p></li>
         ))}
       </ul>
     </div>
   </section>
 
-  <section class="section dark t-wont">
+  <section class="band dark wont">
+    <div class="w-glow" aria-hidden="true"></div>
     <div class="wrap wont-grid">
-      <div>
-        <p class="eyebrow">Limits</p>
+      <div class="w-copy">
+        <p class="kicker">Limits</p>
         <h2>What it won’t do.</h2>
-        <p class="lede">Built in on purpose. See the <a href="/limits">full list for all tools</a>.</p>
+        <p class="lede">These limits are built in on purpose. See the <a href="/limits">full list for all tools</a>.</p>
       </div>
-      <ul>
-        {c.wont.map((w) => <li data-reveal><Icon name="cross" width="20" height="20" /><span>{w}</span></li>)}
+      <ul class="glass w-list">
+        {c.wont.map((w, i) => <li data-reveal style={`--d:${i}`}><Icon name="cross" width="20" height="20" /><span>{w}</span></li>)}
       </ul>
     </div>
   </section>
 
   {c.costs && (
-    <section class="section t-costs">
-      <div class="wrap costs-box" data-reveal>
-        <p class="eyebrow">Costs you should know about</p>
-        <p class="costs-text">{c.costs}</p>
+    <section class="band costs">
+      <div class="wrap">
+        <div class="costs-box" data-reveal>
+          <p class="kicker">Costs you should know about</p>
+          <p class="costs-text">{c.costs}</p>
+        </div>
       </div>
     </section>
   )}
 
-  <section class="section t-faq">
+  <section class="band t-faq">
     <div class="wrap faq-cols">
-      <h2>Common questions</h2>
+      <div class="head"><p class="kicker">Questions</p><h2>Common questions</h2></div>
       <dl>
-        {c.faq.map(([q, a]) => (<div data-reveal><dt>{q}</dt><dd>{a}</dd></div>))}
+        {c.faq.map(([q, a], i) => (<div data-reveal style={`--d:${i}`}><dt>{q}</dt><dd>{a}</dd></div>))}
       </dl>
     </div>
   </section>
 
-  <section class="section t-next">
+  <section class="band t-next">
     <div class="wrap">
-      <p class="eyebrow">Other tools</p>
+      <div class="head"><p class="kicker">Other tools</p><h2>They share one customer record.</h2></div>
       <ul class="next-list">
         {others.map((t) => (
-          <li><a href={`/${t.slug}`}><span class="mono">{t.num}</span><strong>{t.title}</strong><Icon name="arrow" width="20" height="20" /></a></li>
+          <li><a href={`/${t.slug}`}><span class="n-ico"><Icon name={icons[t.slug]} width="20" height="20" /></span><span class="n-t"><strong>{t.title}</strong><span>{t.line}</span></span><Icon name="arrow" width="20" height="20" /></a></li>
         ))}
       </ul>
     </div>
@@ -112,53 +108,57 @@ const schema = [
 </Base>
 
 <style>
-  .t-hero { padding: clamp(1.8rem, 1rem + 3vw, 3.5rem) 0 clamp(3rem, 2rem + 4vw, 5.5rem); border-bottom: 1px solid var(--line); }
-  .crumbs { font-size: var(--step--1); color: var(--ink-3); display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: clamp(1.5rem, 1rem + 2vw, 3rem); }
-  .crumbs a { text-decoration: none; }
-  .crumbs a:hover { text-decoration: underline; }
-  .t-hero-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: end; }
-  .t-copy { display: grid; gap: 1.4rem; }
-  .t-copy h1 { font-size: var(--step-4); letter-spacing: -0.03em; max-width: 18ch; }
   .t-cta { display: flex; flex-wrap: wrap; gap: 0.8rem; }
-  .t-flow { list-style: none; display: grid; gap: 0; position: relative; padding-left: 1.6rem; }
-  .t-flow::before { content: ''; position: absolute; left: 0.45rem; top: 0.6rem; bottom: 0.6rem; width: 2px; background: var(--copper); transform-origin: top; animation: grow 1.6s 0.2s var(--ease-out) both; }
-  @keyframes grow { from { transform: scaleY(0); } }
-  .t-flow li { position: relative; padding: 0.7rem 0 0.7rem 1rem; font-weight: 700; display: grid; gap: 0.15rem; opacity: 0; animation: step-in 0.6s var(--ease-out) forwards; animation-delay: calc(0.35s + var(--i) * 0.22s); }
-  .t-flow li::before { content: ''; position: absolute; left: -1.62rem; top: 1.05rem; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 3px solid var(--copper); }
-  .t-flow li:last-child::before { background: var(--sun); border-color: var(--sun); }
-  .t-flow .mono { font-size: 0.78rem; color: var(--copper-text); font-weight: 500; }
+  .t-flow { list-style: none; padding: 1.4rem; display: grid; gap: 0.2rem; position: relative; }
+  .tf-h { display: flex; align-items: center; gap: 0.7rem; font-weight: 600; margin-bottom: 0.6rem; }
+  .tf-ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--sun); color: var(--ink); box-shadow: 0 0 24px -4px rgba(255,197,61,0.7); }
+  .tf-step { display: grid; grid-template-columns: 28px 1fr; gap: 0.8rem; align-items: center; padding: 0.55rem 0; color: var(--t-d2); position: relative; opacity: 0; animation: step-in 0.6s var(--ease) forwards; animation-delay: calc(0.3s + var(--i) * 0.18s); }
+  .tf-step .num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; border: 1px solid var(--line-d2); color: var(--t-d1); }
+  .tf-step:last-child { color: var(--t-d1); font-weight: 600; }
+  .tf-step:last-child .num { background: var(--sun); color: var(--ink); border-color: var(--sun); }
+  .tf-step:not(:last-child)::after { content: ''; position: absolute; left: 13.5px; top: calc(50% + 15px); height: calc(100% - 30px); width: 1px; background: var(--line-d2); }
   @keyframes step-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
-  @media (max-width: 860px) { .t-hero-grid { grid-template-columns: 1fr; align-items: start; } }
 
-  .does-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.2rem; }
-  .does-grid li { background: #fbf8f2; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.6rem; display: grid; gap: 0.6rem; align-content: start; }
-  .does-grid svg { color: #1d6b3a; }
-  .does-grid h3 { font-size: var(--step-1); line-height: 1.2; }
+  .does { background: var(--day); }
+  .does-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; }
+  .does-grid li { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 1.6rem; display: grid; gap: 0.7rem; align-content: start; box-shadow: 0 24px 50px -42px rgba(11,15,23,0.5); transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease); }
+  .does-grid li:hover { transform: translateY(-3px); box-shadow: 0 34px 60px -40px rgba(11,15,23,0.55); }
+  .d-ico { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #e7f7ec; color: var(--ok); }
+  .does-grid h3 { font-size: var(--s1); }
   .does-grid p { color: var(--ink-2); }
 
-  .wont-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(2rem, 1rem + 4vw, 5rem); }
-  .wont-grid h2 { font-size: var(--step-4); margin: 1rem 0; }
-  .wont-grid a { color: var(--sun); }
-  .wont-grid ul { list-style: none; }
-  .wont-grid li { display: grid; grid-template-columns: 26px 1fr; gap: 0.9rem; padding: 1.1rem 0; border-bottom: 1px solid rgba(255,255,255,0.14); font-size: var(--step-1); line-height: 1.35; }
-  .wont-grid svg { color: var(--sun); margin-top: 4px; }
+  .wont { overflow: hidden; }
+  .w-glow { position: absolute; left: -10%; bottom: -40%; width: 800px; height: 700px; background: radial-gradient(closest-side, rgba(255,197,61,0.14), transparent); pointer-events: none; }
+  .wont-grid { position: relative; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: center; }
+  .w-copy { display: grid; gap: 1.2rem; }
+  .w-copy h2 { font-size: var(--s4); }
+  .w-copy a { color: var(--sun); }
+  .w-list { list-style: none; padding: 0.6rem 1.6rem; }
+  .w-list li { display: grid; grid-template-columns: 26px 1fr; gap: 0.9rem; padding: 1.1rem 0; font-size: var(--s1); line-height: 1.4; }
+  .w-list li + li { border-top: 1px solid var(--line-d); }
+  .w-list svg { color: var(--sun); margin-top: 4px; }
   @media (max-width: 860px) { .wont-grid { grid-template-columns: 1fr; } }
 
-  .t-costs { padding-bottom: 0; }
-  .costs-box { border: 2px solid var(--ink); border-radius: var(--radius); padding: clamp(1.4rem, 1rem + 2vw, 2.6rem); display: grid; gap: 1rem; background: #fbf8f2; max-width: calc(var(--max) - 2 * var(--gutter)); }
-  .costs-text { font-size: var(--step-1); line-height: 1.5; max-width: 70ch; }
+  .costs { background: var(--day); padding-bottom: 0; }
+  .costs-box { border-radius: 22px; padding: clamp(1.5rem, 1rem + 2vw, 2.8rem); display: grid; gap: 1rem; background: linear-gradient(135deg, #fff8e1, #fff); border: 1px solid rgba(255,197,61,0.5); box-shadow: 0 30px 60px -44px rgba(166,75,12,0.5); }
+  .costs-text { font-size: var(--s1); line-height: 1.55; max-width: 72ch; }
 
-  .faq-cols { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(1rem, 0.5rem + 4vw, 5rem); }
-  .faq-cols h2 { font-size: var(--step-3); }
-  .faq-cols dl { margin: 0; display: grid; gap: 1.6rem; }
-  .faq-cols dt { font: 640 var(--step-1)/1.25 var(--f-display); margin-bottom: 0.4rem; }
+  .t-faq { background: var(--day); }
+  .faq-cols { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(1rem, 0.5rem + 4vw, 5rem); }
+  .faq-cols h2 { font-size: var(--s3) !important; }
+  .faq-cols dl { margin: 0; display: grid; gap: 1rem; }
+  .faq-cols dl > div { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 1.3rem 1.4rem; }
+  .faq-cols dt { font-weight: 600; font-size: 1.08rem; margin-bottom: 0.4rem; }
   .faq-cols dd { margin: 0; color: var(--ink-2); }
   @media (max-width: 860px) { .faq-cols { grid-template-columns: 1fr; } }
 
-  .t-next { background: var(--paper-2); }
-  .next-list { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.4rem; }
-  .next-list a { display: grid; grid-template-columns: auto 1fr auto; gap: 0.8rem; align-items: center; padding: 1.3rem; border: 1px solid var(--line-strong); border-radius: var(--radius); text-decoration: none; background: var(--paper); transition: border-color 0.2s, transform 0.3s var(--ease-out); }
-  .next-list a:hover { border-color: var(--ink); transform: translateY(-2px); }
-  .next-list .mono { color: var(--copper-text); }
-  @media (max-width: 860px) { .next-list { grid-template-columns: 1fr; } }
+  .t-next { background: var(--day-2); }
+  .t-next h2 { font-size: var(--s3) !important; }
+  .next-list { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .next-list a { display: grid; grid-template-columns: auto 1fr auto; gap: 0.9rem; align-items: center; padding: 1.3rem; border: 1px solid var(--line); border-radius: var(--r); text-decoration: none; background: #fff; transition: border-color 0.2s, transform 0.35s var(--ease), box-shadow 0.35s var(--ease); }
+  .next-list a:hover { border-color: var(--ink); transform: translateY(-3px); box-shadow: 0 24px 40px -30px rgba(11,15,23,0.5); }
+  .n-ico { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: var(--night); color: var(--sun); }
+  .n-t { display: grid; gap: 0.15rem; }
+  .n-t span { font-size: 0.88rem; color: var(--ink-3); }
+  @media (max-width: 900px) { .next-list { grid-template-columns: 1fr; } }
 </style>

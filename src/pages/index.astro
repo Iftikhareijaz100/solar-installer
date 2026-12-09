@@ -1,77 +1,75 @@
 ---
 import Base from '../layouts/Base.astro';
-import HeroScene from '../components/HeroScene.astro';
-import Day from '../components/Day.astro';
+import Hero from '../components/Hero.astro';
+import Pains from '../components/Pains.astro';
+import Stat from '../components/Stat.astro';
+import Tools from '../components/Tools.astro';
+import Journey from '../components/Journey.astro';
+import Agreement from '../components/Agreement.astro';
 import Demo from '../components/Demo.astro';
 import ContactForm from '../components/ContactForm.astro';
 import Icon from '../components/Icons.astro';
-import { TOOLS, wa, SITE } from '../site.js';
+import { wa, SITE } from '../site.js';
 
 const rules = [
   {
     change: 'New applications are on net billing',
     detail: 'Applications made from 9 February 2026 come under the NEPRA Prosumer Regulations. Exported units are credited at a buyback rate linked to the national average energy purchase price. Imported units are billed at the normal tariff.',
-    tools: 'Replies explain the difference in plain words. They never quote a buyback rate as fixed. You set the figure your team currently uses, with the date you checked it.',
+    tools: 'Replies explain the difference in plain words and never quote a buyback rate as fixed. Your team sets the figure it uses, with the date it was checked.',
   },
   {
-    change: 'System size is capped at the sanctioned load',
+    change: 'Size capped at the sanctioned load',
     detail: 'A new system can’t be bigger than the sanctioned load on the customer’s connection. The earlier rules allowed up to 1.5 times.',
     tools: 'The first reply asks for a bill photo before anything else. The quote builder warns your team when the size asked for is above the sanctioned load.',
   },
   {
     change: 'Five-year agreements; older customers keep old terms',
     detail: 'New agreements run for five years and can be renewed by mutual consent. Customers with existing net metering agreements keep their terms until those agreements expire.',
-    tools: 'The after-sales desk can store each customer’s agreement end date and remind you, and the customer, well before it expires.',
+    tools: 'The after-sales desk stores each customer’s agreement end date and reminds you, and the customer, well before it expires.',
   },
   {
-    change: 'The paperwork goes through a certified installer',
+    change: 'Paperwork goes through a certified installer',
     detail: 'DISCO applications need documents such as a single line diagram, equipment data sheets and a site plan. Systems of 250 kW and above also need a load flow study.',
     tools: 'The file tracker keeps a checklist for each customer, based on your DISCO’s current list, and won’t mark a file ready while anything is missing.',
   },
 ];
 
-const limits = [
-  'Promise your customers any saving, payback period or bill amount',
-  'Get a DISCO file approved faster, or predict when a meter will be installed',
-  'Replace your engineer’s site survey or system design',
-  'Give legal or regulatory advice. It repeats wording your team has approved.',
-  'Send a quote or price without a person on your team approving it',
-  'Make WhatsApp free. Meta charges per message, separately from us.',
-];
-
 const steps = [
-  ['Talk on WhatsApp', 'Tell us how your company works today: where the inquiries come from, who quotes, and which DISCOs you file with.'],
-  ['We map it with you', 'Your rate sheet, your reply wording, your DISCO checklists. You approve every line the tools will use.'],
+  ['Talk on WhatsApp', 'Tell us how your company works today: where inquiries come from, who writes quotes, which DISCOs you file with.'],
+  ['See it on your inquiries', 'Share a few real inquiries with the customer details removed. We show you what the first reply and the checks would look like.'],
   ['Trial on one number', 'Start with one tool and one WhatsApp number. Your team approves everything that goes out.'],
   ['Review together', 'Look at what worked and what didn’t. Change it, add the next tool, or stop.'],
 ];
 
 const faqs = [
-  {
-    q: 'Will my customers know they are talking to automation?',
-    a: 'Yes. The first automatic reply says it is an automatic assistant for your company, and that a person from your team will take over. We don’t pretend to be human.',
-  },
-  {
-    q: 'Who pays the WhatsApp fees?',
-    a: 'Automatic replies run on Meta’s WhatsApp Business Platform, and Meta charges per message. Meta bills your WhatsApp Business account directly, separately from our fee. Since 1 October 2026, Meta lists Pakistan at about US$0.015 per service or utility message (with 1,000 free service messages a month for each number) and about US$0.047 per marketing message. We show you the expected cost before anything is switched on.',
-  },
-  {
-    q: 'Do I have to change my WhatsApp number?',
-    a: 'Not necessarily. Depending on your setup, your current number may need to be registered on the WhatsApp Business Platform. We go through exactly what changes, and what your team will see, before anything is switched over.',
-  },
-  {
-    q: 'Can it tell customers how much they will save?',
-    a: 'No. Savings depend on the customer’s usage, how much they export, the current buyback credit and their DISCO’s tariff, and all of these change. The tools help your team explain these factors. They don’t make promises.',
-  },
-  {
-    q: 'Where is customer information kept?',
-    a: 'In a database set up for your company, which only your team and the people setting it up can access. We don’t sell it or use it for anyone else. The privacy page explains what we keep and for how long.',
-  },
-  {
-    q: 'How much does it cost?',
-    a: 'It depends on which tools you use and how many inquiries you handle. Message us on WhatsApp and we’ll tell you the price for your setup, including the expected Meta fees.',
-  },
+  { c: 'tools', q: 'Will my customers know they are talking to automation?', a: 'Yes. The first automatic reply says it is an automatic assistant for your company, and that a person from your team will take over. We don’t pretend to be human.' },
+  { c: 'money', q: 'Who pays the WhatsApp fees?', a: 'Automatic replies run on Meta’s WhatsApp Business Platform, and Meta charges per message. Meta bills your WhatsApp Business account directly, separately from our fee. From 1 October 2026, Meta lists Pakistan at about US$0.015 per service or utility message (with 1,000 free service messages a month per number) and about US$0.047 per marketing message. We show you the expected cost before anything is switched on.' },
+  { c: 'tools', q: 'Do I have to change my WhatsApp number?', a: 'Not necessarily. Depending on your setup, your current number may need to be registered on the WhatsApp Business Platform. We go through exactly what changes, and what your team will see, before anything is switched over.' },
+  { c: 'tools', q: 'Can it tell customers how much they will save?', a: 'No. Savings depend on the customer’s usage, how much they export, the current buyback credit and their DISCO’s tariff, and all of these change. The tools help your team explain these factors. They don’t make promises.' },
+  { c: 'data', q: 'Where is customer information kept?', a: 'In a database set up for your company, which only your team and the people setting it up can access. We don’t sell it or use it for anyone else.' },
+  { c: 'money', q: 'How much does it cost?', a: 'It depends on which tools you use and how many inquiries you handle. Message us on WhatsApp and we’ll tell you the price for your setup, including the expected Meta fees.' },
 ];
+
+const nots = [
+  'Promise savings, payback or a zero electricity bill',
+  'Promise DISCO approvals, file progress or meter dates',
+  'Design a system, size it for a roof or diagnose a fault',
+  'Send a quotation or a price your team has not approved',
+  'Message people who never contacted your company',
+  'Pretend to be a person. Automatic replies say they are automatic.',
+];
+const tiers = [
+  ['Not sure yet', 'Tell us how your company handles inquiries and files today. We say which tool could help, and whether it is worth it at all.', 'Talk first', 'Hi Dhoopworks, I am not sure yet which tool would help my solar company. Can we talk?'],
+  ['Trial on one tool', 'One tool, one WhatsApp number, your own past inquiries to test on first. Your team approves everything that goes out.', 'Ask about a trial', 'Hi Dhoopworks, I would like to talk about a trial on one tool.'],
+  ['Monthly support', 'For companies already using a tool: changes to your rates and checklists, fixes, and help when a rule changes.', 'Ask about support', 'Hi Dhoopworks, I would like to ask about monthly support.'],
+];
+const safety = [
+  ['Kept for your company', 'Customer details sit in a database set up for your company. Only your team and the people setting it up can reach it.'],
+  ['Not sold, not shared', 'We do not sell it, and we do not use your customers’ details for anyone else.'],
+  ['Samples stay anonymous', 'Remove names and phone numbers before you send us example inquiries. We only need the wording.'],
+  ['You can ask us to delete it', 'The privacy page says what is kept, for how long, and how to ask.'],
+];
+const flow = ['Tell us what happened', 'We reply on WhatsApp', 'You decide'];
 
 const schema = [
   {
@@ -96,110 +94,51 @@ const schema = [
   path="/"
   schema={schema}
 >
-  <section class="hero" aria-labelledby="hero-h">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow">For solar installation companies in Pakistan</p>
-        <h1 id="hero-h">Your engineers belong on roofs. <span class="hl">Not in WhatsApp.</span></h1>
-        <p class="lede">Dhoopworks gives your team AI tools for the work around the installation: first replies to inquiries, quotations, DISCO paperwork and after-sales. Your people still make every decision.</p>
-        <div class="hero-cta">
-          <a class="btn btn-wa" href={wa()} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
-          <a class="btn btn-ghost" href="#demo">Try the live demo <Icon name="arrow" /></a>
-        </div>
-        <ul class="hero-proof">
-          <li><Icon name="check" width="18" height="18" /> A person approves every quote</li>
-          <li><Icon name="check" width="18" height="18" /> No savings promises, ever</li>
-          <li><Icon name="check" width="18" height="18" /> Follows the 2026 net billing rules</li>
-        </ul>
-      </div>
-      <HeroScene />
-    </div>
-  </section>
-
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      {[0, 1].map(() => (
-        <span>Inquiry <i>→</i> Bill photo <i>→</i> Site survey <i>→</i> Quotation <i>→</i> Approval <i>→</i> DISCO file <i>→</i> Installation <i>→</i> Meter <i>→</i> After-sales <i>→</i>&nbsp;</span>
-      ))}
-    </div>
-  </div>
-
-  <Day />
-
+  <Hero />
   <Demo />
+  <Pains />
+  <Stat />
 
-  <section class="section tools" id="tools" aria-labelledby="tools-h">
+  <section class="band rules" id="rules" aria-labelledby="rules-h">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">The tools</p>
-        <h2 id="tools-h">Four tools, one for each place the day leaks time.</h2>
-        <p>Start with one. Each works on its own, and they share the same customer record when you use more than one.</p>
-      </div>
-      <ul class="tool-grid">
-        {TOOLS.map((t) => (
-          <li class="tool" data-reveal>
-            <a href={`/${t.slug}`}>
-              <span class="tool-num mono">{t.num}</span>
-              <h3>{t.title}</h3>
-              <p>{t.line}</p>
-              <span class="tool-more">How it works <Icon name="arrow" width="18" height="18" /></span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <p class="tools-note">Also included: a <strong>site survey form</strong> for your technicians. They add roof photos, measurements, shading notes and meter details from their phone, and the survey report is ready for the person writing the quote.</p>
-    </div>
-  </section>
-
-  <section class="section rules" id="rules" aria-labelledby="rules-h">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">The 2026 rules, in plain words</p>
-        <h2 id="rules-h">Built around how the rules work now, not how they used to.</h2>
-        <p>A short summary to help your team ask the right questions. Checked on {SITE.rulesChecked}. Rules and rates change, so always check the current NEPRA notification and your DISCO before advising a customer.</p>
-      </div>
-      <div class="rules-table">
-        <div class="rt-head" aria-hidden="true">
-          <span>What changed</span>
-          <span>What it means</span>
-          <span>How the tools handle it</span>
+      <div class="alert" data-reveal>
+        <span class="a-i" aria-hidden="true"><Icon name="flag" width="22" height="22" /></span>
+        <div>
+          <p class="a-t">Since 9 February 2026 the rules are different.</p>
+          <p class="a-d">Net metering for new applications is now net billing. Checked on {SITE.rulesChecked}. Rules and rates change, so always check the current NEPRA notification and your DISCO before advising a customer.</p>
         </div>
-        {rules.map((r) => (
-          <div class="rt-row" data-reveal>
+      </div>
+      <div class="head">
+        <p class="kicker">The 2026 rules in plain words</p>
+        <h2 id="rules-h" data-split>{'Built around the rules as they are now, not as they were.'.split(' ').map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}</h2>
+      </div>
+      <div class="rule-list">
+        {rules.map((r, i) => (
+          <article class="rule spot" data-reveal style={`--d:${i % 2}`}>
             <h3>{r.change}</h3>
-            <p><span class="sr">What it means: </span>{r.detail}</p>
-            <p class="rt-tool"><span class="sr">How the tools handle it: </span>{r.tools}</p>
-          </div>
+            <p class="r-detail">{r.detail}</p>
+            <div class="r-tool"><span>How the tools handle it</span><p>{r.tools}</p></div>
+          </article>
         ))}
       </div>
       <p class="rules-foot">We are not lawyers and not connected to NEPRA or any DISCO. Sources: NEPRA Prosumer Regulations 2026 (S.R.O. 251(I)/2026) and its amendment, and DISCO application checklists.</p>
     </div>
   </section>
 
-  <section class="section limits-teaser dark" aria-labelledby="limits-h">
-    <div class="wrap lt-grid">
-      <div>
-        <p class="eyebrow">Straight answers</p>
-        <h2 id="limits-h">What Dhoopworks will not do.</h2>
-        <p class="lede">A tool that over-promises to your customers puts your name at risk, so these limits are built in.</p>
-        <a class="btn lt-btn" href="/limits">Read the full list <Icon name="arrow" /></a>
-      </div>
-      <ul class="lt-list">
-        {limits.map((l) => <li data-reveal><Icon name="cross" width="20" height="20" /><span>{l}</span></li>)}
-      </ul>
-    </div>
-  </section>
+  <Tools />
+  <Journey />
+  <Agreement />
 
-  <section class="section setup" aria-labelledby="setup-h">
+  <section class="band start" aria-labelledby="start-h">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">How we start</p>
-        <h2 id="setup-h">Small first, then only what helps.</h2>
+      <div class="head">
+        <p class="kicker">Start small, with one task</p>
+        <h2 id="start-h">Small first. Then only what helps.</h2>
       </div>
-      <ol class="steps">
+      <ol class="steps" data-io>
         {steps.map(([h, p], i) => (
           <li data-reveal style={`--d:${i}`}>
-            <span class="step-n mono">{String(i + 1).padStart(2, '0')}</span>
+            <span class="step-n num">{i + 1}</span>
             <h3>{h}</h3>
             <p>{p}</p>
           </li>
@@ -208,15 +147,70 @@ const schema = [
     </div>
   </section>
 
-  <section class="section faq" aria-labelledby="faq-h">
+  <section class="band nots dark" aria-labelledby="nots-h">
+    <div class="wrap ngrid">
+      <div class="head">
+        <p class="kicker">What our tools will not do</p>
+        <h2 id="nots-h">Your name is on every message. So we set limits.</h2>
+        <p>These are built into how every tool works. They are not settings someone has to remember.</p>
+        <a class="btn btn-light" href="/limits">Read every limit <Icon name="arrow" /></a>
+      </div>
+      <ul class="nlist">
+        {nots.map((n, i) => <li data-reveal style={`--d:${i}`}><span class="x" aria-hidden="true"><Icon name="cross" width="18" height="18" /></span>{n}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band tiers" aria-labelledby="tiers-h">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Choose how to start</p>
+        <h2 id="tiers-h">Price in writing before anything begins.</h2>
+        <p>Prices depend on which tools you use and how many inquiries you get, plus Meta’s WhatsApp fees, which Meta bills to you directly. We put the full figure in writing first, with no obligation.</p>
+      </div>
+      <div class="tcards">
+        {tiers.map(([t, d, cta, msg], i) => (
+          <article class={`tier spot${i === 1 ? ' mid' : ''}`} data-reveal style={`--d:${i}`}>
+            <h3>{t}</h3>
+            <p>{d}</p>
+            <a class="btn btn-wa" href={wa(msg)} target="_blank" rel="noopener"><Icon name="chat" />{cta}</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band safety" aria-labelledby="safety-h">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Your customers’ information</p>
+        <h2 id="safety-h">Where your data sits, in four lines.</h2>
+      </div>
+      <div class="scards">
+        {safety.map(([t, d], i) => (
+          <div class="scard" data-reveal style={`--d:${i}`}><Icon name="shield" width="22" height="22" /><h3>{t}</h3><p>{d}</p></div>
+        ))}
+      </div>
+      <p class="sfoot">Read the full <a href="/privacy">privacy page</a>. Pakistan has no general data protection law in force at the time of writing. We follow the practices above anyway.</p>
+    </div>
+  </section>
+
+  <section class="band faq" aria-labelledby="faq-h">
     <div class="wrap faq-grid">
-      <div class="section-head">
-        <p class="eyebrow">Questions</p>
+      <div class="head">
+        <p class="kicker">Questions</p>
         <h2 id="faq-h">What installers ask us first.</h2>
+        <div class="pills" role="group" aria-label="Filter questions" data-pills hidden>
+          <button type="button" class="pillb" data-cat="all" aria-pressed="true">All</button>
+          <button type="button" class="pillb" data-cat="tools" aria-pressed="false">The tools</button>
+          <button type="button" class="pillb" data-cat="money" aria-pressed="false">Money and fees</button>
+          <button type="button" class="pillb" data-cat="data" aria-pressed="false">Data</button>
+        </div>
+        <a class="btn btn-wa" href={wa('Hi Dhoopworks, I have a question that is not on your website.')} target="_blank" rel="noopener"><Icon name="chat" />Ask something else</a>
       </div>
       <div class="faq-list">
         {faqs.map((f) => (
-          <details>
+          <details data-cat={f.c}>
             <summary><span>{f.q}</span><i aria-hidden="true"></i></summary>
             <p>{f.a}</p>
           </details>
@@ -225,102 +219,108 @@ const schema = [
     </div>
   </section>
 
-  <section class="section contact" id="contact" aria-labelledby="contact-h">
-    <div class="wrap contact-grid">
-      <div class="section-head">
-        <p class="eyebrow">Get in touch</p>
+  <section class="band contact" id="contact" aria-labelledby="contact-h">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Which part of your day is the problem?</p>
         <h2 id="contact-h">Tell us how your company works.</h2>
-        <p>We’ll reply on WhatsApp with questions, not a sales script. If Dhoopworks isn’t a good fit for you, we’ll tell you.</p>
+        <p>We reply on WhatsApp with questions, not a sales script. If Dhoopworks isn’t a good fit for you, we’ll say so.</p>
       </div>
-      <ContactForm id="home-form" />
+      <ol class="flow">{flow.map((f, i) => <li><span class="num">{i + 1}</span>{f}</li>)}</ol>
+      <div class="c-card"><ContactForm id="home-form" /></div>
     </div>
   </section>
 </Base>
 
 <style>
-  .hero { padding: clamp(2.5rem, 1.5rem + 4vw, 5rem) 0 clamp(3rem, 2rem + 4vw, 5rem); overflow: hidden; }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(1.5rem, 1rem + 3vw, 4rem); align-items: center; }
-  .hero-copy { display: grid; gap: 1.5rem; }
-  .hero h1 { font-size: clamp(2.6rem, 1.5rem + 4.1vw, 5.1rem); line-height: 0.98; letter-spacing: -0.035em; max-width: 13ch; position: relative; z-index: 1; }
-  .hl { position: relative; z-index: 0; white-space: nowrap; }
-  .hl::after {
-    content: ''; position: absolute; left: -0.04em; right: -0.04em; bottom: 0.06em; height: 0.24em; z-index: -1;
-    background: var(--sun); border-radius: 3px; transform-origin: left; animation: mark 0.9s 0.5s var(--ease-out) both;
-  }
-  @keyframes mark { from { transform: scaleX(0); } }
-  .hero-cta { display: flex; flex-wrap: wrap; gap: 0.8rem; }
-  .hero-proof { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; font-size: var(--step--1); font-weight: 700; color: var(--ink-2); }
-  .hero-proof li { display: inline-flex; align-items: center; gap: 0.4rem; }
-  .hero-proof svg { color: #1d6b3a; }
-  @media (max-width: 900px) {
-    .hero-grid { grid-template-columns: 1fr; }
-    .hero h1 { max-width: 14ch; }
-    .hl { white-space: normal; }
-  }
+  .rules { background: var(--day); }
+  .alert { display: flex; gap: 1rem; align-items: flex-start; padding: 1.2rem 1.4rem; border-radius: 18px; background: linear-gradient(90deg, rgba(255, 176, 0, 0.2), rgba(255, 176, 0, 0.06)); box-shadow: inset 0 0 0 1px rgba(255, 176, 0, 0.5); margin-bottom: clamp(2.2rem, 1.5rem + 3vw, 4rem); }
+  .a-i { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: var(--ink); box-shadow: 0 0 24px rgba(255, 176, 0, 0.6); }
+  .a-t { font: 700 var(--s1)/1.2 var(--fd); }
+  .a-d { color: var(--ink-2); margin-top: 0.3rem; max-width: 80ch; font-size: var(--s-1); }
+  .rule-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
+  .rule { background: var(--day-2); border-radius: 22px; padding: clamp(1.4rem, 1rem + 1.4vw, 2.2rem); display: grid; gap: 0.9rem; align-content: start; box-shadow: inset 0 0 0 1px var(--line); transition: transform 0.5s var(--ease); }
+  .rule:hover { transform: translateY(-4px); }
+  .rule h3 { font-size: var(--s2); letter-spacing: -0.03em; }
+  .r-detail { color: var(--ink-2); }
+  .r-tool { border-top: 1px solid var(--line-2); padding-top: 0.9rem; display: grid; gap: 0.3rem; }
+  .r-tool span { font-size: 0.82rem; font-weight: 700; color: var(--ink-3); display: flex; align-items: center; gap: 0.45rem; }
+  .r-tool span::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 10px var(--sun); }
+  .r-tool p { font-weight: 600; }
+  .rules-foot { margin-top: 1.6rem; font-size: 0.86rem; color: var(--ink-3); max-width: 80ch; }
+  @media (max-width: 820px) { .rule-list { grid-template-columns: 1fr; } }
 
-  .ticker { border-block: 1px solid var(--line-strong); background: var(--ink); color: var(--paper); overflow: hidden; }
-  .ticker-track { display: flex; width: max-content; animation: tick 38s linear infinite; }
-  .ticker span { font: 500 var(--step-0)/1 var(--f-mono); padding: 1.05rem 0; white-space: nowrap; }
-  .ticker i { font-style: normal; color: var(--sun); padding: 0 0.6rem; }
-  @keyframes tick { to { transform: translateX(-50%); } }
-
-  .tool-grid { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line-strong); border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; }
-  .tool { background: var(--paper); }
-  .tool a { display: grid; gap: 0.9rem; padding: clamp(1.4rem, 1rem + 2vw, 2.6rem); text-decoration: none; height: 100%; position: relative; transition: background-color 0.35s; }
-  .tool a::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, color-mix(in srgb, var(--sun) 18%, transparent), transparent 60%); opacity: 0; transition: opacity 0.4s; }
-  .tool a:hover::before { opacity: 1; }
-  .tool-num { color: var(--copper-text); font-size: var(--step--1); }
-  .tool h3 { font-size: var(--step-3); position: relative; }
-  .tool p { color: var(--ink-2); max-width: 42ch; position: relative; }
-  .tool-more { display: inline-flex; gap: 0.4rem; align-items: center; font-weight: 700; margin-top: 0.4rem; position: relative; }
-  .tool-more svg { transition: transform 0.3s var(--ease-out); }
-  .tool a:hover .tool-more svg { transform: translateX(4px); }
-  .tools-note { margin-top: 1.6rem; color: var(--ink-2); max-width: 70ch; }
-  @media (max-width: 760px) { .tool-grid { grid-template-columns: 1fr; } }
-
-  .rules { background: var(--paper-2); }
-  .rules-table { border-top: 2px solid var(--ink); }
-  .rt-head, .rt-row { display: grid; grid-template-columns: 0.8fr 1.2fr 1.2fr; gap: clamp(1rem, 0.5rem + 2vw, 2.4rem); }
-  .rt-head { padding: 0.9rem 0; border-bottom: 1px solid var(--line-strong); font: 500 var(--step--1)/1.2 var(--f-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); }
-  .rt-row { padding: 1.6rem 0; border-bottom: 1px solid var(--line-strong); }
-  .rt-row h3 { font-size: var(--step-1); line-height: 1.2; }
-  .rt-row p { color: var(--ink-2); }
-  .rt-tool { font-weight: 700; color: var(--ink) !important; padding-left: 1rem; border-left: 3px solid var(--sun); }
-  .rules-foot { margin-top: 1.4rem; font-size: var(--step--1); color: var(--ink-3); max-width: 80ch; }
-  @media (max-width: 860px) {
-    .rt-head { display: none; }
-    .rt-row { grid-template-columns: 1fr; gap: 0.7rem; }
-  }
-
-  .lt-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; }
-  .lt-grid h2 { font-size: var(--step-4); margin: 1rem 0; }
-  .lt-btn { --bg: var(--paper); --fg: var(--ink); margin-top: 1.8rem; }
-  .lt-list { list-style: none; display: grid; }
-  .lt-list li { display: grid; grid-template-columns: 26px 1fr; gap: 0.9rem; padding: 1.1rem 0; border-bottom: 1px solid rgba(255,255,255,0.14); font-size: var(--step-1); line-height: 1.35; }
-  .lt-list svg { color: var(--sun); margin-top: 4px; }
-  @media (max-width: 860px) { .lt-grid { grid-template-columns: 1fr; } }
-
-  .steps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem; counter-reset: s; }
-  .steps li { display: grid; gap: 0.7rem; align-content: start; padding-top: 1.2rem; border-top: 2px solid var(--ink); transition-delay: calc(var(--d) * 90ms) !important; }
-  .step-n { color: var(--copper-text); }
-  .steps h3 { font-size: var(--step-2); }
+  .start { background: var(--day); }
+  .steps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem; position: relative; }
+  .steps::before { content: ''; position: absolute; left: 22px; right: 22px; top: 22px; height: 3px; background: var(--day-3); border-radius: 3px; }
+  .steps::after { content: ''; position: absolute; left: 22px; right: 22px; top: 22px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--sun), var(--sun-2)); box-shadow: 0 0 12px rgba(255, 176, 0, 0.7); transform-origin: left; transform: scaleX(1); }
+  :global(.js) .steps::after { transform: scaleX(0); }
+  :global(.js) .steps.in::after { transform: scaleX(1); transition: transform 2s var(--ease) 0.2s; }
+  .steps li { display: grid; gap: 0.7rem; align-content: start; position: relative; padding-top: 0; }
+  .step-n { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; background: var(--ink); color: #fff; box-shadow: 0 0 0 7px var(--day); position: relative; z-index: 1; }
+  .steps li:first-child .step-n { background: var(--sun); color: var(--ink); }
+  .steps h3 { font-size: var(--s1); margin-top: 0.6rem; }
   .steps p { color: var(--ink-2); }
-  @media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; row-gap: 2rem; } .steps::before, .steps::after { display: none; } }
   @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
 
-  .faq { background: var(--paper-2); }
-  .faq-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(1rem, 0.5rem + 4vw, 5rem); }
-  .faq-list details { border-bottom: 1px solid var(--line-strong); }
-  .faq-list details:first-child { border-top: 1px solid var(--line-strong); }
-  .faq-list summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: 1.3rem 0; font: 640 var(--step-1)/1.25 var(--f-display); }
-  .faq-list summary::-webkit-details-marker { display: none; }
-  .faq-list summary i { width: 22px; height: 22px; flex: none; position: relative; }
-  .faq-list summary i::before, .faq-list summary i::after { content: ''; position: absolute; left: 3px; right: 3px; top: 10px; height: 2px; background: var(--ink); transition: transform 0.3s var(--ease-out); }
-  .faq-list summary i::after { transform: rotate(90deg); }
-  .faq-list details[open] summary i::after { transform: rotate(0); }
-  .faq-list details p { padding: 0 0 1.4rem; color: var(--ink-2); max-width: 62ch; }
-  @media (max-width: 860px) { .faq-grid { grid-template-columns: 1fr; } }
+  .nots { overflow: hidden; }
+  .ngrid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 1rem + 5vw, 6rem); align-items: start; }
+  .nots .head { margin-bottom: 0; justify-items: start; }
+  .nlist { list-style: none; display: grid; }
+  .nlist li { display: grid; grid-template-columns: 38px 1fr; gap: 1rem; align-items: center; padding: 1.15rem 0; border-bottom: 1px solid var(--line-d); font: 600 var(--s1)/1.3 var(--fd); letter-spacing: -0.015em; }
+  .nlist li:first-child { border-top: 1px solid var(--line-d); }
+  .x { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--sun); box-shadow: inset 0 0 0 1.5px rgba(255, 176, 0, 0.55); }
+  @media (max-width: 900px) { .ngrid { grid-template-columns: 1fr; } }
 
-  .contact-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(1.5rem, 1rem + 4vw, 5rem); }
-  @media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; } }
+  .tiers { background: var(--day-2); }
+  .tcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; align-items: stretch; }
+  .tier { background: #fff; border-radius: 24px; padding: clamp(1.5rem, 1rem + 1.6vw, 2.4rem); display: grid; gap: 1rem; align-content: space-between; box-shadow: inset 0 0 0 1px var(--line); transition: transform 0.5s var(--ease), box-shadow 0.5s; }
+  .tier:hover { transform: translateY(-5px); box-shadow: inset 0 0 0 1px var(--line-2), 0 36px 60px -44px rgba(10, 19, 48, 0.6); }
+  .tier.mid { background: var(--ink); color: #fff; }
+  .tier.mid p { color: var(--t-d2); }
+  .tier h3 { font-size: var(--s2); }
+  .tier p { color: var(--ink-2); }
+  .tier .btn { justify-self: start; }
+  @media (max-width: 900px) { .tcards { grid-template-columns: 1fr; } }
+
+  .safety { background: var(--day); }
+  .scards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem; }
+  .scard { display: grid; gap: 0.6rem; align-content: start; padding: 1.5rem; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--line); background: var(--day); }
+  .scard svg { color: var(--cell); }
+  .scard h3 { font-size: var(--s1); }
+  .scard p { color: var(--ink-2); font-size: var(--s-1); }
+  .sfoot { margin-top: 1.4rem; color: var(--ink-3); font-size: var(--s-1); max-width: 70ch; }
+  @media (max-width: 960px) { .scards { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .scards { grid-template-columns: 1fr; } }
+
+  .faq { background: var(--day-2); }
+  .faq-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(1rem, 0.5rem + 4vw, 5rem); align-items: start; }
+  .faq .head { justify-items: start; margin-bottom: 0; }
+  .faq .head h2 { font-size: var(--s3); }
+  .pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .pills[hidden] { display: none; }
+  :global(.js) .pills { display: flex; }
+  .pillb { font: 600 var(--s-1)/1 var(--f); min-height: 40px; padding: 0 1rem; border-radius: 99px; border: 0; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); cursor: pointer; transition: background 0.3s, color 0.3s; }
+  .pillb:hover { background: rgba(10, 19, 48, 0.06); }
+  .pillb[aria-pressed='true'] { background: var(--ink); color: #fff; box-shadow: none; }
+  .faq-list { display: grid; gap: 0.6rem; }
+  details { background: #fff; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 0.3s; }
+  details[hidden] { display: none; }
+  details[open] { box-shadow: inset 0 0 0 1.5px var(--ink); }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.15rem 1.4rem; font: 650 var(--s1)/1.25 var(--fd); letter-spacing: -0.02em; }
+  summary::-webkit-details-marker { display: none; }
+  summary i { flex: none; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-2); position: relative; transition: transform 0.4s var(--ease), background 0.3s; }
+  summary i::before, summary i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; background: var(--ink); }
+  summary i::after { transform: rotate(90deg); transition: transform 0.4s var(--ease); }
+  details[open] summary i { background: var(--sun); transform: rotate(180deg); }
+  details[open] summary i::after { transform: none; }
+  details p { padding: 0 1.4rem 1.4rem; color: var(--ink-2); max-width: 62ch; }
+  @media (max-width: 900px) { .faq-grid { grid-template-columns: 1fr; } }
+
+  .contact { background: var(--day); }
+  .flow { list-style: none; display: flex; flex-wrap: wrap; gap: 0.8rem 1.6rem; margin: -1.4rem 0 2rem; }
+  .flow li { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 600; color: var(--ink-2); }
+  .flow .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: var(--ink); font-size: 0.85rem; }
+  .c-card { background: var(--day-2); border-radius: 26px; padding: clamp(1.3rem, 1rem + 2vw, 2.6rem); box-shadow: inset 0 0 0 1px var(--line); max-width: 860px; }
 </style>

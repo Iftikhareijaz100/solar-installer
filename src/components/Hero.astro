@@ -1,0 +1,92 @@
+---
+import Icon from './Icons.astro';
+import { wa } from '../site.js';
+const words = ['Let', 'the', 'tools', 'draft.', 'Your', 'solar', 'team', 'decides.'];
+const checks = ['Your team approves every quote and price', 'Test it on your own past inquiries first', 'Price in writing before we start'];
+const terms = ['Bill photo', 'Sanctioned load', 'Single line diagram', 'Net billing', 'DISCO file', 'Quote PDF', 'Site visit', 'Inverter warranty', 'Agreement end date', 'Load flow study', 'Meter installation', 'Customer update'];
+---
+<section class="hero" data-hero aria-labelledby="hero-h">
+  <div class="sky" aria-hidden="true"><div class="sun" data-sun><i></i></div></div>
+  <div class="field" aria-hidden="true"><canvas data-field></canvas></div>
+
+  <div class="wrap hero-in" data-hero-copy>
+    <p class="chip"><span></span>AI tools for solar installers in Pakistan</p>
+    <h1 id="hero-h" data-split>
+      {words.map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}
+    </h1>
+    <p class="sub">WhatsApp first replies, quotations, DISCO and net billing files, and after-sales reminders. Built around the 2026 NEPRA rules, and honest about what automation can’t do.</p>
+    <div class="cta">
+      <a class="btn btn-ink" href="#demo" data-magnetic>Try the live demo <Icon name="arrow" /></a>
+      <a class="btn btn-wa" href={wa()} target="_blank" rel="noopener" data-magnetic><Icon name="chat" />Chat with us</a>
+    </div>
+  </div>
+
+  <ul class="checks wrap">
+    {checks.map((c) => <li><Icon name="check" width="18" height="18" />{c}</li>)}
+  </ul>
+  <p class="steer" aria-hidden="true">Move across the roof to steer the sun</p>
+</section>
+
+<div class="strip" aria-label="Things the tools handle">
+  <div class="strip-track" aria-hidden="true">
+    {[0, 1].map(() => <div class="strip-set">{terms.map((t) => <span>{t}</span>)}</div>)}
+  </div>
+  <p class="sr">The tools handle: {terms.join(', ')}.</p>
+</div>
+
+<style>
+  .hero {
+    position: relative; overflow: clip; isolation: isolate;
+    min-height: clamp(680px, 100svh, 940px);
+    padding-top: 72px;
+    background: linear-gradient(180deg, #cfe2ff 0%, #e9eefc 28%, #fdeccb 58%, #ffe3a8 70%);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .sky { position: absolute; inset: 0; z-index: -2; }
+  .sun {
+    position: absolute; left: 0; top: 0; width: 0; height: 0;
+    translate: var(--sx, 74vw) var(--sy, 150px);
+    will-change: translate;
+  }
+  .sun i {
+    position: absolute; left: -70px; top: -70px; width: 140px; height: 140px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, #fffbe8 0 28%, #ffe07a 52%, #ffb000 100%);
+    box-shadow: 0 0 0 18px rgba(255, 190, 40, 0.18), 0 0 0 46px rgba(255, 190, 40, 0.1), 0 0 160px 70px rgba(255, 176, 0, 0.55);
+    animation: breathe 6s ease-in-out infinite;
+  }
+  @keyframes breathe { 50% { scale: 1.05; } }
+  .field { position: absolute; left: 0; right: 0; bottom: 0; height: 42%; z-index: -1;
+    background: linear-gradient(180deg, transparent, #0a1330 78%);
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%); mask-image: linear-gradient(180deg, transparent, #000 14%); }
+  .field canvas { width: 100%; height: 100%; }
+  .js .field canvas { opacity: 0; transition: opacity 1.4s var(--ease); }
+  .js .field.on canvas { opacity: 1; }
+
+  .hero-in { padding-top: clamp(1.5rem, 1rem + 2.4vw, 3.4rem); display: grid; gap: clamp(1.1rem, 0.8rem + 1.2vw, 1.8rem); justify-items: start; will-change: transform; }
+  .chip { display: inline-flex; align-items: center; gap: 0.6rem; font-size: var(--s-1); font-weight: 600; color: var(--ink); padding: 0.45rem 0.9rem 0.45rem 0.7rem; border-radius: 99px; background: rgba(255, 255, 255, 0.7); box-shadow: inset 0 0 0 1px rgba(10, 19, 48, 0.12); backdrop-filter: blur(6px); }
+  .chip span { width: 9px; height: 9px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 4px rgba(255, 176, 0, 0.25), 0 0 14px var(--sun); }
+  h1 { font-size: clamp(2.6rem, 1rem + 4.6vw, 5.4rem); font-weight: 700; letter-spacing: -0.045em; line-height: 0.98; max-width: 21ch; color: var(--ink); text-wrap: balance; }
+  .sub { font-size: var(--s1); color: var(--ink-2); max-width: 52ch; line-height: 1.5; }
+  .cta { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .btn-ink { --bg: var(--ink); --fg: #fff; }
+
+  .checks { list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem 1.8rem; padding-block: 0 clamp(1.4rem, 1rem + 2vw, 2.4rem); margin-inline: auto; color: #fff; font-size: var(--s-1); font-weight: 560; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5); }
+  .checks li { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .checks svg { color: var(--sun); flex: none; }
+  .steer { position: absolute; right: var(--gutter); bottom: 1.2rem; font-size: 0.78rem; color: rgba(255, 255, 255, 0.7); display: none; }
+  @media (hover: hover) and (min-width: 900px) { .steer { display: block; } }
+
+  .strip { background: var(--night); color: #c9d3ec; overflow: hidden; border-top: 1px solid var(--line-d); }
+  .strip-track { display: flex; width: max-content; animation: marq 46s linear infinite; padding-block: 1.1rem; }
+  .strip-set { display: flex; flex: none; gap: 2.6rem; padding-right: 2.6rem; }
+  .strip-set span { white-space: nowrap; font-weight: 600; font-size: 1.02rem; display: inline-flex; align-items: center; gap: 2.6rem; }
+  .strip-set span::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 10px var(--sun); }
+  @keyframes marq { to { transform: translateX(-50%); } }
+  .strip:hover .strip-track { animation-play-state: paused; }
+
+  @media (max-width: 640px) {
+    .hero { min-height: max(700px, 100svh); }
+    .cta .btn { flex: 1 1 100%; }
+    .sun i { scale: 0.72; }
+  }
+</style>

@@ -1,0 +1,83 @@
+---
+const stages = [
+  { n: 'Inquiry arrives', who: 'tool', t: 'The tool sends a first reply that says it is automatic, asks for a bill photo and the city, and tells the customer a person from your team will follow up.' },
+  { n: 'Bill and roof details', who: 'tool', t: 'Bill, DISCO, sanctioned load and roof type are gathered into one clean summary. If the size asked for is above the sanctioned load, your team sees a warning.' },
+  { n: 'Survey and design', who: 'team', t: 'Your engineers visit, measure and design. The tools stay out of this step. System design and fault diagnosis are not something we automate.' },
+  { n: 'Quotation', who: 'tool', t: 'A draft quote is built from your own per-watt rates and brand options. Nothing goes to the customer until someone on your team approves it.' },
+  { n: 'DISCO file', who: 'tool', t: 'A checklist for your DISCO tracks every paper and flags what is missing. Your certified team still files the application and talks to the DISCO.' },
+  { n: 'Installation and meter', who: 'team', t: 'Your crews install and your team follows up with the DISCO. The tools can send the customer a status message that you have approved.' },
+  { n: 'After-sales', who: 'tool', t: 'Warranty dates and agreement end dates are stored per customer, and reminders go out ahead of time so renewals are not a surprise.' },
+];
+---
+<section class="journey" id="journey" aria-labelledby="journey-h" data-journey>
+  <div class="stick">
+    <div class="wrap jgrid">
+      <div class="jl">
+        <p class="kicker">Built for how a solar job runs</p>
+        <h2 id="journey-h">One job, seven steps. We only touch the ones that make sense.</h2>
+        <div class="panelwrap">
+          {stages.map((s, i) => (
+            <article class="panel" data-stage={i} aria-label={`Step ${i + 1}: ${s.n}`}>
+              <p class="who" data-who={s.who}>{s.who === 'tool' ? 'Tool helps' : 'Your team only'}</p>
+              <h3><span class="num">{String(i + 1).padStart(2, '0')}</span> {s.n}</h3>
+              <p>{s.t}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+      <ol class="track" aria-hidden="false">
+        <li class="sunline" aria-hidden="true"><i class="fill"></i><i class="sunball"></i></li>
+        {stages.map((s, i) => (
+          <li class="stop" data-stop={i} data-who={s.who}>
+            <span class="dot"></span>
+            <span class="name"><span class="num">{String(i + 1).padStart(2, '0')}</span>{s.n}</span>
+            <span class="tag">{s.who === 'tool' ? 'Tool' : 'Team'}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .journey { background: var(--night); color: var(--t-d1); position: relative; }
+  .journey :global(.kicker) { color: var(--t-d2); }
+  .stick { padding-block: clamp(4rem, 3rem + 5vw, 7rem); }
+  .jgrid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.8fr); gap: clamp(2rem, 1rem + 5vw, 6rem); align-items: start; }
+  .jl { display: grid; gap: 1.4rem; }
+  h2 { font-size: var(--s4); max-width: 16ch; }
+  .panelwrap { display: grid; gap: 0.9rem; }
+  .panel { display: grid; gap: 0.6rem; padding: clamp(1.2rem, 1rem + 1vw, 1.8rem); border-radius: 20px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)); box-shadow: inset 0 0 0 1px var(--line-d); }
+  .panel h3 { font-size: var(--s2); display: flex; gap: 0.7rem; align-items: baseline; }
+  .panel h3 .num { color: var(--sun); font-size: 0.6em; }
+  .panel p:not(.who) { color: var(--t-d2); max-width: 54ch; }
+  .who { font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 99px; width: fit-content; }
+  .who[data-who='tool'] { background: rgba(37, 211, 102, 0.16); color: #7df0a9; }
+  .who[data-who='team'] { background: rgba(255, 176, 0, 0.16); color: var(--sun-2); }
+
+  .track { list-style: none; position: relative; display: grid; gap: 0; padding-left: 0; }
+  .sunline { position: absolute; left: 13px; top: 18px; bottom: 18px; width: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); }
+  .fill { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, var(--sun), var(--sun-2)); transform-origin: top; transform: scaleY(var(--p, 0)); box-shadow: 0 0 14px rgba(255, 176, 0, 0.8); }
+  .sunball { position: absolute; left: 50%; top: calc(var(--p, 0) * 100%); width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: radial-gradient(circle, #fffbe8, #ffb000); box-shadow: 0 0 0 7px rgba(255, 176, 0, 0.2), 0 0 34px 8px rgba(255, 176, 0, 0.7); }
+  .stop { position: relative; display: flex; align-items: center; gap: 1rem; padding: 0.85rem 0 0.85rem 0; color: var(--t-d3); transition: color 0.4s; }
+  .dot { position: relative; z-index: 1; flex: none; width: 29px; height: 29px; display: grid; place-items: center; }
+  .dot::before { content: ''; width: 11px; height: 11px; border-radius: 50%; background: #2b3a6f; transition: background 0.4s, transform 0.4s var(--ease), box-shadow 0.4s; }
+  .name { flex: 1; font-weight: 600; font-size: var(--s1); display: flex; gap: 0.7rem; align-items: baseline; }
+  .name .num { font-size: 0.75em; }
+  .tag { font-size: 0.74rem; font-weight: 700; padding: 0.15rem 0.6rem; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--line-d2); }
+  .stop.on { color: #fff; }
+  .stop.on .dot::before { background: var(--sun); transform: scale(1.4); box-shadow: 0 0 14px var(--sun); }
+  .stop[data-who='team'] .tag { color: var(--sun-2); }
+  .stop[data-who='tool'] .tag { color: #7df0a9; }
+
+  /* No script, or small screens: everything is a plain, readable list */
+  .panel { opacity: 1; }
+  @media (min-width: 960px) {
+    :global(.js) .journey { height: 420vh; }
+    :global(.js) .stick { position: sticky; top: 0; height: 100vh; padding-block: clamp(5.5rem, 8vh, 7rem) 2rem; display: grid; align-items: center; }
+    :global(.js) .panelwrap { position: relative; min-height: 15rem; display: block; }
+    :global(.js) .panel { position: absolute; inset: 0 0 auto 0; opacity: 0; transform: translateY(24px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); pointer-events: none; }
+    :global(.js) .panel.on { opacity: 1; transform: none; pointer-events: auto; }
+  }
+  @media (max-width: 959px) { .jgrid { grid-template-columns: 1fr; } .track { display: none; } .panelwrap { gap: 0.9rem; } }
+</style>

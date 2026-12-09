@@ -1,13 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
 import { wa, SITE } from '../site.js';
 ---
 <Base title="Privacy" description="What Dhoopworks collects on this website, why, where it is kept and how to ask us to delete it." path="/privacy">
-  <section class="p-page">
+  <PageHero kicker={`Last updated ${SITE.rulesChecked}`} title="Privacy on this website" crumbs={[{ href: '/', label: 'Home' }, { label: 'Privacy' }]} />
+  <section class="band p-page">
     <div class="wrap">
-      <p class="eyebrow">Privacy</p>
-      <h1>Privacy on this website</h1>
-      <p class="updated mono">Last updated {SITE.rulesChecked}</p>
       <div class="prose">
         <p>This page explains what information the Dhoopworks website collects, why we collect it, and what you can ask us to do with it. It covers this website only. If your company uses our tools, how your customers’ data is handled is set out in the agreement we make with you.</p>
 
@@ -52,7 +51,8 @@ import { wa, SITE } from '../site.js';
 </Base>
 
 <style>
-  .p-page { padding: clamp(2.5rem, 1.5rem + 4vw, 6rem) 0 clamp(4rem, 3rem + 4vw, 7rem); }
-  .p-page h1 { font-size: var(--step-4); letter-spacing: -0.03em; margin: 1rem 0 0.8rem; }
-  .updated { color: var(--ink-3); font-size: var(--step--1); margin-bottom: 2.5rem; }
+  .p-page { background: var(--day); }
+  .prose { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: clamp(1.4rem, 1rem + 3vw, 3.2rem); max-width: 820px; }
+  .prose h2:first-of-type { margin-top: 2rem; }
+  .prose a { font-weight: 600; }
 </style>

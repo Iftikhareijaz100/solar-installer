@@ -1,0 +1,130 @@
+// Small, always-on behaviour. No libraries. The heavy motion layer (fx.js) loads after the page has painted.
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+// Reveals
+const targets = $$('[data-reveal],[data-split],[data-io]');
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }, { rootMargin: '0px 0px -10% 0px' });
+  targets.forEach((el) => io.observe(el));
+} else targets.forEach((el) => el.classList.add('in'));
+
+// Count-ups
+const ease = (x) => 1 - Math.pow(1 - x, 4);
+$$('[data-count-to]').forEach((el) => {
+  const from = parseFloat(el.dataset.countFrom), to = parseFloat(el.dataset.countTo), dec = +(el.dataset.dec || 0);
+  const show = (v) => { el.textContent = v.toFixed(dec); };
+  if (reduced || !('IntersectionObserver' in window)) { show(to); return; }
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return; io.disconnect();
+    const t0 = performance.now();
+    const step = (t) => { const k = Math.min(1, (t - t0) / 1800); show(from + (to - from) * ease(k)); if (k < 1) requestAnimationFrame(step); };
+    setTimeout(() => requestAnimationFrame(step), 500);
+  }, { threshold: 0.6 });
+  io.observe(el);
+});
+
+// Header, floating WhatsApp button
+const head = $('[data-head]');
+const mcta = $('[data-mcta]');
+const foot = $('.site-foot');
+let footVisible = false;
+if (foot && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => { footVisible = e.isIntersecting; onScroll(); }).observe(foot);
+let ticking = false;
+function onScroll() {
+  const y = scrollY;
+  head?.classList.toggle('solid', y > 24);
+  const show = y > innerHeight * 0.9 && !footVisible;
+  if (mcta) { mcta.classList.toggle('show', show); mcta.setAttribute('aria-hidden', String(!show)); mcta.tabIndex = show ? 0 : -1; }
+  ticking = false;
+}
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+onScroll();
+$$('.nav-mobile a').forEach((a) => a.addEventListener('click', () => a.closest('details')?.removeAttribute('open')));
+
+// Pointer spotlight on cards
+if (matchMedia('(hover: hover)').matches) {
+  $$('.spot').forEach((el) => el.addEventListener('pointermove', (e) => {
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', e.clientX - r.left + 'px');
+    el.style.setProperty('--my', e.clientY - r.top + 'px');
+  }, { passive: true }));
+}
+
+// FAQ filter
+const pills = $('[data-pills]');
+if (pills) {
+  pills.hidden = false;
+  pills.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cat]'); if (!b) return;
+    $$('[data-cat]', pills).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    $$('details[data-cat]').forEach((d) => { d.hidden = b.dataset.cat !== 'all' && d.dataset.cat !== b.dataset.cat; });
+  });
+}
+
+// Journey: first step on, plain list when motion is off
+const journey = $('[data-journey]');
+if (journey) {
+  if (reduced) journey.classList.add('static'); else $('.panel', journey)?.classList.add('on');
+}
+
+// Agreement date tool (runs only in the browser, nothing is sent)
+const calc = $('[data-calc]');
+if (calc) {
+  const input = $('[data-start]', calc), endEl = $('[data-end]', calc), leftEl = $('[data-left]', calc), datesEl = $('[data-dates]', calc);
+  const prog = $('[data-prog]', calc), today = $('[data-today]', calc), line = $('.line', calc);
+  const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const addM = (d, m) => { const x = new Date(d.getFullYear(), d.getMonth() + m, d.getDate()); return x; };
+  let endDate = null;
+  const update = () => {
+    if (!input.value) return;
+    const [y, m, d] = input.value.split('-').map(Number);
+    const start = new Date(y, m - 1, d);
+    const yrs = +($('input[name=yrs]:checked', calc).value);
+    const end = addM(start, yrs * 12); endDate = end;
+    const marks = [start, addM(end, -6), addM(end, -3), addM(end, -1), end];
+    endEl.textContent = fmt(end);
+    datesEl.innerHTML = [[ '6 months before', marks[1]], ['3 months before', marks[2]], ['1 month before', marks[3]]].map(([l, dt]) => `<li><span>${l}</span><b>${fmt(dt)}</b></li>`).join('');
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    const days = Math.round((end - now) / 864e5);
+    if (days > 0) {
+      const yy = Math.floor(days / 365), mm = Math.floor((days % 365) / 30);
+      leftEl.textContent = `${days.toLocaleString('en-GB')} days from today${yy || mm ? ` (about ${yy ? yy + (yy > 1 ? ' years' : ' year') : ''}${yy && mm ? ' and ' : ''}${mm ? mm + (mm > 1 ? ' months' : ' month') : ''})` : ''}.`;
+    } else if (days === 0) leftEl.textContent = 'The agreement ends today.';
+    else leftEl.textContent = `This agreement ended ${(-days).toLocaleString('en-GB')} days ago.`;
+    // position on a schematic line: five equal stops
+    let pos = 0;
+    if (now >= end) pos = 100;
+    else if (now > start) {
+      for (let i = 0; i < 4; i++) if (now >= marks[i] && now < marks[i + 1]) pos = i * 25 + ((now - marks[i]) / (marks[i + 1] - marks[i])) * 25;
+    }
+    line.style.setProperty('--w', pos + '%'); line.style.setProperty('--t', pos + '%');
+    prog.style.width = pos + '%'; today.style.left = pos + '%'; today.hidden = false;
+  };
+  calc.addEventListener('input', update); calc.addEventListener('change', update);
+  update();
+  const out = $('[data-copied]', calc);
+  $('[data-copy]', calc).addEventListener('click', async () => {
+    const text = `Hello, a quick reminder that your net metering agreement ends on ${fmt(endDate)}. If you would like to renew it or talk about your options, reply to this message and our team will help you.`;
+    try { await navigator.clipboard.writeText(text); out.textContent = 'Copied. Paste it into WhatsApp.'; }
+    catch { out.textContent = text; }
+  });
+}
+
+// Anonymous visit count: page path only. No cookies, no IP stored.
+const countVisit = () => {
+  try {
+    if (navigator.webdriver || location.protocol === 'file:') return;
+    const body = JSON.stringify({ path: location.pathname });
+    if (!navigator.sendBeacon?.('/api/visit', new Blob([body], { type: 'application/json' })))
+      fetch('/api/visit', { method: 'POST', body, headers: { 'content-type': 'application/json' }, keepalive: true }).catch(() => {});
+  } catch {}
+};
+if ('requestIdleCallback' in window) requestIdleCallback(countVisit, { timeout: 3000 }); else setTimeout(countVisit, 1500);
+
+// Heavy motion layer, after the page has painted
+const loadFx = () => import('./fx.js').then(() => document.querySelector('.field')?.classList.add('on')).catch(() => {});
+if (document.readyState === 'complete') setTimeout(loadFx, 50); else addEventListener('load', () => setTimeout(loadFx, 50), { once: true });
