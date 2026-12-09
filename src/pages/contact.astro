@@ -6,7 +6,7 @@ import Icon from '../components/Icons.astro';
 import { wa, SITE } from '../site.js';
 ---
 <Base title="Contact us on WhatsApp" description="Message Dhoopworks on WhatsApp 0315 2552692 or send a short form. We reply with questions about your solar company, not a sales script." path="/contact">
-  <PageHero kicker="Contact" title="Let’s talk about your company." lede="WhatsApp is the quickest way to reach us. If you prefer, fill in the form and we’ll message you." crumbs={[{ href: '/', label: 'Home' }, { label: 'Contact' }]}>
+  <PageHero kicker="Contact" title="Talk to us." lede="WhatsApp is quickest. Or send the form and we will message you." crumbs={[{ href: '/', label: 'Home' }, { label: 'Contact' }]}>
     <a class="wa-card" href={wa()} target="_blank" rel="noopener">
       <span class="wa-ico"><Icon name="chat" width="26" height="26" /></span>
       <span><strong>Chat with us</strong><span class="num">{SITE.phoneDisplay}</span></span>
@@ -16,9 +16,9 @@ import { wa, SITE } from '../site.js';
   <section class="band c-band">
     <div class="wrap c-grid">
       <ul class="c-notes">
-        <li><strong>Tell us your DISCOs.</strong> Which ones you file with, and roughly how many inquiries you get each week.</li>
-        <li><strong>Bring real examples.</strong> A few inquiries with customer names and numbers removed help us answer properly.</li>
-        <li><strong>We never ask for passwords.</strong> Not for WhatsApp, Meta or DISCO portals, and never in a chat.</li>
+        <li><strong>Tell us your city.</strong> And roughly how many inquiries you get each week.</li>
+        <li><strong>Send real examples.</strong> Remove customer names and numbers first.</li>
+        <li><strong>We never ask for passwords.</strong> Not for WhatsApp, Meta or DISCO portals.</li>
       </ul>
       <div class="c-form"><ContactForm id="contact-page-form" /></div>
     </div>

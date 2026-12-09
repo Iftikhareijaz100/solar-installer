@@ -3,43 +3,34 @@ import Icon from './Icons.astro';
 import { wa } from '../site.js';
 const { id = 'contact-form' } = Astro.props;
 const sizes = ['Just me', '2–5 people', '6–20 people', 'More than 20'];
-const needs = ['WhatsApp inquiries', 'Quotations', 'Net billing files', 'After-sales and warranty', 'Not sure yet'];
+const needs = ['Replying to inquiries', 'Quotations', 'Net billing files', 'After-sales', 'Not sure'];
 ---
 <form class="cform" id={id} action="/api/contact" method="post" novalidate>
-  <div class="form-top"><b>Tell us about your company</b><span>About one minute. We reply on WhatsApp.</span></div>
+  <div class="form-top"><b>Send us a message</b></div>
   <div class="body">
     <div class="row two">
       <div class="field"><label for={`${id}-name`}>Your name</label><input id={`${id}-name`} name="name" autocomplete="name" required maxlength="80" aria-describedby={`${id}-name-e`} /><small class="e" id={`${id}-name-e`}></small></div>
       <div class="field"><label for={`${id}-company`}>Company name</label><input id={`${id}-company`} name="company" autocomplete="organization" required maxlength="120" aria-describedby={`${id}-company-e`} /><small class="e" id={`${id}-company-e`}></small></div>
     </div>
     <div class="row two">
-      <div class="field"><label for={`${id}-phone`}>WhatsApp number</label><input id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="03xx xxxxxxx" required maxlength="20" aria-describedby={`${id}-phone-e`} /><small class="e" id={`${id}-phone-e`}></small></div>
+      <div class="field"><label for={`${id}-phone`}>WhatsApp number</label><input id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0300 1234567" required maxlength="20" aria-describedby={`${id}-phone-e`} /><small class="e" id={`${id}-phone-e`}></small></div>
       <div class="field"><label for={`${id}-city`}>City</label><input id={`${id}-city`} name="city" autocomplete="address-level2" required maxlength="60" aria-describedby={`${id}-city-e`} /><small class="e" id={`${id}-city-e`}></small></div>
     </div>
 
-    <fieldset class="chips"><legend>Team size <span class="opt">(optional)</span></legend>
-      <div class="chipset">{sizes.map((v) => <label class="chip"><input type="radio" name="team_size" value={v} /><span>{v}</span></label>)}</div>
-    </fieldset>
-    <fieldset class="chips"><legend>Most urgent problem <span class="opt">(optional)</span></legend>
+    <fieldset class="chips"><legend>What do you need help with?</legend>
       <div class="chipset">{needs.map((v) => <label class="chip"><input type="radio" name="interest" value={v} /><span>{v}</span></label>)}</div>
     </fieldset>
 
-    <div class="field">
-      <label for={`${id}-msg`}>Anything we should know? <span class="opt">(optional)</span></label>
-      <textarea id={`${id}-msg`} name="message" rows="3" maxlength="2000"></textarea>
-    </div>
     <div class="hp" aria-hidden="true"><label for={`${id}-web`}>Leave this empty</label><input id={`${id}-web`} name="website" tabindex="-1" autocomplete="off" /></div>
     <input type="hidden" name="started" value="" />
     <label class="consent">
       <input type="checkbox" name="consent" value="yes" required />
       <i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
-      <span>You can contact me on WhatsApp or phone about this request. I have read the <a href="/privacy">privacy page</a>.</span>
+      <span>You may contact me on WhatsApp. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></span>
     </label>
     <small class="e consent-e" data-consent-e></small>
     <div class="actions">
       <button class="btn send" type="submit"><span class="lbl">Send</span><Icon name="arrow" /><i class="spin" aria-hidden="true"></i></button>
-      <span class="or">or</span>
-      <a class="btn btn-wa" href={wa()} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
     </div>
     <p class="status" role="status" aria-live="polite"></p>
   </div>
@@ -47,9 +38,9 @@ const needs = ['WhatsApp inquiries', 'Quotations', 'Net billing files', 'After-s
   <div class="done" hidden tabindex="-1">
     <svg class="tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="#1f9d55" stroke-width="3"/><path d="M15 27l8 8 14-16" fill="none" stroke="#1f9d55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <h3 data-done-title>Thank you. We have your message.</h3>
-    <p>We will reply on WhatsApp. If this is not a fit for your company, we will tell you plainly.</p>
+    <p>We will reply on WhatsApp.</p>
     <div class="d-actions">
-      <a class="btn btn-wa" data-done-wa href={wa()} target="_blank" rel="noopener"><Icon name="chat" />Message us now</a>
+      <a class="btn btn-wa" data-done-wa href={wa()} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
       <button class="btn-ghost" type="button" data-again>Send another</button>
     </div>
   </div>

@@ -52,14 +52,14 @@ const safety = [
 ];
 
 const faqs = [
-  { c: 'tools', q: 'Will customers know it is automation?', a: 'Yes. The first message says it is an automatic assistant and that someone from your team will take over.' },
-  { c: 'money', q: 'Who pays the WhatsApp fees?', a: 'Meta bills them to your WhatsApp Business account, separately from our fee. From 1 October 2026, Meta lists Pakistan at about US$0.015 per service message, with 1,000 free service messages a month per number. We show the expected cost before anything starts.' },
-  { c: 'tools', q: 'Do I need a new WhatsApp number?', a: 'Not necessarily. Your current number may need registering on the WhatsApp Business Platform. We explain what changes before anything is switched over.' },
-  { c: 'tools', q: 'Can it tell customers how much they will save?', a: 'No. Savings depend on usage, exports, the buyback rate and the tariff, and all of these change. The tools explain the factors. They never promise a number.' },
-  { c: 'data', q: 'Where is customer information kept?', a: 'In a database set up for your company. We do not sell it or use it for anyone else.' },
-  { c: 'data', q: 'Do you need my DISCO portal passwords?', a: 'No. To start, you send a few sample inquiries with customer names and numbers removed. We never ask for portal passwords, and your team stays in charge of every filing.' },
-  { c: 'tools', q: 'Can I stop whenever I want?', a: 'Yes. Start with one tool, review it together, then keep it, change it or stop. You can also ask us to delete your company’s data.' },
-  { c: 'money', q: 'How much does it cost?', a: 'It depends on the tools and how many inquiries you get. Message us for a written price, including the expected Meta fees.' },
+  { c: 'tools', q: 'Will customers know it is automation?', a: 'Yes. The first message says it is an automatic assistant and your team will take over.' },
+  { c: 'money', q: 'Who pays the WhatsApp fees?', a: 'Meta bills you directly, separate from our price. From 1 October 2026 Meta lists Pakistan at about US$0.015 per service message, with 1,000 free a month per number. We show the expected cost first.' },
+  { c: 'tools', q: 'Do I need a new WhatsApp number?', a: 'Not necessarily. Your current number may need to be registered with WhatsApp Business. We explain before anything changes.' },
+  { c: 'tools', q: 'Can it tell customers how much they will save?', a: 'No. Savings change with usage, exports and tariff. The tools explain the factors and never promise a number.' },
+  { c: 'data', q: 'Where is customer information kept?', a: 'In a database set up for your company. We never sell it or use it for anyone else.' },
+  { c: 'data', q: 'Do you need my DISCO portal passwords?', a: 'No. You only send sample inquiries with customer names removed. We never ask for portal passwords.' },
+  { c: 'tools', q: 'Can I stop whenever I want?', a: 'Yes. Keep it, change it or stop. You can also ask us to delete your data.' },
+  { c: 'money', q: 'How much does it cost?', a: 'It depends on the tools and your inquiry volume. Message us for a written price.' },
 ];
 
 const schema = [
@@ -163,7 +163,7 @@ const schema = [
       <div class="head">
         <p class="kicker">Pricing</p>
         <h2 id="tiers-h">Price in writing before we begin.</h2>
-        <p>It depends on the tools you choose. Meta’s WhatsApp fees go to you directly, and we show them upfront.</p>
+        <p>Meta’s WhatsApp fees are separate. We show them upfront.</p>
       </div>
       <div class="tcards">
         {tiers.map(([t, d, cta, msg], i) => (
@@ -213,7 +213,7 @@ const schema = [
         </div>
         <div class="ask-card">
           <strong>Not on the list?</strong>
-          <span>Ask us directly. We reply on WhatsApp, and if the answer is “this will not work for you”, we say so.</span>
+          <span>Ask us on WhatsApp.</span>
           <a class="btn btn-wa" href={wa('Hi Dhoopworks, I have a question that is not on your website.')} target="_blank" rel="noopener"><Icon name="chat" />Ask on WhatsApp</a>
         </div>
       </div>
@@ -234,15 +234,10 @@ const schema = [
       <div class="c-side">
         <div class="head">
           <p class="kicker">Contact</p>
-          <h2 id="contact-h">Tell us how your company works.</h2>
-          <p>We reply on WhatsApp. If we are not a fit, we will say so.</p>
+          <h2 id="contact-h">Talk to us.</h2>
+          <p>We reply on WhatsApp.</p>
         </div>
-        <ol class="next" aria-label="What happens after you send">
-          <li><b>1</b><span><strong>You send two lines.</strong> Who you are and what takes most of your team’s time.</span></li>
-          <li><b>2</b><span><strong>We reply on WhatsApp.</strong> With questions, or an honest “this is not for you”.</span></li>
-          <li><b>3</b><span><strong>You decide.</strong> Test on your past inquiries first. Price in writing before anything starts.</span></li>
-        </ol>
-        <p class="direct">Prefer to talk now? <a class="btn btn-wa" href={wa()} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a></p>
+        <p class="direct"><a class="btn btn-wa" href={wa()} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a></p>
       </div>
       <div class="c-card"><ContactForm id="home-form" /></div>
     </div>
