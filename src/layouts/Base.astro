@@ -26,7 +26,8 @@ const org = {
   areaServed: { '@type': 'Country', name: 'Pakistan' },
   contactPoint: { '@type': 'ContactPoint', telephone: '+92-315-2552692', contactType: 'sales', availableLanguage: ['English'] },
 };
-const ld = [org, ...schema];
+const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, inLanguage: 'en-PK' };
+const ld = [org, site, ...schema];
 const nav = [
   { href: '/#product', label: 'Tools' },
   { href: '/#demo', label: 'Live demo' },
@@ -44,7 +45,7 @@ const year = new Date().getFullYear();
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex ? <meta name="robots" content="noindex" /> : <meta name="robots" content="index,follow,max-image-preview:large" />}
     <meta name="theme-color" content="#fffdf8" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />

@@ -1,7 +1,7 @@
 export const TOOL_PAGES = {
   'whatsapp-replies': {
     metaTitle: 'WhatsApp first reply for solar installers',
-    description: 'Automatic first replies to solar inquiries on WhatsApp. It collects the bill photo, city and sanctioned load, then hands over to your team. Built for Pakistani installers.',
+    description: 'Automatic WhatsApp first replies for solar inquiries. Collects the bill photo, city and sanctioned load, then hands over to your team.',
     h1: 'Every inquiry answered in minutes. Every price question handed to your team.',
     lede: 'Most inquiries start the same way: “price for 10 kW?” The first reply asks the questions your team would ask anyway, collects the bill photo, and passes a tidy chat to a person.',
     waText: 'Hi Dhoopworks, I want to know about the WhatsApp first reply tool for my solar company.',
@@ -53,7 +53,7 @@ export const TOOL_PAGES = {
   },
   'net-billing-files': {
     metaTitle: 'Net billing file tracker for solar installers',
-    description: 'Track DISCO net billing applications for every customer: document checklists, missing-paper reminders and status updates. Built around the 2026 Prosumer Regulations.',
+    description: 'Track DISCO net billing applications: document checklists, missing-paper reminders and status updates, built around the 2026 Prosumer Regulations.',
     h1: 'Know exactly where every DISCO file stands.',
     lede: 'A file sent back for one missing paper can lose weeks. The tracker keeps a checklist for every customer, chases missing documents, and keeps customers updated in words you have approved.',
     waText: 'Hi Dhoopworks, I want to know about the net billing file tracker for my solar company.',

@@ -1,6 +1,12 @@
 ---
 import Icon from './Icons.astro';
 import { TOOLS, wa } from '../site.js';
+const lines = {
+  'whatsapp-replies': 'Replies to new inquiries, collects the bill photo and city, then hands over to your team.',
+  quotes: 'Quotes built from your own rates. Nothing is sent until your team approves.',
+  'net-billing-files': 'A checklist for every customer and DISCO, with missing-paper reminders.',
+  'after-sales': 'Warranty and agreement end-date reminders for every customer.',
+};
 const art = {
   'whatsapp-replies': 'chat', quotes: 'quote', 'net-billing-files': 'files', 'after-sales': 'bell',
 };
@@ -8,9 +14,8 @@ const art = {
 <section class="band tools" id="product" aria-labelledby="tools-h">
   <div class="wrap">
     <div class="head">
-      <p class="kicker">What we can make for your company</p>
-      <h2 id="tools-h">Four tools. Each one drafts, your team decides.</h2>
-      <p>Start with the one that costs you the most time. Each tool works on its own, on your WhatsApp number, with your rates and your DISCO checklists.</p>
+      <p class="kicker">The tools</p>
+      <h2 id="tools-h">Four tools. Start with the one that costs you the most time.</h2>
     </div>
     <div class="cards">
       {TOOLS.map((t, i) => (
@@ -24,10 +29,9 @@ const art = {
           <div class="body">
             <p class="n num">0{i + 1}</p>
             <h3>{t.title}</h3>
-            <p>{t.line}</p>
+            <p>{lines[t.slug]}</p>
             <div class="links">
-              <a class="more" href={`/${t.slug}`}>How it works <Icon name="arrow" width="18" height="18" /></a>
-              <a class="ask" href={wa(`Hi Dhoopworks, I would like to know more about: ${t.title}.`)} target="_blank" rel="noopener">Ask about this</a>
+              <a class="more" href={`/${t.slug}`}>See how it works <Icon name="arrow" width="18" height="18" /></a>
             </div>
           </div>
         </article>

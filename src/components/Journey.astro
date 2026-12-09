@@ -1,20 +1,20 @@
 ---
 const stages = [
-  { n: 'Inquiry arrives', who: 'tool', t: 'The tool sends a first reply that says it is automatic, asks for a bill photo and the city, and tells the customer a person from your team will follow up.' },
-  { n: 'Bill and roof details', who: 'tool', t: 'Bill, DISCO, sanctioned load and roof type are gathered into one clean summary. If the size asked for is above the sanctioned load, your team sees a warning.' },
-  { n: 'Survey and design', who: 'team', t: 'Your engineers visit, measure and design. The tools stay out of this step. System design and fault diagnosis are not something we automate.' },
-  { n: 'Quotation', who: 'tool', t: 'A draft quote is built from your own per-watt rates and brand options. Nothing goes to the customer until someone on your team approves it.' },
-  { n: 'DISCO file', who: 'tool', t: 'A checklist for your DISCO tracks every paper and flags what is missing. Your certified team still files the application and talks to the DISCO.' },
-  { n: 'Installation and meter', who: 'team', t: 'Your crews install and your team follows up with the DISCO. The tools can send the customer a status message that you have approved.' },
-  { n: 'After-sales', who: 'tool', t: 'Warranty dates and agreement end dates are stored per customer, and reminders go out ahead of time so renewals are not a surprise.' },
+  { n: 'Inquiry arrives', who: 'tool', t: 'Replies automatically and asks for a bill photo and the city.' },
+  { n: 'Bill and roof details', who: 'tool', t: 'Collects the details and warns if the size is above the sanctioned load.' },
+  { n: 'Survey and design', who: 'team', t: 'Your engineers only. We stay out of system design.' },
+  { n: 'Quotation', who: 'tool', t: 'Drafted from your rates. Your team approves it.' },
+  { n: 'DISCO file', who: 'tool', t: 'A checklist for your DISCO. Your team files and follows up.' },
+  { n: 'Installation and meter', who: 'team', t: 'Your crews and your team. Status messages are optional and approved by you.' },
+  { n: 'After-sales', who: 'tool', t: 'Warranty and agreement reminders go out ahead of time.' },
 ];
 ---
 <section class="journey" id="journey" aria-labelledby="journey-h" data-journey>
   <div class="stick">
     <div class="wrap jgrid">
       <div class="jl">
-        <p class="kicker">Built for how a solar job runs</p>
-        <h2 id="journey-h">One job, seven steps. We only touch the ones that make sense.</h2>
+        <p class="kicker">How a solar job runs</p>
+        <h2 id="journey-h">Seven steps. Tools help with five.</h2>
         <div class="panelwrap">
           {stages.map((s, i) => (
             <article class="panel" data-stage={i} aria-label={`Step ${i + 1}: ${s.n}`}>

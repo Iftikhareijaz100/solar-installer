@@ -4,28 +4,28 @@
   <div class="glow" aria-hidden="true"></div>
   <div class="wrap grid">
     <div class="copy">
-      <p class="kicker">One change that affects every new quotation</p>
+      <p class="kicker">The biggest change for quotations</p>
       <h2 id="stat-h" class="big" aria-label="From 1.5 times to 1 times the sanctioned load">
         <span class="num" data-count-from="1.5" data-count-to="1.0" data-dec="1">1.5</span><span class="x">×</span>
       </h2>
-      <p class="cap">The largest system a customer can apply for, as a multiple of their sanctioned load. Under the earlier rules it was 1.5 times. Under the 2026 prosumer rules it is the sanctioned load itself.</p>
-      <p class="src">Source: NEPRA Prosumer Regulations 2026, S.R.O. 251(I)/2026, in force for applications from 9 February 2026. Check the current text before you quote a customer.</p>
+      <p class="cap">The largest system a customer can apply for, as a multiple of their sanctioned load. It was 1.5 times before 2026.</p>
+      <p class="src">Source: NEPRA Prosumer Regulations 2026 (S.R.O. 251(I)/2026).</p>
     </div>
     <figure class="bars" aria-label="Bar comparison of the old and new size limit">
       <div class="row"><span class="lab">Sanctioned load</span><div class="track"><i class="bar load"></i></div><span class="val num">1.0×</span></div>
       <div class="row"><span class="lab">Earlier limit</span><div class="track"><i class="bar old"></i></div><span class="val num">1.5×</span></div>
       <div class="row"><span class="lab">2026 limit</span><div class="track"><i class="bar now"></i></div><span class="val num">1.0×</span></div>
-      <figcaption>So the first thing to ask every customer for is a bill photo that shows the sanctioned load.</figcaption>
+      <figcaption>So ask every customer for a bill photo first.</figcaption>
     </figure>
   </div>
 </section>
 
 <style>
-  .stat { position: relative; overflow: hidden; padding-block: clamp(4.5rem, 3rem + 7vw, 9rem); }
+  .stat { position: relative; overflow: hidden; padding-block: clamp(3.5rem, 2.4rem + 5vw, 7rem); }
   .glow { position: absolute; left: -10%; top: -40%; width: 900px; height: 900px; background: radial-gradient(closest-side, rgba(255, 176, 0, 0.28), transparent); pointer-events: none; }
   .grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(2rem, 1rem + 5vw, 6rem); align-items: center; }
   .copy { display: grid; gap: 1.2rem; justify-items: start; }
-  .big { font-size: clamp(6rem, 3rem + 17vw, 15rem); font-weight: 800; line-height: 0.85; letter-spacing: -0.06em; color: var(--sun); text-shadow: 0 0 80px rgba(255, 176, 0, 0.45); display: flex; align-items: baseline; }
+  .big { font-size: clamp(5rem, 2.5rem + 14vw, 12rem); font-weight: 800; line-height: 0.85; letter-spacing: -0.06em; color: var(--sun); text-shadow: 0 0 80px rgba(255, 176, 0, 0.45); display: flex; align-items: baseline; }
   .big .num { font-family: var(--fd); letter-spacing: -0.06em; display: inline-block; }
   .big .x { font-size: 0.5em; margin-left: 0.04em; color: var(--sun-2); }
   .cap { font-size: var(--s1); color: var(--t-d1); max-width: 46ch; }

@@ -1,16 +1,16 @@
 ---
 const pains = [
-  ['“What’s the price for 10 kW?”', 'It arrives at 11 pm with no bill photo, no city and no roof details. Nobody replies until the morning, and by then the customer has asked two other companies.'],
-  ['“Can you send that quotation again?”', 'The last version lives in someone’s phone gallery, next to two older ones with different rates. The customer is not sure which one you meant.'],
-  ['“Where is my net metering file?”', 'The customer asks every week. Only one person knows which DISCO desk it is waiting at, and they are on a site visit.'],
-  ['“My inverter stopped.”', 'The invoice, the warranty date and the engineer who installed it are in three different chats, and the customer wants an answer today.'],
+  ['“Price for 10 kW?”', 'Arrives at 11 pm with no bill photo or city. Nobody replies until morning.'],
+  ['“Send that quotation again.”', 'Three versions in a phone gallery. Which rate was it?'],
+  ['“Where is my net metering file?”', 'Only one person knows, and they are on a site visit.'],
+  ['“My inverter stopped.”', 'The invoice, the warranty and the installer are in three different chats.'],
 ];
 ---
 <section class="band pains" aria-labelledby="pains-h">
   <div class="wrap">
     <div class="head">
       <p class="kicker">Sound familiar?</p>
-      <h2 id="pains-h">Four messages every installer gets, and where they get stuck.</h2>
+      <h2 id="pains-h">Four messages every installer knows.</h2>
     </div>
     <div class="grid">
       {pains.map(([q, a], i) => (

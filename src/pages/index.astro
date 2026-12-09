@@ -11,65 +11,52 @@ import ContactForm from '../components/ContactForm.astro';
 import Icon from '../components/Icons.astro';
 import { wa, SITE } from '../site.js';
 
+const split = (t) => t.split(' ').map((w, i) => `<span class="w"><span style="--i:${i}">${w}</span></span>`).join(' ');
+
 const rules = [
-  {
-    change: 'New applications are on net billing',
-    detail: 'Applications made from 9 February 2026 come under the NEPRA Prosumer Regulations. Exported units are credited at a buyback rate linked to the national average energy purchase price. Imported units are billed at the normal tariff.',
-    tools: 'Replies explain the difference in plain words and never quote a buyback rate as fixed. Your team sets the figure it uses, with the date it was checked.',
-  },
-  {
-    change: 'Size capped at the sanctioned load',
-    detail: 'A new system can’t be bigger than the sanctioned load on the customer’s connection. The earlier rules allowed up to 1.5 times.',
-    tools: 'The first reply asks for a bill photo before anything else. The quote builder warns your team when the size asked for is above the sanctioned load.',
-  },
-  {
-    change: 'Five-year agreements; older customers keep old terms',
-    detail: 'New agreements run for five years and can be renewed by mutual consent. Customers with existing net metering agreements keep their terms until those agreements expire.',
-    tools: 'The after-sales desk stores each customer’s agreement end date and reminds you, and the customer, well before it expires.',
-  },
-  {
-    change: 'Paperwork goes through a certified installer',
-    detail: 'DISCO applications need documents such as a single line diagram, equipment data sheets and a site plan. Systems of 250 kW and above also need a load flow study.',
-    tools: 'The file tracker keeps a checklist for each customer, based on your DISCO’s current list, and won’t mark a file ready while anything is missing.',
-  },
+  ['New applications are on net billing', 'Exports are credited at a buyback rate, not one for one.', 'Replies explain it plainly and never quote a rate as fixed.'],
+  ['Size is capped at the sanctioned load', 'It was 1.5 times under the earlier rules.', 'Quotes warn your team when the size is too big.'],
+  ['Agreements run five years', 'Existing customers keep their old terms until they expire.', 'End dates are stored and reminders go out early.'],
+  ['A certified installer files the papers', 'Single line diagram, data sheets, site plan. A load flow study from 250 kW.', 'A checklist stops a file being marked ready while papers are missing.'],
 ];
 
 const steps = [
-  ['Talk on WhatsApp', 'Tell us how your company works today: where inquiries come from, who writes quotes, which DISCOs you file with.'],
-  ['See it on your inquiries', 'Share a few real inquiries with the customer details removed. We show you what the first reply and the checks would look like.'],
-  ['Trial on one number', 'Start with one tool and one WhatsApp number. Your team approves everything that goes out.'],
-  ['Review together', 'Look at what worked and what didn’t. Change it, add the next tool, or stop.'],
-];
-
-const faqs = [
-  { c: 'tools', q: 'Will my customers know they are talking to automation?', a: 'Yes. The first automatic reply says it is an automatic assistant for your company, and that a person from your team will take over. We don’t pretend to be human.' },
-  { c: 'money', q: 'Who pays the WhatsApp fees?', a: 'Automatic replies run on Meta’s WhatsApp Business Platform, and Meta charges per message. Meta bills your WhatsApp Business account directly, separately from our fee. From 1 October 2026, Meta lists Pakistan at about US$0.015 per service or utility message (with 1,000 free service messages a month per number) and about US$0.047 per marketing message. We show you the expected cost before anything is switched on.' },
-  { c: 'tools', q: 'Do I have to change my WhatsApp number?', a: 'Not necessarily. Depending on your setup, your current number may need to be registered on the WhatsApp Business Platform. We go through exactly what changes, and what your team will see, before anything is switched over.' },
-  { c: 'tools', q: 'Can it tell customers how much they will save?', a: 'No. Savings depend on the customer’s usage, how much they export, the current buyback credit and their DISCO’s tariff, and all of these change. The tools help your team explain these factors. They don’t make promises.' },
-  { c: 'data', q: 'Where is customer information kept?', a: 'In a database set up for your company, which only your team and the people setting it up can access. We don’t sell it or use it for anyone else.' },
-  { c: 'money', q: 'How much does it cost?', a: 'It depends on which tools you use and how many inquiries you handle. Message us on WhatsApp and we’ll tell you the price for your setup, including the expected Meta fees.' },
+  ['Talk on WhatsApp', 'Tell us how your company handles inquiries and files today.'],
+  ['See it on your inquiries', 'Share a few with customer details removed. We show what the tools would do.'],
+  ['Trial one tool', 'One tool, one number. Your team approves everything that goes out.'],
+  ['Review together', 'Keep it, change it, or stop.'],
 ];
 
 const nots = [
-  'Promise savings, payback or a zero electricity bill',
-  'Promise DISCO approvals, file progress or meter dates',
-  'Design a system, size it for a roof or diagnose a fault',
-  'Send a quotation or a price your team has not approved',
-  'Message people who never contacted your company',
-  'Pretend to be a person. Automatic replies say they are automatic.',
+  'Promise savings, payback or a zero bill',
+  'Promise DISCO approvals or meter dates',
+  'Design a system or diagnose a fault',
+  'Send a quote your team has not approved',
+  'Message people who never contacted you',
+  'Pretend to be a person',
 ];
+
 const tiers = [
-  ['Not sure yet', 'Tell us how your company handles inquiries and files today. We say which tool could help, and whether it is worth it at all.', 'Talk first', 'Hi Dhoopworks, I am not sure yet which tool would help my solar company. Can we talk?'],
-  ['Trial on one tool', 'One tool, one WhatsApp number, your own past inquiries to test on first. Your team approves everything that goes out.', 'Ask about a trial', 'Hi Dhoopworks, I would like to talk about a trial on one tool.'],
-  ['Monthly support', 'For companies already using a tool: changes to your rates and checklists, fixes, and help when a rule changes.', 'Ask about support', 'Hi Dhoopworks, I would like to ask about monthly support.'],
+  ['Not sure yet', 'Tell us how you work. We say which tool helps, or whether none does.', 'Talk first', 'Hi Dhoopworks, I am not sure yet which tool would help my solar company. Can we talk?'],
+  ['Trial on one tool', 'One tool, one number, tested on your past inquiries first.', 'Ask about a trial', 'Hi Dhoopworks, I would like to talk about a trial on one tool.'],
+  ['Monthly support', 'Rate and checklist updates, fixes, and help when a rule changes.', 'Ask about support', 'Hi Dhoopworks, I would like to ask about monthly support.'],
 ];
+
 const safety = [
-  ['Kept for your company', 'Customer details sit in a database set up for your company. Only your team and the people setting it up can reach it.'],
-  ['Not sold, not shared', 'We do not sell it, and we do not use your customers’ details for anyone else.'],
-  ['Samples stay anonymous', 'Remove names and phone numbers before you send us example inquiries. We only need the wording.'],
-  ['You can ask us to delete it', 'The privacy page says what is kept, for how long, and how to ask.'],
+  ['Kept for your company', 'Only your team and the people setting it up can reach it.'],
+  ['Never sold or shared', 'Not used for anyone else.'],
+  ['Samples without names', 'Remove names and numbers before you send examples.'],
+  ['Deleted on request', 'The privacy page says how.'],
 ];
-const flow = ['Tell us what happened', 'We reply on WhatsApp', 'You decide'];
+
+const faqs = [
+  { c: 'tools', q: 'Will customers know it is automation?', a: 'Yes. The first message says it is an automatic assistant and that someone from your team will take over.' },
+  { c: 'money', q: 'Who pays the WhatsApp fees?', a: 'Meta bills them to your WhatsApp Business account, separately from our fee. From 1 October 2026, Meta lists Pakistan at about US$0.015 per service message, with 1,000 free service messages a month per number. We show the expected cost before anything starts.' },
+  { c: 'tools', q: 'Do I need a new WhatsApp number?', a: 'Not necessarily. Your current number may need registering on the WhatsApp Business Platform. We explain what changes before anything is switched over.' },
+  { c: 'tools', q: 'Can it tell customers how much they will save?', a: 'No. Savings depend on usage, exports, the buyback rate and the tariff, and all of these change. The tools explain the factors. They never promise a number.' },
+  { c: 'data', q: 'Where is customer information kept?', a: 'In a database set up for your company. We do not sell it or use it for anyone else.' },
+  { c: 'money', q: 'How much does it cost?', a: 'It depends on the tools and how many inquiries you get. Message us for a written price, including the expected Meta fees.' },
+];
 
 const schema = [
   {
@@ -89,8 +76,8 @@ const schema = [
 ];
 ---
 <Base
-  title="Dhoopworks | AI tools for solar installers in Pakistan"
-  description="WhatsApp first replies, quotations, net billing file tracking and after-sales tools for Pakistani solar installation companies. Honest about what the tools can’t do."
+  title="AI Tools for Solar Installers in Pakistan | Dhoopworks"
+  description="WhatsApp replies, quotations, net billing file tracking and after-sales reminders for solar installation companies in Pakistan. Your team approves everything."
   path="/"
   schema={schema}
 >
@@ -104,24 +91,24 @@ const schema = [
       <div class="alert" data-reveal>
         <span class="a-i" aria-hidden="true"><Icon name="flag" width="22" height="22" /></span>
         <div>
-          <p class="a-t">Since 9 February 2026 the rules are different.</p>
-          <p class="a-d">Net metering for new applications is now net billing. Checked on {SITE.rulesChecked}. Rules and rates change, so always check the current NEPRA notification and your DISCO before advising a customer.</p>
+          <p class="a-t">The rules changed on 9 February 2026.</p>
+          <p class="a-d">Checked {SITE.rulesChecked}. Always confirm with NEPRA and your DISCO before advising a customer.</p>
         </div>
       </div>
       <div class="head">
-        <p class="kicker">The 2026 rules in plain words</p>
-        <h2 id="rules-h" data-split>{'Built around the rules as they are now, not as they were.'.split(' ').map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}</h2>
+        <p class="kicker">The 2026 rules</p>
+        <h2 id="rules-h" data-split set:html={split('Built around the rules as they are now.')} />
       </div>
       <div class="rule-list">
-        {rules.map((r, i) => (
+        {rules.map(([h, d, t], i) => (
           <article class="rule spot" data-reveal style={`--d:${i % 2}`}>
-            <h3>{r.change}</h3>
-            <p class="r-detail">{r.detail}</p>
-            <div class="r-tool"><span>How the tools handle it</span><p>{r.tools}</p></div>
+            <h3>{h}</h3>
+            <p class="r-detail">{d}</p>
+            <div class="r-tool"><span>What the tools do</span><p>{t}</p></div>
           </article>
         ))}
       </div>
-      <p class="rules-foot">We are not lawyers and not connected to NEPRA or any DISCO. Sources: NEPRA Prosumer Regulations 2026 (S.R.O. 251(I)/2026) and its amendment, and DISCO application checklists.</p>
+      <p class="rules-foot">Not legal advice. Source: NEPRA Prosumer Regulations 2026 (S.R.O. 251(I)/2026) and DISCO application checklists.</p>
     </div>
   </section>
 
@@ -132,8 +119,8 @@ const schema = [
   <section class="band start" aria-labelledby="start-h">
     <div class="wrap">
       <div class="head">
-        <p class="kicker">Start small, with one task</p>
-        <h2 id="start-h">Small first. Then only what helps.</h2>
+        <p class="kicker">How to start</p>
+        <h2 id="start-h">Start with one task.</h2>
       </div>
       <ol class="steps" data-io>
         {steps.map(([h, p], i) => (
@@ -150,9 +137,8 @@ const schema = [
   <section class="band nots dark" aria-labelledby="nots-h">
     <div class="wrap ngrid">
       <div class="head">
-        <p class="kicker">What our tools will not do</p>
-        <h2 id="nots-h">Your name is on every message. So we set limits.</h2>
-        <p>These are built into how every tool works. They are not settings someone has to remember.</p>
+        <p class="kicker">Our limits</p>
+        <h2 id="nots-h">What the tools will not do.</h2>
         <a class="btn btn-light" href="/limits">Read every limit <Icon name="arrow" /></a>
       </div>
       <ul class="nlist">
@@ -164,9 +150,9 @@ const schema = [
   <section class="band tiers" aria-labelledby="tiers-h">
     <div class="wrap">
       <div class="head">
-        <p class="kicker">Choose how to start</p>
-        <h2 id="tiers-h">Price in writing before anything begins.</h2>
-        <p>Prices depend on which tools you use and how many inquiries you get, plus Meta’s WhatsApp fees, which Meta bills to you directly. We put the full figure in writing first, with no obligation.</p>
+        <p class="kicker">Pricing</p>
+        <h2 id="tiers-h">Price in writing before we begin.</h2>
+        <p>It depends on the tools you choose. Meta’s WhatsApp fees go to you directly, and we show them upfront.</p>
       </div>
       <div class="tcards">
         {tiers.map(([t, d, cta, msg], i) => (
@@ -183,15 +169,15 @@ const schema = [
   <section class="band safety" aria-labelledby="safety-h">
     <div class="wrap">
       <div class="head">
-        <p class="kicker">Your customers’ information</p>
-        <h2 id="safety-h">Where your data sits, in four lines.</h2>
+        <p class="kicker">Your customers’ data</p>
+        <h2 id="safety-h">Handled with care.</h2>
       </div>
       <div class="scards">
         {safety.map(([t, d], i) => (
           <div class="scard" data-reveal style={`--d:${i}`}><Icon name="shield" width="22" height="22" /><h3>{t}</h3><p>{d}</p></div>
         ))}
       </div>
-      <p class="sfoot">Read the full <a href="/privacy">privacy page</a>. Pakistan has no general data protection law in force at the time of writing. We follow the practices above anyway.</p>
+      <p class="sfoot">Details on the <a href="/privacy">privacy page</a>.</p>
     </div>
   </section>
 
@@ -199,11 +185,11 @@ const schema = [
     <div class="wrap faq-grid">
       <div class="head">
         <p class="kicker">Questions</p>
-        <h2 id="faq-h">What installers ask us first.</h2>
+        <h2 id="faq-h">Common questions.</h2>
         <div class="pills" role="group" aria-label="Filter questions" data-pills hidden>
           <button type="button" class="pillb" data-cat="all" aria-pressed="true">All</button>
           <button type="button" class="pillb" data-cat="tools" aria-pressed="false">The tools</button>
-          <button type="button" class="pillb" data-cat="money" aria-pressed="false">Money and fees</button>
+          <button type="button" class="pillb" data-cat="money" aria-pressed="false">Fees</button>
           <button type="button" class="pillb" data-cat="data" aria-pressed="false">Data</button>
         </div>
         <a class="btn btn-wa" href={wa('Hi Dhoopworks, I have a question that is not on your website.')} target="_blank" rel="noopener"><Icon name="chat" />Ask something else</a>
@@ -222,11 +208,10 @@ const schema = [
   <section class="band contact" id="contact" aria-labelledby="contact-h">
     <div class="wrap">
       <div class="head">
-        <p class="kicker">Which part of your day is the problem?</p>
+        <p class="kicker">Contact</p>
         <h2 id="contact-h">Tell us how your company works.</h2>
-        <p>We reply on WhatsApp with questions, not a sales script. If Dhoopworks isn’t a good fit for you, we’ll say so.</p>
+        <p>We reply on WhatsApp. If we are not a fit, we will say so.</p>
       </div>
-      <ol class="flow">{flow.map((f, i) => <li><span class="num">{i + 1}</span>{f}</li>)}</ol>
       <div class="c-card"><ContactForm id="home-form" /></div>
     </div>
   </section>
@@ -239,7 +224,7 @@ const schema = [
   .a-t { font: 700 var(--s1)/1.2 var(--fd); }
   .a-d { color: var(--ink-2); margin-top: 0.3rem; max-width: 80ch; font-size: var(--s-1); }
   .rule-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
-  .rule { background: var(--day-2); border-radius: 22px; padding: clamp(1.4rem, 1rem + 1.4vw, 2.2rem); display: grid; gap: 0.9rem; align-content: start; box-shadow: inset 0 0 0 1px var(--line); transition: transform 0.5s var(--ease); }
+  .rule { background: var(--day-2); border-radius: 22px; padding: clamp(1.4rem, 1rem + 1.4vw, 2.2rem); display: grid; gap: 0.9rem; grid-template-rows: auto 1fr auto; box-shadow: inset 0 0 0 1px var(--line); transition: transform 0.5s var(--ease); }
   .rule:hover { transform: translateY(-4px); }
   .rule h3 { font-size: var(--s2); letter-spacing: -0.03em; }
   .r-detail { color: var(--ink-2); }

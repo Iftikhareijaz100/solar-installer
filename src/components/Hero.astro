@@ -1,7 +1,7 @@
 ---
 import Icon from './Icons.astro';
 import { wa } from '../site.js';
-const words = ['Let', 'the', 'tools', 'draft.', 'Your', 'solar', 'team', 'decides.'];
+const words = 'WhatsApp replies, quotes and net billing files for solar installers.'.split(' ');
 const checks = ['Your team approves every quote and price', 'Test it on your own past inquiries first', 'Price in writing before we start'];
 const terms = ['Bill photo', 'Sanctioned load', 'Single line diagram', 'Net billing', 'DISCO file', 'Quote PDF', 'Site visit', 'Inverter warranty', 'Agreement end date', 'Load flow study', 'Meter installation', 'Customer update'];
 ---
@@ -10,11 +10,11 @@ const terms = ['Bill photo', 'Sanctioned load', 'Single line diagram', 'Net bill
   <div class="field" aria-hidden="true"><canvas data-field></canvas></div>
 
   <div class="wrap hero-in" data-hero-copy>
-    <p class="chip"><span></span>AI tools for solar installers in Pakistan</p>
+    <p class="chip"><span></span>AI tools for solar companies in Pakistan</p>
     <h1 id="hero-h" data-split>
       {words.map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}
     </h1>
-    <p class="sub">WhatsApp first replies, quotations, DISCO and net billing files, and after-sales reminders. Built around the 2026 NEPRA rules, and honest about what automation can’t do.</p>
+    <p class="sub"><b>Drafted by AI. Approved by your team.</b> Built around the 2026 NEPRA rules.</p>
     <div class="cta">
       <a class="btn btn-ink" href="#demo" data-magnetic>Try the live demo <Icon name="arrow" /></a>
       <a class="btn btn-wa" href={wa()} target="_blank" rel="noopener" data-magnetic><Icon name="chat" />Chat with us</a>
@@ -65,8 +65,9 @@ const terms = ['Bill photo', 'Sanctioned load', 'Single line diagram', 'Net bill
   .hero-in { padding-top: clamp(1.5rem, 1rem + 2.4vw, 3.4rem); display: grid; gap: clamp(1.1rem, 0.8rem + 1.2vw, 1.8rem); justify-items: start; will-change: transform; }
   .chip { display: inline-flex; align-items: center; gap: 0.6rem; font-size: var(--s-1); font-weight: 600; color: var(--ink); padding: 0.45rem 0.9rem 0.45rem 0.7rem; border-radius: 99px; background: rgba(255, 255, 255, 0.7); box-shadow: inset 0 0 0 1px rgba(10, 19, 48, 0.12); backdrop-filter: blur(6px); }
   .chip span { width: 9px; height: 9px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 4px rgba(255, 176, 0, 0.25), 0 0 14px var(--sun); }
-  h1 { font-size: clamp(2.6rem, 1rem + 4.6vw, 5.4rem); font-weight: 700; letter-spacing: -0.045em; line-height: 0.98; max-width: 21ch; color: var(--ink); text-wrap: balance; }
+  h1 { font-size: clamp(2.5rem, 1rem + 4.2vw, 4.9rem); font-weight: 700; letter-spacing: -0.045em; line-height: 0.98; max-width: 17ch; color: var(--ink); text-wrap: balance; }
   .sub { font-size: var(--s1); color: var(--ink-2); max-width: 52ch; line-height: 1.5; }
+  .sub b { color: var(--ink); font-weight: 650; }
   .cta { display: flex; flex-wrap: wrap; gap: 0.8rem; }
   .btn-ink { --bg: var(--ink); --fg: #fff; }
 
