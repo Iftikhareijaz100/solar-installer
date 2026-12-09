@@ -2,11 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Pains from '../components/Pains.astro';
-import Stat from '../components/Stat.astro';
-import Scenes from '../components/Scenes.astro';
 import Tools from '../components/Tools.astro';
-import Journey from '../components/Journey.astro';
-import Agreement from '../components/Agreement.astro';
 import Demo from '../components/Demo.astro';
 import CtaBand from '../components/CtaBand.astro';
 import ContactForm from '../components/ContactForm.astro';
@@ -23,10 +19,9 @@ const rules = [
 ];
 
 const steps = [
-  ['Talk on WhatsApp', 'Tell us how your company handles inquiries and files today.'],
-  ['See it on your inquiries', 'Share a few with customer details removed. We show what the tools would do.'],
-  ['Trial one tool', 'One tool, one number. Your team approves everything that goes out.'],
-  ['Review together', 'Keep it, change it, or stop.'],
+  ['Message us on WhatsApp', 'Tell us what your team repeats every day.'],
+  ['See it on your own inquiries', 'Send a few with customer details removed. We show what AI would do with them.'],
+  ['Start with one task', 'Your team approves everything. Keep it, change it, or stop.'],
 ];
 
 const nots = [
@@ -39,9 +34,9 @@ const nots = [
 ];
 
 const tiers = [
-  ['Not sure yet', 'Tell us how you work. We say which tool helps, or whether none does.', 'Talk first', 'Hi Dhoopworks, I am not sure yet which tool would help my solar company. Can we talk?'],
-  ['Trial on one tool', 'One tool, one number, tested on your past inquiries first.', 'Ask about a trial', 'Hi Dhoopworks, I would like to talk about a trial on one tool.'],
-  ['Monthly support', 'Rate and checklist updates, fixes, and help when a rule changes.', 'Ask about support', 'Hi Dhoopworks, I would like to ask about monthly support.'],
+  ['Not sure yet', 'Tell us how you work. We say what AI can take over, or whether nothing should.', 'Talk first', 'Hi Dhoopworks, I am not sure yet what AI could do for my solar company. Can we talk?'],
+  ['Start with one task', 'One task, tested on your past inquiries first.', 'Ask about a trial', 'Hi Dhoopworks, I would like to start with one task.'],
+  ['Monthly support', 'Updates, fixes, and help when a rule changes.', 'Ask about support', 'Hi Dhoopworks, I would like to ask about monthly support.'],
 ];
 
 const safety = [
@@ -80,8 +75,8 @@ const schema = [
 ];
 ---
 <Base
-  title="AI Tools for Solar Installers in Pakistan | Dhoopworks"
-  description="WhatsApp replies, quotations, net billing file tracking and after-sales reminders for solar installation companies in Pakistan. Your team approves everything."
+  title="AI Automation for Solar Installers in Pakistan | Dhoopworks"
+  description="AI assistants and automation for solar installation companies in Pakistan: customer replies, quotations, net billing files and reminders. Your team approves everything."
   path="/"
   schema={schema}
 >
@@ -89,11 +84,6 @@ const schema = [
   <Demo />
   <CtaBand title="Want this on your own inquiries?" text="Send a few with customer details removed. We show what the tools would do. No cost, no commitment." message="Hi Dhoopworks, I would like to see what your tools would do with a few of our real inquiries." />
   <Pains />
-  <div class="kinetic" aria-hidden="true" data-kinetic>
-    <div class="row" data-row="1"><span>WhatsApp replies</span><b>✺</b><span>Quotations</span><b>✺</b><span>Net billing files</span><b>✺</b><span>After-sales reminders</span><b>✺</b><span>WhatsApp replies</span><b>✺</b><span>Quotations</span></div>
-    <div class="row" data-row="-1"><span>Your team approves</span><b>✺</b><span>Price in writing</span><b>✺</b><span>Test on your inquiries</span><b>✺</b><span>Your team approves</span><b>✺</b><span>Price in writing</span></div>
-  </div>
-  <Stat />
 
   <section class="band rules" id="rules" aria-labelledby="rules-h">
     <div class="wrap">
@@ -113,7 +103,7 @@ const schema = [
           <article class="rule spot" data-reveal style={`--d:${i % 2}`}>
             <h3>{h}</h3>
             <p class="r-detail">{d}</p>
-            <div class="r-tool"><span>What the tools do</span><p>{t}</p></div>
+            <div class="r-tool"><span>What we set up</span><p>{t}</p></div>
           </article>
         ))}
       </div>
@@ -121,17 +111,14 @@ const schema = [
     </div>
   </section>
 
-  <Scenes />
   <Tools />
-  <CtaBand title="Not sure which tool you need?" text="Tell us how your team handles inquiries today. We will say which tool helps, or that none does." message="Hi Dhoopworks, I run a solar installation company. Which of your tools would help us most?" />
-  <Journey />
-  <Agreement />
+  <CtaBand title="Not sure where to start?" text="Tell us how your team works today. We will say what AI can take over, or that nothing should." message="Hi Dhoopworks, I run a solar installation company. What could AI take off my team?" />
 
   <section class="band start" aria-labelledby="start-h">
     <div class="wrap">
       <div class="head">
         <p class="kicker">How to start</p>
-        <h2 id="start-h">Start with one task.</h2>
+        <h2 id="start-h">Start small. Three steps.</h2>
       </div>
       <ol class="steps" data-io>
         {steps.map(([h, p], i) => (
@@ -149,7 +136,7 @@ const schema = [
     <div class="wrap ngrid">
       <div class="head">
         <p class="kicker">Our limits</p>
-        <h2 id="nots-h">What the tools will not do.</h2>
+        <h2 id="nots-h">What AI will not do for you.</h2>
         <a class="btn btn-light" href="/limits">Read every limit <Icon name="arrow" /></a>
       </div>
       <ul class="nlist">

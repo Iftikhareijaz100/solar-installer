@@ -2,16 +2,16 @@
 import Icon from './Icons.astro';
 import { wa } from '../site.js';
 const discos = ['LESCO', 'K-Electric', 'IESCO', 'FESCO', 'GEPCO', 'MEPCO', 'PESCO', 'HESCO', 'SEPCO', 'QESCO', 'TESCO'];
-const words = 'Solar inquiries answered. Net billing files on track.'.split(' ');
-const checks = ['Your team approves every quote and price', 'Test it on your own past inquiries first', 'Price in writing before we start'];
-const terms = ['Bill photo', 'Sanctioned load', 'Single line diagram', 'Net billing', 'DISCO file', 'Quote PDF', 'Site visit', 'Inverter warranty', 'Agreement end date', 'Load flow study', 'Meter installation', 'Customer update'];
+const words = 'Let AI do the repeat work in your solar company.'.split(' ');
+const checks = ['Your team approves everything that goes out', 'Tried on your own past inquiries first', 'Price in writing before we start'];
+const terms = ['Customer messages', 'Bill photos', 'Quotations', 'Net billing files', 'Site visits', 'Follow-ups', 'Warranty dates', 'Reminders', 'Customer updates', 'Paperwork'];
 ---
 <section class="hero" data-hero aria-labelledby="hero-h">
   <div class="wrap hero-in" data-hero-copy>
     <h1 id="hero-h" data-split>
       {words.map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}
     </h1>
-    <p class="sub">AI tools for solar installers in Pakistan. They draft, your team approves. Built for the 2026 NEPRA rules.</p>
+    <p class="sub">We build AI assistants and automations that answer customers, prepare quotes and keep files moving. Your team stays in charge.</p>
     <div class="cta">
       <a class="btn btn-ink" href="#demo" data-magnetic>Try the live demo <Icon name="arrow" /></a>
       <a class="btn btn-wa" href={wa()} target="_blank" rel="noopener" data-magnetic><Icon name="chat" />Chat with us</a>
