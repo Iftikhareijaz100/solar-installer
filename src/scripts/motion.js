@@ -171,7 +171,10 @@ const countVisit = () => {
 if ('requestIdleCallback' in window) requestIdleCallback(countVisit, { timeout: 3000 }); else setTimeout(countVisit, 1500);
 
 // Heavy motion layer, after the page has painted
-const loadFx = () => import('./fx.js').then(() => document.querySelector('.field')?.classList.add('on')).catch(() => {});
+// Weak devices, slow links and data-saver mode keep the light version of the page (everything still works)
+const c = navigator.connection || {};
+const lite = c.saveData || /(^|-)2g$/.test(c.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+const loadFx = () => lite ? null : import('./fx.js').then(() => document.querySelector('.field')?.classList.add('on')).catch(() => {});
 // Start the motion layer on the first touch, scroll or key press (or after 5 s), so the first paint is never delayed
 let fxStarted = false;
 const startFx = () => { if (fxStarted) return; fxStarted = true; ['scroll', 'pointermove', 'touchstart', 'keydown', 'wheel'].forEach((t) => removeEventListener(t, startFx)); loadFx(); };
