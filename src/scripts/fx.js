@@ -24,24 +24,11 @@ if (!reduced) {
     const el = document.querySelector(u.hash);
     if (!el) return;
     e.preventDefault();
-    lenis.scrollTo(el, { offset: -78, duration: 1.4, easing: (x) => 1 - Math.pow(1 - x, 4) });
+    lenis.scrollTo(el, { offset: -84, duration: 1.2, easing: (x) => 1 - Math.pow(1 - x, 4) });
     history.replaceState(null, '', u.hash);
   });
 }
-
-// Arriving on a #section link (for example from the Limits page): land exactly on that section
-// once smooth scroll and pinned sections are ready, so it never ends up at the top or mid-way.
-if (location.hash.length > 1) {
-  let target = null;
-  try { target = document.querySelector(location.hash); } catch (_) {}
-  if (target) {
-    const land = () => window.scrollTo(0, Math.max(0, target.getBoundingClientRect().top + window.scrollY - 162));
-    land();
-    requestAnimationFrame(land);
-    setTimeout(land, 250);
-    setTimeout(land, 900);
-  }
-}
+// Where a page opens is decided once, in Base.astro (window.__placePage). Nothing here moves the page.
 
 // Hero: sun-lit roof, content drifts away on scroll
 const hero = document.querySelector('[data-hero]');

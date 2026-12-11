@@ -18,6 +18,11 @@ if (matchMedia('(hover: hover)').matches) {
   }, { passive: true }));
 }
 
+// Smooth scrolling for same-page links only once the page has opened and settled,
+// so opening a page never animates (see Base.astro for where a page opens)
+const allowSmooth = () => setTimeout(() => document.documentElement.classList.add('can-smooth'), 600);
+if (document.readyState === 'complete') allowSmooth(); else addEventListener('load', allowSmooth, { once: true });
+
 // Reveals
 const targets = $$('[data-reveal],[data-split],[data-io]');
 if ('IntersectionObserver' in window) {

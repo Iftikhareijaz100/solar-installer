@@ -43,20 +43,41 @@ const year = new Date().getFullYear();
   <head>
     <meta charset="utf-8" />
     <script is:inline>
-      /* A page opened from a link always starts at the top (unless the link points at a section).
-         Back and forward keep the browser's own scroll position. */
+      /* Where a page opens. This is the ONLY code that positions a freshly opened page:
+         - a normal link opens at the top;
+         - a link to a section (/#demo) opens on that section, placed once, without animation;
+         - back, forward and reload keep the browser's own position.
+         The moment the visitor scrolls, taps or presses a key, nothing here moves the page again. */
       (function () {
         try {
           var n = performance.getEntriesByType('navigation')[0];
-          if (!n || n.type !== 'navigate' || location.hash) return;
+          if (!n || n.type !== 'navigate') return;
           history.scrollRestoration = 'manual';
-          var touched = false;
-          ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) { addEventListener(t, function () { touched = true; }, { passive: true, once: true }); });
-          var top = function () { if (!touched && window.scrollY > 0) window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); };
-          top();
-          addEventListener('DOMContentLoaded', top);
-          addEventListener('load', function () { top(); setTimeout(top, 120); setTimeout(top, 500); setTimeout(top, 1200); });
           addEventListener('pagehide', function () { history.scrollRestoration = 'auto'; });
+          var user = false;
+          ['wheel', 'touchstart', 'keydown', 'pointerdown', 'mousedown'].forEach(function (t) {
+            addEventListener(t, function () { user = true; }, { passive: true, once: true, capture: true });
+          });
+          var hash = location.hash.length > 1 ? location.hash : '';
+          var place = function () {
+            if (user) return;
+            var y = 0;
+            if (hash) {
+              var el = null;
+              try { el = document.querySelector(decodeURIComponent(hash)); } catch (e) {}
+              if (!el) return;
+              y = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - 84));
+            }
+            if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+          };
+          window.__placePage = place;
+          if (!hash) place();
+          addEventListener('DOMContentLoaded', place);
+          // Fonts and images can change the height above a section; keep it in place until the visitor takes over
+          if (hash) {
+            addEventListener('load', place);
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+          }
         } catch (e) {}
       })();
     </script>
