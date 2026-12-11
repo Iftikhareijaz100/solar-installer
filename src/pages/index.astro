@@ -36,9 +36,9 @@ const nots = [
 ];
 
 const tiers = [
-  ['Not sure yet', 'Tell us how you work. We say what AI can take over, or whether nothing should.', 'Talk first', 'Hi Dhoopworks, I am not sure yet what AI could do for my solar company. Can we talk?'],
-  ['Start with one task', 'One task, tested on your past inquiries first.', 'Ask about a trial', 'Hi Dhoopworks, I would like to start with one task.'],
-  ['Monthly support', 'Updates, fixes, and help when a rule changes.', 'Ask about support', 'Hi Dhoopworks, I would like to ask about monthly support.'],
+  ['Not sure yet', 'Tell us how you work. We say what AI can take over, or whether nothing should.', 'Talk first', 'Hi SolarRequests, I am not sure yet what AI could do for my solar company. Can we talk?'],
+  ['Start with one task', 'One task, tested on your past inquiries first.', 'Ask about a trial', 'Hi SolarRequests, I would like to start with one task.'],
+  ['Monthly support', 'Updates, fixes, and help when a rule changes.', 'Ask about support', 'Hi SolarRequests, I would like to ask about monthly support.'],
 ];
 
 const safety = [
@@ -77,14 +77,14 @@ const schema = [
 ];
 ---
 <Base
-  title="Back Office for Solar Installers in Pakistan | Dhoopworks"
+  title="Back Office for Solar Installers in Pakistan | SolarRequests"
   description="We run the repeat work for solar installers in Pakistan with AI: WhatsApp replies, quotations, net billing files, reminders. Your team approves everything."
   path="/"
   schema={schema}
 >
   <Hero />
   <Demo />
-  <CtaBand title="Want this on your own inquiries?" text="Send a few with customer details removed. We show what the tools would do. No cost, no commitment." message="Hi Dhoopworks, I would like to see what your tools would do with a few of our real inquiries." />
+  <CtaBand title="Want this on your own inquiries?" text="Send a few with customer details removed. We show what the tools would do. No cost, no commitment." message="Hi SolarRequests, I would like to see what your tools would do with a few of our real inquiries." />
   <Pains />
 
   <section class="band rules" id="rules" aria-labelledby="rules-h">
@@ -116,7 +116,7 @@ const schema = [
   <Tools />
   <Way />
   <Proof />
-  <CtaBand title="Not sure where to start?" text="Tell us how your team works today. We will say what AI can take over, or that nothing should." message="Hi Dhoopworks, I run a solar installation company. What could AI take off my team?" />
+  <CtaBand title="Not sure where to start?" text="Tell us how your team works today. We will say what AI can take over, or that nothing should." message="Hi SolarRequests, I run a solar installation company. What could AI take off my team?" />
 
   <section class="band start" aria-labelledby="start-h">
     <div class="wrap">
@@ -205,7 +205,7 @@ const schema = [
         <div class="ask-card">
           <strong>Not on the list?</strong>
           <span>Ask us on WhatsApp.</span>
-          <a class="btn btn-wa" href={wa('Hi Dhoopworks, I have a question that is not on your website.')} target="_blank" rel="noopener"><Icon name="chat" />Ask on WhatsApp</a>
+          <a class="btn btn-wa" href={wa('Hi SolarRequests, I have a question that is not on your website.')} target="_blank" rel="noopener"><Icon name="chat" />Ask on WhatsApp</a>
         </div>
       </div>
       <div class="faq-list" data-faq-list>
@@ -215,7 +215,7 @@ const schema = [
             <p>{f.a}</p>
           </details>
         ))}
-        <p class="none" data-faq-none hidden>No question matches that. <a href={wa('Hi Dhoopworks, I have a question that is not on your website.')} target="_blank" rel="noopener">Ask us on WhatsApp</a>.</p>
+        <p class="none" data-faq-none hidden>No question matches that. <a href={wa('Hi SolarRequests, I have a question that is not on your website.')} target="_blank" rel="noopener">Ask us on WhatsApp</a>.</p>
       </div>
     </div>
   </section>

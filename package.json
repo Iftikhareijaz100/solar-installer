@@ -1,7 +1,7 @@
 {
-  "name": "dhoopworks",
+  "name": "solarrequests",
   "version": "1.0.0",
-  "description": "Dhoopworks website: AI tools and automation for solar installers in Pakistan",
+  "description": "SolarRequests website: AI tools and automation for solar installers in Pakistan",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

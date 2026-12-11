@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://solar-installer-alpha.vercel.app',
+  site: 'https://solarrequests.com',
   output: 'static',
   trailingSlash: 'never',
   build: {

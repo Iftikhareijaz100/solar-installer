@@ -1,4 +1,4 @@
--- Dhoopworks: contact requests and anonymous visit counts
+-- SolarRequests: contact requests and anonymous visit counts
 
 create table if not exists public.contact_requests (
   id bigint generated always as identity primary key,

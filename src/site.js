@@ -1,12 +1,12 @@
 export const SITE = {
-  name: 'Dhoopworks',
-  url: 'https://solar-installer-alpha.vercel.app',
+  name: 'SolarRequests',
+  url: 'https://solarrequests.com',
   phoneDisplay: '0315 2552692',
   waNumber: '923152552692',
   rulesChecked: '9 December 2026',
 };
 
-export const wa = (text = 'Hi Dhoopworks, I run a solar installation company and want to know more.') =>
+export const wa = (text = 'Hi SolarRequests, I run a solar installation company and want to know more.') =>
   `https://wa.me/${SITE.waNumber}?text=${encodeURIComponent(text)}`;
 
 export const TOOLS = [

@@ -1,6 +1,6 @@
-# Dhoopworks website
+# SolarRequests website
 
-Marketing site for Dhoopworks: AI tools and automation for solar installation companies in Pakistan.
+Marketing site for SolarRequests: AI tools and automation for solar installation companies in Pakistan.
 
 - Static site built with Astro (`npm run build` → `dist/`), deployed on Vercel.
 - Fonts are self-hosted in `public/fonts`. No third-party scripts.

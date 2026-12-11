@@ -4,7 +4,7 @@ export const TOOL_PAGES = {
     description: 'Automatic WhatsApp first replies for solar inquiries. Collects the bill photo, city and sanctioned load, then hands over to your team.',
     h1: 'Every inquiry answered in minutes. Every price question handed to your team.',
     lede: 'Most inquiries start the same way: “price for 10 kW?” The first reply asks the questions your team would ask anyway, collects the bill photo, and passes a tidy chat to a person.',
-    waText: 'Hi Dhoopworks, I want to know about the WhatsApp first reply tool for my solar company.',
+    waText: 'Hi SolarRequests, I want to know about the WhatsApp first reply tool for my solar company.',
     does: [
       ['Replies at any hour', 'A short first reply that you approve goes out within minutes, even at night and on Fridays, saying who it is and what happens next.'],
       ['Asks for the right things', 'A photo of the bill (which shows sanctioned load and monthly units), city, use (home, shop, factory), roof type, and whether backup is needed.'],
@@ -30,7 +30,7 @@ export const TOOL_PAGES = {
     description: 'Build solar quotations from your own per-watt rates and brand options. Validity dates, warranty terms in writing, and nothing sent without your approval.',
     h1: 'Change a rate once. Stop redoing quotes.',
     lede: 'Panel and inverter prices move every week. The quote builder works from one rate sheet that your team keeps up to date, so every quote uses today’s numbers and shows how long it is valid.',
-    waText: 'Hi Dhoopworks, I want to know about the quote builder for my solar company.',
+    waText: 'Hi SolarRequests, I want to know about the quote builder for my solar company.',
     does: [
       ['One rate sheet', 'Per-watt panel rates, inverters, batteries, structure, cabling and labour, kept in one place. Change a rate and the draft quotes update.'],
       ['Options side by side', 'Give the customer two or three brand options in one clear quotation, with the differences laid out.'],
@@ -56,7 +56,7 @@ export const TOOL_PAGES = {
     description: 'Track DISCO net billing applications: document checklists, missing-paper reminders and status updates, built around the 2026 Prosumer Regulations.',
     h1: 'Know exactly where every DISCO file stands.',
     lede: 'A file sent back for one missing paper can lose weeks. The tracker keeps a checklist for every customer, chases missing documents, and keeps customers updated in words you have approved.',
-    waText: 'Hi Dhoopworks, I want to know about the net billing file tracker for my solar company.',
+    waText: 'Hi SolarRequests, I want to know about the net billing file tracker for my solar company.',
     does: [
       ['A checklist per customer', 'Based on your DISCO’s current list, for example CNIC, bill, ownership proof, single line diagram, data sheets, site plan and installer documents.'],
       ['Chases missing papers', 'Reminds the customer, or your engineer, about the document that is still missing, and stops when it arrives.'],
@@ -82,7 +82,7 @@ export const TOOL_PAGES = {
     description: 'Warranty register with serial numbers, cleaning and check-up reminders, agreement expiry reminders and better fault reports for Pakistani solar installers.',
     h1: 'When a customer calls with a fault, start with the facts.',
     lede: 'After-sales is where customers decide whether to recommend you. The desk keeps a record of every system you have installed, and turns “it’s beeping” into a fault report your technician can act on.',
-    waText: 'Hi Dhoopworks, I want to know about the after-sales desk for my solar company.',
+    waText: 'Hi SolarRequests, I want to know about the after-sales desk for my solar company.',
     does: [
       ['Warranty register', 'Every system with its panels, inverter and batteries, serial numbers, install date, and warranty terms and service route for each part.'],
       ['Fault reports with details', 'Customers report faults on WhatsApp. The desk asks for a photo of the inverter screen and the error code, and attaches the system record.'],

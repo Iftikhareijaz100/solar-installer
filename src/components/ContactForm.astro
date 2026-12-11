@@ -122,7 +122,7 @@ const needs = ['Replying to inquiries', 'Quotations', 'Net billing files', 'Afte
       form.classList.add('sent'); (done as HTMLElement).hidden = false;
       const t = form.querySelector('[data-done-title]'); if (t && name) t.textContent = `Thank you, ${name.split(' ')[0]}. We have your message.`;
       const w = form.querySelector('[data-done-wa]') as HTMLAnchorElement | null;
-      if (w && company) w.href = `https://wa.me/923152552692?text=${encodeURIComponent(`Hi Dhoopworks, I am from ${company}. I just sent the form on your website.`)}`;
+      if (w && company) w.href = `https://wa.me/923152552692?text=${encodeURIComponent(`Hi SolarRequests, I am from ${company}. I just sent the form on your website.`)}`;
       done.focus({ preventScroll: false });
     };
     if (q.has('sent')) showDone();
@@ -172,7 +172,7 @@ const needs = ['Replying to inquiries', 'Quotations', 'Net billing files', 'Afte
       } catch {
         // Never lose a lead: hand the same details to WhatsApp, ready to send
         status.className = 'status err';
-        const msg = `Hi Dhoopworks, I tried the form on your website. Name: ${data.name || ''}. Company: ${data.company || ''}. City: ${data.city || ''}. Number: ${data.phone || ''}. Help needed: ${data.interest || 'not sure'}.`;
+        const msg = `Hi SolarRequests, I tried the form on your website. Name: ${data.name || ''}. Company: ${data.company || ''}. City: ${data.city || ''}. Number: ${data.phone || ''}. Help needed: ${data.interest || 'not sure'}.`;
         const link = document.createElement('a');
         link.href = `https://wa.me/923152552692?text=${encodeURIComponent(msg)}`;
         link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'Send these details on WhatsApp';
