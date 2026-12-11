@@ -42,6 +42,24 @@ const year = new Date().getFullYear();
 <html lang="en-PK">
   <head>
     <meta charset="utf-8" />
+    <script is:inline>
+      /* A page opened from a link always starts at the top (unless the link points at a section).
+         Back and forward keep the browser's own scroll position. */
+      (function () {
+        try {
+          var n = performance.getEntriesByType('navigation')[0];
+          if (!n || n.type !== 'navigate' || location.hash) return;
+          history.scrollRestoration = 'manual';
+          var touched = false;
+          ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) { addEventListener(t, function () { touched = true; }, { passive: true, once: true }); });
+          var top = function () { if (!touched && window.scrollY > 0) window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); };
+          top();
+          addEventListener('DOMContentLoaded', top);
+          addEventListener('load', function () { top(); setTimeout(top, 120); setTimeout(top, 500); setTimeout(top, 1200); });
+          addEventListener('pagehide', function () { history.scrollRestoration = 'auto'; });
+        } catch (e) {}
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
