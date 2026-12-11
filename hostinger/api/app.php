@@ -24,6 +24,9 @@ ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
 session_start();
 
+// Public example day (no sign-in, no data): shows what the finished experience looks like
+if (preg_match('#^/app/demo/?$#', (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH))) { ap_demo_page(); exit; }
+
 $db = sr_db();
 if (!$db) { http_response_code(503); ap_login_page('The service is not set up yet. Please try again soon.'); exit; }
 

@@ -23,7 +23,7 @@ const needs = [['Quotation for Mr Raza', '8 kW, ready'], ['Reply to Mr Bilal', '
           <li data-reveal style={`--d:${i}`}><span class="step-n num">{i + 1}</span><div><h3>{h}</h3><p>{p}</p></div></li>
         ))}
       </ol>
-      <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
+      <div class="u-cta"><a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a><a class="btn btn-ghost" href="/app/demo">See an example day</a></div>
     </div>
 
     <div class="u-visual" data-reveal role="img" aria-label="Example of the owner’s control panel: what was done today and a short list of things that need one tap">
@@ -52,6 +52,7 @@ const needs = [['Quotation for Mr Raza', '8 kW, ready'], ['Reply to Mr Bilal', '
 </section>
 
 <style>
+  .u-cta { display: flex; flex-wrap: wrap; gap: 0.7rem; }
   .use { background: var(--day-2); }
   .use-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: center; }
   .u-copy .head { margin-bottom: 1.6rem; }

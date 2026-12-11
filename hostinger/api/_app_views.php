@@ -374,6 +374,10 @@ function ap_handle_action(PDO $db, array $me, string $a, string $view): void {
             foreach (['city' => 'city', 'disco' => 'disco'] as $f => $col) if (!empty($res['fields'][$f]) && empty($e[$col])) $db->prepare("UPDATE ap_enquiries SET $col=? WHERE id=? AND company_id=?")->execute([sr_clean($res['fields'][$f], 60), $id, $cid]);
             ap_log($db, $cid, 'reply', 'Drafted a reply for ' . $e['name'] . ' and held it for your OK');
             ap_flash('ok', 'Draft ready. Read it, then send it yourself.'); return;
+        case 'ask':
+            $q = $p('q', 300);
+            $_SESSION['ask_out'] = [$q, 'I cannot follow typed instructions yet, because the AI connection is not switched on for your account. Everything above works with the buttons, and we switch this on with you during setup.'];
+            return;
         case 'test_chat':
             ap_kv_set($db, $cid, 'test_done', '1');
             $res = ap_draft($db, $me, $p('body', 1500), []);
