@@ -1,0 +1,45 @@
+---
+import Icon from './Icons.astro';
+import { wa } from '../site.js';
+const items = [
+  ['chat', 'Try it before you speak to us', 'Paste a real customer message into the demo. See the reply. No sign-up.', '#demo', 'Open the demo'],
+  ['inbox', 'We test on your own inquiries', 'Send a few old ones with names removed. We show what we would have replied. You pay nothing for this.', null, 'Ask for the test'],
+  ['file', 'Every rule names its source', 'NEPRA Prosumer Regulations 2026 (S.R.O. 251(I)/2026). The date we last checked is shown on the page.', '#rules', 'See the rules'],
+  ['cross', 'The limits are in writing', 'What we will not do is on its own page. It is not hidden in small print.', '/limits', 'Read the limits'],
+  ['shield', 'Your customers’ data is yours', 'Never sold, never shared, deleted when you ask. The privacy page says how.', '/privacy', 'Read the privacy page'],
+  ['wrench', 'A real person answers', 'Message us on WhatsApp and a person replies. Not a bot, not a ticket.', null, 'Chat with us'],
+];
+---
+<section class="band proof" id="proof" aria-labelledby="proof-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">Check us</p>
+      <h2 id="proof-h">We are new. So we make it easy to check us.</h2>
+      <p class="lead">We have no customer stories to show yet, and we will not make any up. When a customer agrees to be named, their words will go here. Until then, here is what you can check yourself.</p>
+    </div>
+    <div class="pgrid">
+      {items.map(([ic, t, d, href, cta], i) => (
+        <article class="pcard spot" data-reveal style={`--d:${i % 3}`}>
+          <span class="pic" aria-hidden="true"><Icon name={ic} width="22" height="22" /></span>
+          <h3>{t}</h3>
+          <p>{d}</p>
+          <a class="plink" href={href || wa(i === 1 ? 'Hi Dhoopworks, I would like the free test on a few of our past inquiries.' : undefined)} {...(href ? {} : { target: '_blank', rel: 'noopener' })}>{cta} <Icon name="arrow" width="16" height="16" /></a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .proof { background: var(--day); }
+  .lead { color: var(--ink-2); max-width: 62ch; font-size: var(--s1); margin-top: 0.8rem; }
+  .pgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+  .pcard { background: var(--day-2); border-radius: 22px; padding: clamp(1.3rem, 1rem + 1.2vw, 2rem); display: grid; gap: 0.7rem; align-content: start; box-shadow: inset 0 0 0 1px var(--line); transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease); }
+  .pcard:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px var(--line-2), 0 34px 60px -42px rgba(10, 19, 48, 0.55); }
+  .pic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: var(--ink); }
+  h3 { font-size: var(--s1); letter-spacing: -0.02em; }
+  .pcard p { color: var(--ink-2); }
+  .plink { margin-top: 0.3rem; display: inline-flex; gap: 0.4rem; align-items: center; font-weight: 650; color: var(--ink); }
+  @media (max-width: 980px) { .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .pgrid { grid-template-columns: 1fr; } }
+</style>

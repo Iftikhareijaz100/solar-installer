@@ -170,8 +170,14 @@ const needs = ['Replying to inquiries', 'Quotations', 'Net billing files', 'Afte
         showDone(String(data.name || ''), String(data.company || ''));
         (form as HTMLFormElement).reset(); if (started) started.value = String(Date.now());
       } catch {
+        // Never lose a lead: hand the same details to WhatsApp, ready to send
         status.className = 'status err';
-        status.textContent = 'That didn’t go through. Please try again, or message us on WhatsApp.';
+        const msg = `Hi Dhoopworks, I tried the form on your website. Name: ${data.name || ''}. Company: ${data.company || ''}. City: ${data.city || ''}. Number: ${data.phone || ''}. Help needed: ${data.interest || 'not sure'}.`;
+        const link = document.createElement('a');
+        link.href = `https://wa.me/923152552692?text=${encodeURIComponent(msg)}`;
+        link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'Send these details on WhatsApp';
+        status.textContent = 'The form could not save right now. ';
+        status.appendChild(link);
       } finally { btn.disabled = false; btn.classList.remove('busy'); }
     });
   });

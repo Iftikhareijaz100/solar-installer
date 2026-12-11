@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://dhoopworks.com/sitemap.xml
+Sitemap: https://solar-installer-alpha.vercel.app/sitemap.xml

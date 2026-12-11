@@ -1,6 +1,6 @@
 export const SITE = {
   name: 'Dhoopworks',
-  url: 'https://dhoopworks.com',
+  url: 'https://solar-installer-alpha.vercel.app',
   phoneDisplay: '0315 2552692',
   waNumber: '923152552692',
   rulesChecked: '9 December 2026',
