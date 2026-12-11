@@ -11,7 +11,7 @@
 
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === '_db.php') { http_response_code(404); exit; }
 
-const SR_SCHEMA_VERSION = 3;
+const SR_SCHEMA_VERSION = 4;
 const SR_STATUSES = ['new' => 'New', 'contacted' => 'Contacted', 'in_talks' => 'In talks', 'customer' => 'Customer', 'not_now' => 'Not now'];
 
 function sr_config(): array {
@@ -123,6 +123,64 @@ function sr_migrations(bool $mysql): array {
         3 => [
             ['ALTER TABLE contact_requests ADD COLUMN follow_up DATE NULL', true],
             ['ALTER TABLE contact_requests ADD COLUMN starred TINYINT NOT NULL DEFAULT 0', true],
+        ],
+        4 => [
+            // Installer app (multi-tenant: every row carries company_id)
+            ["CREATE TABLE IF NOT EXISTS ap_companies (
+                id $id, created_at DATETIME NOT NULL, name VARCHAR(120) NOT NULL, city VARCHAR(60) NULL,
+                status VARCHAR(10) NOT NULL DEFAULT 'trial', trial_ends DATE NULL, note VARCHAR(300) NULL
+            )$tail", false],
+            ["CREATE TABLE IF NOT EXISTS ap_users (
+                id $id, company_id INTEGER NOT NULL, email VARCHAR(120) NOT NULL, name VARCHAR(80) NOT NULL,
+                pass_hash VARCHAR(100) NOT NULL, role VARCHAR(8) NOT NULL DEFAULT 'owner', must_change TINYINT NOT NULL DEFAULT 1,
+                created_at DATETIME NOT NULL, last_login DATETIME NULL, disabled TINYINT NOT NULL DEFAULT 0
+            )$tail", false],
+            ['CREATE UNIQUE INDEX idx_apu_email ON ap_users (email)', true],
+            ["CREATE TABLE IF NOT EXISTS ap_kv (
+                company_id INTEGER NOT NULL, k VARCHAR(40) NOT NULL, v TEXT NOT NULL, PRIMARY KEY (company_id, k)
+            )$tail", false],
+            ["CREATE TABLE IF NOT EXISTS ap_enquiries (
+                id $id, company_id INTEGER NOT NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL,
+                name VARCHAR(80) NOT NULL, phone VARCHAR(20) NULL, city VARCHAR(60) NULL, disco VARCHAR(12) NULL,
+                monthly_bill INTEGER NULL, sanctioned_kw DECIMAL(6,1) NULL, stage VARCHAR(12) NOT NULL DEFAULT 'new',
+                needs_you TINYINT NOT NULL DEFAULT 0, source VARCHAR(20) NULL, note TEXT NULL
+            )$tail", false],
+            ['CREATE INDEX idx_ape_co ON ap_enquiries (company_id, stage)', true],
+            ["CREATE TABLE IF NOT EXISTS ap_messages (
+                id $id, company_id INTEGER NOT NULL, enquiry_id INTEGER NOT NULL, ts DATETIME NOT NULL,
+                who VARCHAR(8) NOT NULL, body TEXT NOT NULL, state VARCHAR(10) NOT NULL DEFAULT 'logged'
+            )$tail", false],
+            ['CREATE INDEX idx_apm_enq ON ap_messages (company_id, enquiry_id)', true],
+            ["CREATE TABLE IF NOT EXISTS ap_quotes (
+                id $id, company_id INTEGER NOT NULL, enquiry_id INTEGER NULL, created_at DATETIME NOT NULL, customer VARCHAR(80) NOT NULL,
+                kw DECIMAL(6,2) NOT NULL, battery_kwh DECIMAL(6,2) NOT NULL DEFAULT 0, disco VARCHAR(12) NULL,
+                lines_json TEXT NOT NULL, total INTEGER NOT NULL, warnings TEXT NULL, status VARCHAR(10) NOT NULL DEFAULT 'draft', approved_by VARCHAR(80) NULL, approved_at DATETIME NULL
+            )$tail", false],
+            ["CREATE TABLE IF NOT EXISTS ap_battery (
+                id $id, company_id INTEGER NOT NULL, created_at DATETIME NOT NULL, name VARCHAR(80) NOT NULL, phone VARCHAR(20) NULL,
+                system_kw DECIMAL(6,2) NULL, inverter VARCHAR(60) NULL, installed_year SMALLINT NULL,
+                opted_in TINYINT NOT NULL DEFAULT 0, status VARCHAR(10) NOT NULL DEFAULT 'listed', note VARCHAR(300) NULL, updated_at DATETIME NOT NULL
+            )$tail", false],
+            ["CREATE TABLE IF NOT EXISTS ap_inverters (
+                id $id, brand VARCHAR(40) NOT NULL, model VARCHAR(60) NOT NULL, battery_ready TINYINT NOT NULL DEFAULT 0,
+                checked_on DATE NULL, note VARCHAR(200) NULL
+            )$tail", false],
+            ["CREATE TABLE IF NOT EXISTS ap_files (
+                id $id, company_id INTEGER NOT NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, customer VARCHAR(80) NOT NULL,
+                disco VARCHAR(12) NULL, stage VARCHAR(12) NOT NULL DEFAULT 'docs', docs_json TEXT NULL, agreement_end DATE NULL, note VARCHAR(300) NULL
+            )$tail", false],
+            ["CREATE TABLE IF NOT EXISTS ap_systems (
+                id $id, company_id INTEGER NOT NULL, created_at DATETIME NOT NULL, customer VARCHAR(80) NOT NULL, phone VARCHAR(20) NULL, site VARCHAR(120) NULL,
+                installed_on DATE NOT NULL, warranty_years SMALLINT NOT NULL DEFAULT 10, panels VARCHAR(80) NULL, inverter VARCHAR(80) NULL, serial VARCHAR(80) NULL,
+                clean_every SMALLINT NOT NULL DEFAULT 6, last_clean DATE NULL
+            )$tail", false],
+            ["CREATE TABLE IF NOT EXISTS ap_faults (
+                id $id, company_id INTEGER NOT NULL, system_id INTEGER NOT NULL, created_at DATETIME NOT NULL, descr VARCHAR(500) NOT NULL, status VARCHAR(10) NOT NULL DEFAULT 'open'
+            )$tail", false],
+            ["CREATE TABLE IF NOT EXISTS ap_usage (
+                id $id, ts DATETIME NOT NULL, company_id INTEGER NOT NULL, kind VARCHAR(12) NOT NULL, ok TINYINT NOT NULL DEFAULT 1, tokens_in INTEGER NULL, tokens_out INTEGER NULL, note VARCHAR(120) NULL
+            )$tail", false],
+            ['CREATE INDEX idx_apus_ts ON ap_usage (ts)', true],
         ],
     ];
 }

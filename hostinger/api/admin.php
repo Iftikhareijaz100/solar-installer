@@ -296,6 +296,34 @@ if ($method === 'POST') {
             adm_log($db, 'settings', true, 'form=' . (!empty($_POST['form_open']) ? 'on' : 'off'));
             $_SESSION['flash_ok'] = 'Settings saved.';
             adm_redirect('/admin?v=settings');
+        case 'company_add':
+            $cn = sr_clean($_POST['name'] ?? '', 120); $em = strtolower(sr_clean($_POST['email'] ?? '', 120)); $on = sr_clean($_POST['owner'] ?? '', 80);
+            if ($cn === '' || $on === '' || !filter_var($em, FILTER_VALIDATE_EMAIL)) { adm_fail_msg('Add the company, the owner and a valid email.'); adm_redirect($back); }
+            $dupq = $db->prepare('SELECT COUNT(*) FROM ap_users WHERE email = ?'); $dupq->execute([$em]);
+            if ((int) $dupq->fetchColumn() > 0) { adm_fail_msg('That email already has a login.'); adm_redirect($back); }
+            $db->prepare('INSERT INTO ap_companies (created_at, name, city, status, trial_ends) VALUES (?,?,?,?,?)')->execute([sr_now(), $cn, sr_clean($_POST['city'] ?? '', 60) ?: null, 'trial', date('Y-m-d', strtotime('+14 days'))]);
+            $newId = (int) $db->lastInsertId();
+            $chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'; $tmp = ''; for ($i = 0; $i < 14; $i++) $tmp .= $chars[random_int(0, strlen($chars) - 1)];
+            $db->prepare('INSERT INTO ap_users (company_id, email, name, pass_hash, role, must_change, created_at) VALUES (?,?,?,?,?,?,?)')->execute([$newId, $em, $on, password_hash($tmp, PASSWORD_BCRYPT), 'owner', 1, sr_now()]);
+            adm_log($db, 'company_added', true, $cn);
+            $_SESSION['new_company_pw'] = [$em, $tmp];
+            adm_redirect($back);
+        case 'company_extend':
+            if ($id > 0) $db->prepare('UPDATE ap_companies SET trial_ends = ?, status = ? WHERE id = ?')->execute([date('Y-m-d', strtotime('+7 days')), 'trial', $id]);
+            $_SESSION['flash_ok'] = 'Trial now ends in 7 days.'; adm_redirect($back);
+        case 'company_status':
+            $to = ($_POST['to'] ?? '') === 'paused' ? 'paused' : 'active';
+            if ($id > 0) $db->prepare('UPDATE ap_companies SET status = ? WHERE id = ?')->execute([$to, $id]);
+            $_SESSION['flash_ok'] = 'Company ' . $to . '.'; adm_redirect($back);
+        case 'company_reset':
+            $q = $db->prepare("SELECT id, email FROM ap_users WHERE company_id = ? AND role = 'owner' ORDER BY id LIMIT 1"); $q->execute([$id]); $ow = $q->fetch();
+            if ($ow) {
+                $chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'; $tmp = ''; for ($i = 0; $i < 14; $i++) $tmp .= $chars[random_int(0, strlen($chars) - 1)];
+                $db->prepare('UPDATE ap_users SET pass_hash = ?, must_change = 1 WHERE id = ?')->execute([password_hash($tmp, PASSWORD_BCRYPT), $ow['id']]);
+                adm_log($db, 'company_reset', true, 'user ' . $ow['id']);
+                $_SESSION['new_company_pw'] = [$ow['email'], $tmp];
+            }
+            adm_redirect($back);
         case 'test_mail':
             $ok = sr_notify('SolarRequests test email', "This is a test from your admin page. If you can read it, alerts reach you.\nTime: " . sr_local_time(sr_now()) . " (Pakistan)\n");
             if ($ok) $_SESSION['flash_ok'] = 'Test email sent to ' . adm_mask(sr_alert_email()) . '. Check your inbox and spam.'; else adm_fail_msg('The server could not send the email.');

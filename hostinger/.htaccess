@@ -19,6 +19,9 @@ ErrorDocument 404 /404.html
   RewriteRule ^api/visit/?$ api/visit.php [L]
   RewriteRule ^api/site/?$ api/site.php [L]
 
+  # Installer app (PHP)
+  RewriteRule ^app(/.*)?$ api/app.php [L]
+
   # Private page for the owner (password protected, never indexed)
   RewriteRule ^admin/?$ api/admin.php [L]
 

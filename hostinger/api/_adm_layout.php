@@ -192,7 +192,7 @@ function adm_page_login(string $err, string $stage, string $ok = '', string $csr
 }
 
 function adm_shell_start(string $page, array $ctx, array $badges): void {
-    $items = ['overview' => ['Overview', 'home'], 'leads' => ['Requests', 'inbox'], 'visitors' => ['Visitors', 'users'], 'security' => ['Security', 'shield'], 'settings' => ['Settings', 'gear']];
+    $items = ['overview' => ['Overview', 'home'], 'leads' => ['Requests', 'inbox'], 'visitors' => ['Visitors', 'users'], 'companies' => ['Companies', 'users'], 'security' => ['Security', 'shield'], 'settings' => ['Settings', 'gear']];
     adm_head(($items[$page][0] ?? 'Admin') . ' · SolarRequests');
     echo '<body><div class="app"><aside class="side" id="side"><div class="brand"><span class="sun">' . adm_icon('sun') . '</span>SolarRequests</div><nav class="nav" aria-label="Admin">';
     foreach ($items as $k => [$label, $icon]) {

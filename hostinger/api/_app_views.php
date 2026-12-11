@@ -1,0 +1,517 @@
+<?php
+if (!defined('SR_APP')) { http_response_code(404); exit; }
+
+const AP_STAGES = ['new' => 'New', 'bill' => 'Bill received', 'quote' => 'Quote sent', 'survey' => 'Survey booked', 'won' => 'Won', 'lost' => 'Lost'];
+const AP_DISCOS = ['LESCO', 'K-Electric', 'IESCO', 'FESCO', 'GEPCO', 'MEPCO', 'PESCO', 'HESCO', 'SEPCO', 'QESCO', 'TESCO', 'Other'];
+const AP_FILE_STAGES = ['docs' => 'Collecting documents', 'submitted' => 'Submitted to DISCO', 'inspection' => 'Inspection', 'agreement' => 'Agreement', 'meter' => 'Meter change', 'done' => 'Done'];
+const AP_DOCS = ['CNIC copy', 'Latest electricity bill', 'Proof of ownership', 'Sanctioned load letter', 'Single-line diagram', 'Equipment datasheets', 'Signed application', 'Signed agreement'];
+
+function ap_opts(array $list, ?string $sel, bool $assoc = false): string {
+    $o = '';
+    foreach ($list as $k => $v) { $val = $assoc ? $k : $v; $o .= '<option value="' . h($val) . '"' . ((string) $val === (string) $sel ? ' selected' : '') . '>' . h($v) . '</option>'; }
+    return $o;
+}
+function ap_form(string $csrf, string $a, string $inner, array $extra = [], string $class = ''): string {
+    return '<form method="post" class="' . h($class) . '">' . ap_hidden($csrf, $a, $extra) . $inner . '</form>';
+}
+function ap_conn_notice(): string {
+    $m = [];
+    if (!ai_connected()) $m[] = 'AI reading and drafting is not connected yet';
+    if (!wa_connected()) $m[] = 'WhatsApp is not connected yet, so nothing is sent automatically';
+    return $m ? '<div class="notice" style="margin-bottom:1rem"><strong>Not connected yet:</strong> ' . h(implode('. ', $m)) . '. You can log, plan and prepare everything here now. We switch the connections on with you during setup.</div>' : '';
+}
+function ap_wa_link(?string $phone, string $text = ''): string {
+    $n = sr_wa_number((string) $phone);
+    return 'https://wa.me/' . $n . ($text !== '' ? '?text=' . rawurlencode($text) : '');
+}
+
+function ap_views(): array {
+    return [
+        'today' => ['title' => 'Today', 'sub' => 'What needs you right now.', 'render' => 'ap_v_today'],
+        'chats' => ['title' => 'Conversations', 'sub' => 'Every customer chat in one place.', 'render' => 'ap_v_chats'],
+        'enquiries' => ['title' => 'Enquiries', 'sub' => 'From the first message to a won job.', 'render' => 'ap_v_enquiries'],
+        'enquiry' => ['title' => 'Enquiry', 'sub' => '', 'render' => 'ap_v_enquiry'],
+        'quotes' => ['title' => 'Quotes', 'sub' => 'Built from your own rates. Nothing goes out until a person approves it.', 'render' => 'ap_v_quotes'],
+        'quote' => ['title' => 'Quote', 'sub' => '', 'render' => 'ap_v_quote'],
+        'battery' => ['title' => 'Battery follow-up', 'sub' => 'Past customers who agreed to hear from you.', 'render' => 'ap_v_battery'],
+        'files' => ['title' => 'Net billing files', 'sub' => 'Where each DISCO file stands.', 'render' => 'ap_v_files'],
+        'aftersales' => ['title' => 'After-sales', 'sub' => 'Warranty register, care reminders and faults.', 'render' => 'ap_v_after'],
+        'reports' => ['title' => 'Reports', 'sub' => 'The evening report, and your data as files.', 'render' => 'ap_v_reports'],
+        'settings' => ['title' => 'Settings', 'sub' => 'Your rates, wording, team and connections.', 'render' => 'ap_v_settings'],
+        'more' => ['title' => 'More', 'sub' => '', 'render' => 'ap_v_more'],
+    ];
+}
+
+function ap_v_more(PDO $db, array $me, string $csrf): void {
+    echo '<div class="grid">';
+    foreach ([['battery', 'Battery follow-up', 'bell'], ['files', 'Net billing files', 'file'], ['aftersales', 'After-sales', 'wrench'], ['reports', 'Reports', 'report'], ['settings', 'Settings', 'gear']] as [$k, $l, $i])
+        echo '<a class="card" style="display:flex;gap:.8rem;align-items:center;text-decoration:none" href="' . ap_url($k) . '">' . ap_icon($i) . '<strong>' . h($l) . '</strong></a>';
+    echo '<a class="card" style="text-decoration:none" href="/app/logout">Log out</a></div>';
+}
+
+function ap_v_today(PDO $db, array $me, string $csrf): void {
+    $cid = (int) $me['company_id'];
+    echo ap_conn_notice();
+    $start = (new DateTime('today', sr_tz()))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+    $new = (int) ap_val($db, 'SELECT COUNT(*) FROM ap_enquiries WHERE company_id = ? AND created_at >= ?', [$cid, $start]);
+    $open = (int) ap_val($db, "SELECT COUNT(*) FROM ap_enquiries WHERE company_id = ? AND stage NOT IN ('won','lost')", [$cid]);
+    $drafts = (int) ap_val($db, "SELECT COUNT(*) FROM ap_quotes WHERE company_id = ? AND status = 'draft'", [$cid]);
+    $filesOpen = (int) ap_val($db, "SELECT COUNT(*) FROM ap_files WHERE company_id = ? AND stage <> 'done'", [$cid]);
+    echo '<div class="grid g4 keep" style="margin-bottom:1rem">';
+    foreach ([[$new, 'New today'], [$open, 'Open enquiries'], [$drafts, 'Quotes to approve'], [$filesOpen, 'DISCO files open']] as [$n, $l]) echo '<div class="card kpi"><b>' . $n . '</b><span>' . h($l) . '</span></div>';
+    echo '</div><div class="grid g2"><div class="card"><h2>Needs you</h2>';
+    $rows = ap_all($db, "SELECT * FROM ap_enquiries WHERE company_id = ? AND needs_you = 1 AND stage NOT IN ('won','lost') ORDER BY updated_at DESC LIMIT 8", [$cid]);
+    if (!$rows) echo '<p class="empty">Nothing is waiting for you.</p>';
+    foreach ($rows as $r) echo '<p style="padding:.45rem 0;border-bottom:1px solid var(--line)"><a href="' . ap_url('enquiry', ['id' => $r['id']]) . '"><strong>' . h($r['name']) . '</strong></a> <span class="muted small">' . h($r['city'] ?: '') . ' · ' . ap_ago($r['updated_at']) . '</span></p>';
+    echo '</div><div class="card"><h2>Due soon</h2>';
+    $any = false;
+    foreach (ap_all($db, 'SELECT * FROM ap_systems WHERE company_id = ?', [$cid]) as $s) {
+        $due = ap_clean_due($s);
+        if ($due <= date('Y-m-d', strtotime('+14 days'))) { $any = true; echo '<p style="padding:.45rem 0;border-bottom:1px solid var(--line)"><strong>' . h($s['customer']) . '</strong> <span class="muted small">cleaning due ' . h($due) . '</span></p>'; }
+    }
+    foreach (ap_all($db, "SELECT * FROM ap_files WHERE company_id = ? AND agreement_end IS NOT NULL AND agreement_end <= ? ORDER BY agreement_end LIMIT 5", [$cid, date('Y-m-d', strtotime('+90 days'))]) as $f) {
+        $any = true; echo '<p style="padding:.45rem 0;border-bottom:1px solid var(--line)"><strong>' . h($f['customer']) . '</strong> <span class="muted small">agreement ends ' . h($f['agreement_end']) . '</span></p>';
+    }
+    if (!$any) echo '<p class="empty">No cleaning visits or agreement end dates in the next weeks.</p>';
+    echo '</div></div>';
+    if ($open === 0 && $drafts === 0) echo '<div class="card" style="margin-top:1rem"><h2>Start here</h2><p class="muted">Add your first enquiry, set your rate sheet in Settings, and try the quote builder. Everything works without connecting WhatsApp, so you can see how it feels first.</p><div class="rowbtns" style="margin-top:.8rem"><a class="btn" href="' . ap_url('enquiries') . '">Add an enquiry</a><a class="btn ghost" href="' . ap_url('settings') . '">Set your rates</a></div></div>';
+}
+
+function ap_clean_due(array $s): string {
+    $base = $s['last_clean'] ?: $s['installed_on'];
+    return date('Y-m-d', strtotime($base . ' +' . max(1, (int) $s['clean_every']) . ' months'));
+}
+
+function ap_v_enquiries(PDO $db, array $me, string $csrf): void {
+    $cid = (int) $me['company_id'];
+    $rows = ap_all($db, 'SELECT * FROM ap_enquiries WHERE company_id = ? ORDER BY updated_at DESC', [$cid]);
+    $by = array_fill_keys(array_keys(AP_STAGES), []);
+    foreach ($rows as $r) $by[$r['stage']][] = $r;
+    echo '<details class="card" style="margin-bottom:1rem"' . ($rows ? '' : ' open') . '><summary style="cursor:pointer;font-weight:600">Add an enquiry</summary><div style="margin-top:.8rem">'
+        . ap_form($csrf, 'enq_add',
+            '<div class="formrow"><label class="f">Name<input type="text" name="name" required maxlength="80"></label><label class="f">WhatsApp number<input type="tel" name="phone" maxlength="20" placeholder="0300 1234567"></label><label class="f">City<input type="text" name="city" maxlength="60"></label></div>'
+            . '<div class="formrow" style="margin-top:.6rem"><label class="f">DISCO<select name="disco"><option value="">Not known</option>' . ap_opts(AP_DISCOS, null) . '</select></label><label class="f">Monthly bill (Rs)<input type="number" name="monthly_bill" min="0" max="9999999"></label><label class="f">Sanctioned load (kW)<input type="number" step="0.1" name="sanctioned_kw" min="0" max="999"></label></div>'
+            . '<label class="f" style="margin-top:.6rem">Note<textarea name="note" maxlength="1000"></textarea></label><div style="margin-top:.7rem"><button class="btn" type="submit">Save enquiry</button></div>')
+        . '</div></details><div class="board">';
+    $keys = array_keys(AP_STAGES);
+    foreach (AP_STAGES as $k => $label) {
+        echo '<section class="col" aria-label="' . h($label) . '"><h3>' . h($label) . '<span class="chip">' . count($by[$k]) . '</span></h3>';
+        foreach ($by[$k] as $r) {
+            $i = array_search($k, $keys, true);
+            $next = $keys[$i + 1] ?? null;
+            echo '<div class="ecard"><a class="t" href="' . ap_url('enquiry', ['id' => $r['id']]) . '">' . h($r['name']) . '</a><span class="muted small">' . h(trim(($r['city'] ?: '') . ($r['monthly_bill'] ? ' · Rs ' . number_format((int) $r['monthly_bill']) . '/mo' : ''), ' ·')) . '</span>'
+                . ($r['needs_you'] ? '<span class="chip warn">Needs you</span>' : '')
+                . ($next && $k !== 'won' && $k !== 'lost' ? ap_form($csrf, 'enq_stage', '<button class="btn sm ghost" type="submit">Move to ' . h(AP_STAGES[$next]) . '</button>', ['id' => $r['id'], 'stage' => $next]) : '') . '</div>';
+        }
+        if (!$by[$k]) echo '<p class="muted small" style="padding:.4rem">Empty</p>';
+        echo '</section>';
+    }
+    echo '</div>';
+}
+
+function ap_get_enquiry(PDO $db, int $cid): ?array { return ap_row($db, 'SELECT * FROM ap_enquiries WHERE id = ? AND company_id = ?', [(int) ($_GET['id'] ?? 0), $cid]); }
+
+function ap_v_enquiry(PDO $db, array $me, string $csrf): void {
+    $cid = (int) $me['company_id'];
+    $e = ap_get_enquiry($db, $cid);
+    if (!$e) { echo '<p class="empty">That enquiry was not found. <a href="' . ap_url('enquiries') . '">Back to the board</a></p>'; return; }
+    $id = (int) $e['id'];
+    echo ap_conn_notice() . '<p style="margin-bottom:1rem"><a href="' . ap_url('enquiries') . '">&larr; All enquiries</a></p><div class="grid g2" style="align-items:start"><div class="card"><h2>' . h($e['name']) . '</h2>'
+        . ap_form($csrf, 'enq_edit',
+            '<div class="formrow"><label class="f">Name<input type="text" name="name" value="' . h($e['name']) . '" required maxlength="80"></label><label class="f">WhatsApp<input type="tel" name="phone" value="' . h($e['phone']) . '" maxlength="20"></label></div>'
+            . '<div class="formrow" style="margin-top:.6rem"><label class="f">City<input type="text" name="city" value="' . h($e['city']) . '" maxlength="60"></label><label class="f">DISCO<select name="disco"><option value="">Not known</option>' . ap_opts(AP_DISCOS, $e['disco']) . '</select></label></div>'
+            . '<div class="formrow" style="margin-top:.6rem"><label class="f">Monthly bill (Rs)<input type="number" name="monthly_bill" value="' . h($e['monthly_bill']) . '" min="0"></label><label class="f">Sanctioned load (kW)<input type="number" step="0.1" name="sanctioned_kw" value="' . h($e['sanctioned_kw']) . '" min="0"></label><label class="f">Stage<select name="stage">' . ap_opts(AP_STAGES, $e['stage'], true) . '</select></label></div>'
+            . '<label class="f" style="margin-top:.6rem">Note<textarea name="note" maxlength="1000">' . h($e['note']) . '</textarea></label>'
+            . '<label style="display:flex;gap:.5rem;align-items:center;margin-top:.6rem"><input type="checkbox" name="needs_you" value="1"' . ($e['needs_you'] ? ' checked' : '') . '> Needs a person (price, discount, complaint)</label>'
+            . '<div class="rowbtns" style="margin-top:.8rem"><button class="btn" type="submit">Save</button>'
+            . ($e['phone'] ? '<a class="btn wa" target="_blank" rel="noopener" href="' . h(ap_wa_link($e['phone'])) . '">Open WhatsApp</a>' : '')
+            . '<a class="btn ghost" href="' . ap_url('quotes', ['enquiry' => $id]) . '">New quote</a></div>', ['id' => $id])
+        . '</div><div class="card"><h2>Messages</h2><div class="thread">';
+    $msgs = ap_all($db, 'SELECT * FROM ap_messages WHERE company_id = ? AND enquiry_id = ? ORDER BY ts, id', [$cid, $id]);
+    if (!$msgs) echo '<p class="empty">No messages logged yet. Paste what the customer wrote below.</p>';
+    foreach ($msgs as $m) {
+        $cls = $m['who'] === 'customer' ? 'cust' : ($m['state'] === 'draft' ? 'draft' : 'team');
+        echo '<div class="msg ' . $cls . '">' . h($m['body']) . '<small>' . h(ucfirst($m['who'])) . ($m['state'] === 'draft' ? ' · draft, not sent' : '') . ' · ' . ap_ago($m['ts']) . '</small>'
+            . ($m['state'] === 'draft' ? '<div class="rowbtns" style="margin-top:.4rem">' . ($e['phone'] ? '<a class="btn sm wa" target="_blank" rel="noopener" href="' . h(ap_wa_link($e['phone'], $m['body'])) . '">Send from WhatsApp</a>' : '')
+                . ap_form($csrf, 'msg_sent', '<button class="btn sm ghost" type="submit">I sent it</button>', ['id' => $id, 'mid' => $m['id']]) . '</div>' : '') . '</div>';
+    }
+    echo '</div><hr style="border:0;border-top:1px solid var(--line);margin:1rem 0">'
+        . ap_form($csrf, 'msg_add', '<label class="f">Log a message<textarea name="body" required maxlength="2000" placeholder="Paste what the customer wrote"></textarea></label><div class="rowbtns" style="margin-top:.6rem"><button class="btn ghost" name="who" value="customer" type="submit">Save as customer message</button><button class="btn ghost" name="who" value="team" type="submit">Save as our reply</button></div>', ['id' => $id])
+        . ap_form($csrf, 'msg_draft', '<button class="btn ink" type="submit" style="margin-top:.8rem">Draft a reply</button> <span class="muted small">Uses your wording and rate sheet. You approve before anything is sent.</span>', ['id' => $id])
+        . '</div></div>';
+}
+
+function ap_v_chats(PDO $db, array $me, string $csrf): void {
+    $cid = (int) $me['company_id'];
+    echo ap_conn_notice();
+    $rows = ap_all($db, 'SELECT e.*, (SELECT body FROM ap_messages m WHERE m.enquiry_id = e.id AND m.company_id = e.company_id ORDER BY m.ts DESC, m.id DESC LIMIT 1) AS last_body FROM ap_enquiries e WHERE e.company_id = ? ORDER BY e.updated_at DESC LIMIT 60', [$cid]);
+    echo '<div class="grid g2" style="align-items:start"><div class="card"><h2>Recent</h2>';
+    if (!$rows) echo '<p class="empty">No conversations yet. Add an enquiry and log its first message.</p>';
+    foreach ($rows as $r) echo '<a href="' . ap_url('enquiry', ['id' => $r['id']]) . '" style="display:block;text-decoration:none;padding:.6rem 0;border-bottom:1px solid var(--line)"><strong>' . h($r['name']) . '</strong> ' . ($r['needs_you'] ? '<span class="chip warn">Needs you</span>' : '') . '<br><span class="muted small">' . h(mb_strimwidth((string) ($r['last_body'] ?? 'No messages yet'), 0, 90, '…')) . '</span></a>';
+    echo '</div><div class="card"><h2>Try the first reply</h2><p class="muted small" style="margin-bottom:.7rem">Paste a customer message to see the draft your wording and rules produce. Nothing is saved or sent.</p>'
+        . ap_form($csrf, 'test_chat', '<label class="f">Customer message<textarea name="body" required maxlength="1500" placeholder="Hi, price for 10 kW solar system? My bill is 45,000. I am in Lahore."></textarea></label><button class="btn ink" type="submit" style="margin-top:.6rem">Draft a reply</button>');
+    if (!empty($_SESSION['test_out'])) { $o = $_SESSION['test_out']; unset($_SESSION['test_out']); echo '<div class="msg draft" style="margin-top:.8rem;max-width:100%">' . h($o) . '</div>'; }
+    echo '</div></div>';
+}
+
+function ap_rates(PDO $db, int $cid): array {
+    $keys = ['panel_per_w', 'inverter_per_kw', 'structure_per_kw', 'wiring_per_kw', 'labour_per_kw', 'battery_per_kwh', 'file_fee', 'margin_pct', 'valid_days'];
+    $r = [];
+    foreach ($keys as $k) { $v = ap_kv($db, $cid, 'rate_' . $k, ''); $r[$k] = $v === '' ? null : (float) $v; }
+    return $r;
+}
+
+function ap_v_quotes(PDO $db, array $me, string $csrf): void {
+    $cid = (int) $me['company_id'];
+    $rates = ap_rates($db, $cid);
+    $ready = $rates['panel_per_w'] !== null && $rates['inverter_per_kw'] !== null;
+    $enq = !empty($_GET['enquiry']) ? ap_row($db, 'SELECT * FROM ap_enquiries WHERE id = ? AND company_id = ?', [(int) $_GET['enquiry'], $cid]) : null;
+    if (!$ready) echo '<div class="notice" style="margin-bottom:1rem">Add your rate sheet first. The builder only uses prices you enter, never numbers of its own. <a href="' . ap_url('settings') . '#rates">Open the rate sheet</a></div>';
+    echo '<div class="grid g2" style="align-items:start"><div class="card"><h2>New quote</h2>'
+        . ap_form($csrf, 'quote_add',
+            '<label class="f">Customer<input type="text" name="customer" required maxlength="80" value="' . h($enq['name'] ?? '') . '"></label>'
+            . '<div class="formrow" style="margin-top:.6rem"><label class="f">System size (kW)<input type="number" step="0.1" name="kw" min="1" max="500" required></label><label class="f">Battery (kWh, optional)<input type="number" step="0.1" name="battery_kwh" min="0" max="500" value="0"></label></div>'
+            . '<div class="formrow" style="margin-top:.6rem"><label class="f">DISCO<select name="disco"><option value="">Not known</option>' . ap_opts(AP_DISCOS, $enq['disco'] ?? null) . '</select></label><label class="f">Sanctioned load (kW)<input type="number" step="0.1" name="sanctioned_kw" min="0" value="' . h($enq['sanctioned_kw'] ?? '') . '"></label></div>'
+            . '<div style="margin-top:.8rem"><button class="btn" type="submit"' . ($ready ? '' : ' disabled') . '>Build quote</button></div>', $enq ? ['enquiry_id' => $enq['id']] : [])
+        . '</div><div class="card"><h2>Your quotes</h2>';
+    $rows = ap_all($db, 'SELECT * FROM ap_quotes WHERE company_id = ? ORDER BY id DESC LIMIT 30', [$cid]);
+    if (!$rows) echo '<p class="empty">No quotes yet.</p>';
+    foreach ($rows as $q) echo '<a href="' . ap_url('quote', ['id' => $q['id']]) . '" style="display:flex;justify-content:space-between;gap:.6rem;text-decoration:none;padding:.6rem 0;border-bottom:1px solid var(--line)"><span><strong>' . h($q['customer']) . '</strong><br><span class="muted small">' . h($q['kw']) . ' kW' . ((float) $q['battery_kwh'] > 0 ? ' + ' . h($q['battery_kwh']) . ' kWh battery' : '') . ' · ' . ap_ago($q['created_at']) . '</span></span><span style="text-align:right"><span class="mono">Rs ' . number_format((int) $q['total']) . '</span><br><span class="chip ' . ($q['status'] === 'approved' ? 'ok' : 'warn') . '">' . h($q['status']) . '</span></span></a>';
+    echo '</div></div>';
+}
+
+function ap_build_quote(array $rates, float $kw, float $bat, ?float $sanctioned): array {
+    $lines = [];
+    $add = function (string $label, float $qty, string $unit, ?float $rate) use (&$lines) { if ($rate === null || $qty <= 0) return; $lines[] = [$label, $qty, $unit, $rate, (int) round($qty * $rate)]; };
+    $add('Solar panels', $kw * 1000, 'W', $rates['panel_per_w']);
+    $add('Inverter', $kw, 'kW', $rates['inverter_per_kw']);
+    $add('Mounting structure', $kw, 'kW', $rates['structure_per_kw']);
+    $add('Wiring and protection', $kw, 'kW', $rates['wiring_per_kw']);
+    $add('Installation labour', $kw, 'kW', $rates['labour_per_kw']);
+    $add('Battery', $bat, 'kWh', $rates['battery_per_kwh']);
+    if ($rates['file_fee'] !== null) $lines[] = ['DISCO file handling', 1.0, 'file', $rates['file_fee'], (int) round($rates['file_fee'])];
+    $sub = array_sum(array_column($lines, 4));
+    $margin = $rates['margin_pct'] ? (int) round($sub * $rates['margin_pct'] / 100) : 0;
+    if ($margin) $lines[] = ['Company margin', 1.0, '', (float) $margin, $margin];
+    $warn = [];
+    if ($sanctioned !== null && $sanctioned > 0 && $kw > $sanctioned) $warn[] = 'The size is above the sanctioned load of ' . rtrim(rtrim(number_format($sanctioned, 1), '0'), '.') . ' kW. Under the 2026 rules a net billing system is limited to the sanctioned load, so a load extension or a smaller system is needed.';
+    if ($sanctioned === null || $sanctioned <= 0) $warn[] = 'The sanctioned load has not been checked. Confirm it from the customer’s bill before the quote goes out.';
+    if ($bat > 0) $warn[] = 'Confirm the battery works with the inverter chosen, and that the inverter is on your battery-ready list.';
+    $warn[] = 'This quote states a price only. It makes no promise about savings, payback, or DISCO approval or dates.';
+    if ($rates['panel_per_w'] === null || $rates['inverter_per_kw'] === null) $warn[] = 'Some rates are missing from the rate sheet, so lines are left out.';
+    return [$lines, (int) array_sum(array_column($lines, 4)), $warn];
+}
+
+function ap_v_quote(PDO $db, array $me, string $csrf): void {
+    $cid = (int) $me['company_id'];
+    $q = ap_row($db, 'SELECT * FROM ap_quotes WHERE id = ? AND company_id = ?', [(int) ($_GET['id'] ?? 0), $cid]);
+    if (!$q) { echo '<p class="empty">Quote not found. <a href="' . ap_url('quotes') . '">Back</a></p>'; return; }
+    $lines = json_decode((string) $q['lines_json'], true) ?: [];
+    $valid = (int) (ap_kv($db, $cid, 'rate_valid_days', '') ?: 7);
+    echo '<p style="margin-bottom:1rem"><a href="' . ap_url('quotes') . '">&larr; All quotes</a></p><div class="card" style="max-width:760px"><div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap"><div><h2 style="margin:0">' . h($q['customer']) . '</h2><p class="muted small">' . h($q['kw']) . ' kW' . ((float) $q['battery_kwh'] > 0 ? ' + ' . h($q['battery_kwh']) . ' kWh battery' : '') . ($q['disco'] ? ' · ' . h($q['disco']) : '') . '</p></div><span class="chip ' . ($q['status'] === 'approved' ? 'ok' : 'warn') . '">' . h(ucfirst($q['status'])) . '</span></div>'
+        . '<div class="scroll"><table style="margin-top:1rem"><thead><tr><th>Item</th><th>Qty</th><th>Rate (Rs)</th><th style="text-align:right">Amount (Rs)</th></tr></thead><tbody>';
+    foreach ($lines as $l) echo '<tr><td>' . h($l[0]) . '</td><td class="mono">' . h(rtrim(rtrim(number_format((float) $l[1], 2), '0'), '.')) . ' ' . h($l[2]) . '</td><td class="mono">' . number_format((float) $l[3]) . '</td><td class="mono" style="text-align:right">' . number_format((int) $l[4]) . '</td></tr>';
+    echo '<tr><td colspan="3"><strong>Total</strong></td><td class="mono" style="text-align:right"><strong>' . number_format((int) $q['total']) . '</strong></td></tr></tbody></table></div>';
+    echo '<p class="muted small" style="margin-top:.6rem">Valid for ' . $valid . ' days from ' . h(sr_local_time($q['created_at'], 'd M Y')) . '.</p>';
+    echo '<div style="margin-top:1rem;display:grid;gap:.5rem">';
+    foreach (json_decode((string) $q['warnings'], true) ?: [] as $w) echo '<div class="notice">' . h($w) . '</div>';
+    echo '</div><div class="rowbtns" style="margin-top:1rem">';
+    if ($q['status'] === 'draft') echo ap_form($csrf, 'quote_approve', '<button class="btn" type="submit">Approve this quote</button>', ['id' => $q['id']]);
+    else echo '<span class="muted small">Approved by ' . h($q['approved_by']) . ' on ' . h(sr_local_time((string) $q['approved_at'], 'd M Y, H:i')) . '</span>';
+    $txt = "Quotation for " . $q['customer'] . ": " . $q['kw'] . " kW solar system, total Rs " . number_format((int) $q['total']) . ". Valid " . $valid . " days. This is an estimate for the equipment and installation only.";
+    $enq = $q['enquiry_id'] ? ap_row($db, 'SELECT phone FROM ap_enquiries WHERE id = ? AND company_id = ?', [(int) $q['enquiry_id'], $cid]) : null;
+    if ($q['status'] === 'approved') echo '<a class="btn wa" target="_blank" rel="noopener" href="' . h(ap_wa_link($enq['phone'] ?? '', $txt)) . '">Send from WhatsApp</a>';
+    echo '<button class="btn ghost" type="button" onclick="window.print()">Print</button>' . ap_form($csrf, 'quote_del', '<button class="btn danger" type="submit" onclick="return confirm(\'Delete this quote?\')">Delete</button>', ['id' => $q['id']]) . '</div></div>';
+}
+
+function ap_v_battery(PDO $db, array $me, string $csrf): void {
+    $cid = (int) $me['company_id'];
+    $limit = (int) (ap_kv($db, $cid, 'battery_daily', '') ?: 20);
+    $start = (new DateTime('today', sr_tz()))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+    $queued = (int) ap_val($db, "SELECT COUNT(*) FROM ap_battery WHERE company_id = ? AND status = 'queued' AND updated_at >= ?", [$cid, $start]);
+    echo ap_conn_notice() . '<div class="notice" style="margin-bottom:1rem"><strong>Rules for this tool.</strong> Only customers who agreed to hear from you can be queued. Anyone who says no is marked Declined and is never queued again. The message asks a question and offers a free assessment. It does not promise savings or backup hours. Daily limit: ' . $limit . ' (' . $queued . ' queued today).</div>';
+    echo '<div class="grid g2" style="align-items:start"><div class="card"><h2>Add past customers</h2>'
+        . ap_form($csrf, 'bat_add', '<div class="formrow"><label class="f">Name<input type="text" name="name" required maxlength="80"></label><label class="f">WhatsApp<input type="tel" name="phone" maxlength="20"></label></div><div class="formrow" style="margin-top:.6rem"><label class="f">System (kW)<input type="number" step="0.1" name="system_kw" min="0"></label><label class="f">Inverter (brand and model)<input type="text" name="inverter" maxlength="60"></label><label class="f">Year installed<input type="number" name="installed_year" min="2000" max="2100"></label></div><label style="display:flex;gap:.5rem;margin-top:.6rem;align-items:center"><input type="checkbox" name="opted_in" value="1"> This customer agreed to hear from us about batteries</label><div style="margin-top:.7rem"><button class="btn" type="submit">Add</button></div>')
+        . '<hr style="border:0;border-top:1px solid var(--line);margin:1rem 0"><h3>Paste a list</h3><p class="muted small">One customer per line: name, phone, kW, inverter, year, yes or no for agreed to hear from you. Only mark yes if you hold their agreement.</p>'
+        . ap_form($csrf, 'bat_import', '<textarea name="csv" rows="5" maxlength="20000" placeholder="Ali Raza, 0300 1234567, 5, Growatt SPH 5000, 2023, yes"></textarea><div style="margin-top:.6rem"><button class="btn ghost" type="submit">Import list</button></div>')
+        . '</div><div class="card"><h2>Your list</h2><div class="scroll"><table><thead><tr><th>Customer</th><th>Inverter check</th><th>Status</th><th></th></tr></thead><tbody>';
+    $rows = ap_all($db, 'SELECT * FROM ap_battery WHERE company_id = ? ORDER BY id DESC LIMIT 100', [$cid]);
+    if (!$rows) echo '<tr><td colspan="4" class="empty">No customers listed yet.</td></tr>';
+    foreach ($rows as $b) {
+        [$cls, $txt] = ap_inv_check($db, (string) $b['inverter']);
+        echo '<tr><td><strong>' . h($b['name']) . '</strong><br><span class="muted small">' . h($b['system_kw'] ? $b['system_kw'] . ' kW' : '') . ' ' . h($b['installed_year'] ?: '') . '</span></td><td><span class="chip ' . $cls . '">' . h($txt) . '</span><br><span class="muted small">' . h($b['inverter']) . '</span></td><td><span class="chip ' . ($b['status'] === 'declined' ? 'bad' : ($b['status'] === 'queued' ? 'blue' : '')) . '">' . h($b['status']) . '</span><br><span class="muted small">' . ($b['opted_in'] ? 'Agreed' : 'No agreement recorded') . '</span></td><td><div class="rowbtns">';
+        if ($b['status'] === 'listed') echo ap_form($csrf, 'bat_queue', '<button class="btn sm"' . ($b['opted_in'] ? '' : ' disabled title="Needs the customer’s agreement"') . ' type="submit">Queue</button>', ['id' => $b['id']]);
+        if ($b['status'] !== 'declined') echo ap_form($csrf, 'bat_decline', '<button class="btn sm ghost" type="submit">Said no</button>', ['id' => $b['id']]);
+        if (!$b['opted_in'] && $b['status'] === 'listed') echo ap_form($csrf, 'bat_optin', '<button class="btn sm ghost" type="submit">Agreed</button>', ['id' => $b['id']]);
+        echo '</div></td></tr>';
+    }
+    echo '</tbody></table></div><p class="muted small" style="margin-top:.7rem">Queued messages are held here and are not sent until WhatsApp is connected and you switch sending on.</p></div></div>';
+}
+
+function ap_inv_check(PDO $db, string $inverter): array {
+    $inverter = trim($inverter);
+    if ($inverter === '') return ['', 'No inverter listed'];
+    $row = ap_row($db, 'SELECT * FROM ap_inverters WHERE LOWER(?) LIKE ' . (sr_driver($db) === 'mysql' ? "CONCAT('%', LOWER(model), '%')" : "'%' || LOWER(model) || '%'"), [$inverter]);
+    if (!$row) return ['warn', 'Not on our list, check it yourself'];
+    return $row['battery_ready'] ? ['ok', 'Battery-ready (checked ' . ($row['checked_on'] ?: 'date not recorded') . ')'] : ['bad', 'Not battery-ready'];
+}
+
+function ap_v_files(PDO $db, array $me, string $csrf): void {
+    $cid = (int) $me['company_id'];
+    echo '<div class="notice" style="margin-bottom:1rem">The document list below is a general starting point. Each DISCO sets its own current checklist, so confirm it with your DISCO before you submit.</div>'
+        . '<div class="card" style="margin-bottom:1rem"><h2>Add a file</h2>' . ap_form($csrf, 'file_add', '<div class="formrow"><label class="f">Customer<input type="text" name="customer" required maxlength="80"></label><label class="f">DISCO<select name="disco"><option value="">Not known</option>' . ap_opts(AP_DISCOS, null) . '</select></label><button class="btn" type="submit" style="flex:0 0 auto">Add file</button></div>') . '</div>';
+    $rows = ap_all($db, 'SELECT * FROM ap_files WHERE company_id = ? ORDER BY (stage = \'done\'), updated_at DESC LIMIT 60', [$cid]);
+    if (!$rows) echo '<p class="empty">No files yet.</p>';
+    echo '<div class="grid g2" style="align-items:start">';
+    foreach ($rows as $f) {
+        $docs = json_decode((string) $f['docs_json'], true) ?: [];
+        $got = count(array_filter($docs));
+        echo '<div class="card"><div style="display:flex;justify-content:space-between;gap:.6rem"><h3>' . h($f['customer']) . '</h3><span class="chip">' . h($f['disco'] ?: 'DISCO not set') . '</span></div>'
+            . ap_form($csrf, 'file_save', '<div class="formrow"><label class="f">Stage<select name="stage">' . ap_opts(AP_FILE_STAGES, $f['stage'], true) . '</select></label><label class="f">Agreement ends<input type="date" name="agreement_end" value="' . h($f['agreement_end']) . '"></label></div>'
+                . '<p class="muted small" style="margin:.6rem 0 .3rem">Documents (' . $got . ' of ' . count(AP_DOCS) . ')</p>'
+                . implode('', array_map(fn($i, $d) => '<label style="display:flex;gap:.5rem;align-items:center;padding:.15rem 0"><input type="checkbox" name="docs[]" value="' . $i . '"' . (!empty($docs[$i]) ? ' checked' : '') . '> ' . h($d) . '</label>', array_keys(AP_DOCS), AP_DOCS))
+                . '<label class="f" style="margin-top:.5rem">Note<input type="text" name="note" maxlength="300" value="' . h($f['note']) . '"></label><div class="rowbtns" style="margin-top:.7rem"><button class="btn sm" type="submit">Save</button></div>', ['id' => $f['id']])
+            . '</div>';
+    }
+    echo '</div>';
+}
+
+function ap_v_after(PDO $db, array $me, string $csrf): void {
+    $cid = (int) $me['company_id'];
+    echo '<div class="card" style="margin-bottom:1rem"><h2>Add an installed system</h2>' . ap_form($csrf, 'sys_add',
+        '<div class="formrow"><label class="f">Customer<input type="text" name="customer" required maxlength="80"></label><label class="f">WhatsApp<input type="tel" name="phone" maxlength="20"></label><label class="f">Site<input type="text" name="site" maxlength="120"></label></div>'
+        . '<div class="formrow" style="margin-top:.6rem"><label class="f">Installed on<input type="date" name="installed_on" required value="' . date('Y-m-d') . '"></label><label class="f">Warranty (years)<input type="number" name="warranty_years" min="1" max="30" value="10"></label><label class="f">Clean every (months)<input type="number" name="clean_every" min="1" max="24" value="6"></label></div>'
+        . '<div class="formrow" style="margin-top:.6rem"><label class="f">Panels<input type="text" name="panels" maxlength="80"></label><label class="f">Inverter<input type="text" name="inverter" maxlength="80"></label><label class="f">Serial numbers<input type="text" name="serial" maxlength="80"></label></div><div style="margin-top:.7rem"><button class="btn" type="submit">Add system</button></div>') . '</div>';
+    $rows = ap_all($db, 'SELECT * FROM ap_systems WHERE company_id = ? ORDER BY id DESC LIMIT 80', [$cid]);
+    if (!$rows) echo '<p class="empty">No systems yet.</p>';
+    echo '<div class="grid g2" style="align-items:start">';
+    foreach ($rows as $s) {
+        $faults = ap_all($db, "SELECT * FROM ap_faults WHERE company_id = ? AND system_id = ? ORDER BY id DESC LIMIT 5", [$cid, $s['id']]);
+        $wEnd = date('Y-m-d', strtotime($s['installed_on'] . ' +' . (int) $s['warranty_years'] . ' years'));
+        echo '<div class="card"><div style="display:flex;justify-content:space-between;gap:.6rem"><h3>' . h($s['customer']) . '</h3><span class="chip' . ($wEnd < date('Y-m-d') ? ' bad' : ' ok') . '">Warranty to ' . h($wEnd) . '</span></div><p class="muted small">' . h(trim(($s['site'] ?: '') . ' ' . ($s['inverter'] ? '· ' . $s['inverter'] : ''))) . '</p><p class="small" style="margin:.4rem 0">Next cleaning: <strong>' . h(ap_clean_due($s)) . '</strong></p><div class="rowbtns">'
+            . ap_form($csrf, 'sys_clean', '<button class="btn sm ghost" type="submit">Cleaned today</button>', ['id' => $s['id']])
+            . ($s['phone'] ? '<a class="btn sm wa" target="_blank" rel="noopener" href="' . h(ap_wa_link($s['phone'], 'Hi ' . $s['customer'] . ', this is ' . $me['company_name'] . '. Your solar panels are due for a cleaning visit. When suits you?')) . '">Remind on WhatsApp</a>' : '') . '</div>';
+        foreach ($faults as $f) echo '<p style="margin-top:.5rem;font-size:.9rem"><span class="chip ' . ($f['status'] === 'open' ? 'warn' : 'ok') . '">' . h($f['status']) . '</span> ' . h($f['descr']) . ($f['status'] === 'open' ? ap_form($csrf, 'fault_done', '<button class="btn sm ghost" type="submit">Mark fixed</button>', ['id' => $f['id']]) : '') . '</p>';
+        echo ap_form($csrf, 'fault_add', '<div class="formrow" style="margin-top:.6rem"><label class="f">Report a fault<input type="text" name="descr" required maxlength="500"></label><button class="btn sm ghost" type="submit" style="flex:0 0 auto">Log fault</button></div>', ['id' => $s['id']]) . '</div>';
+    }
+    echo '</div>';
+}
+
+function ap_report_text(PDO $db, int $cid, string $company): string {
+    $start = (new DateTime('today', sr_tz()))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+    $n = fn($sql, $a = []) => (int) ap_val($db, $sql, array_merge([$cid], $a));
+    $new = $n('SELECT COUNT(*) FROM ap_enquiries WHERE company_id = ? AND created_at >= ?', [$start]);
+    $bill = $n("SELECT COUNT(*) FROM ap_enquiries WHERE company_id = ? AND stage = 'bill'");
+    $quoted = $n('SELECT COUNT(*) FROM ap_quotes WHERE company_id = ? AND created_at >= ?', [$start]);
+    $survey = $n("SELECT COUNT(*) FROM ap_enquiries WHERE company_id = ? AND stage = 'survey'");
+    $needs = $n("SELECT COUNT(*) FROM ap_enquiries WHERE company_id = ? AND needs_you = 1 AND stage NOT IN ('won','lost')");
+    $faults = $n("SELECT COUNT(*) FROM ap_faults WHERE company_id = ? AND status = 'open'");
+    return $company . ' · ' . sr_today_pk() . "\nNew enquiries today: $new\nBills received (open): $bill\nQuotes built today: $quoted\nSurveys booked (open): $survey\nNeed a person: $needs\nOpen faults: $faults";
+}
+
+function ap_v_reports(PDO $db, array $me, string $csrf): void {
+    $cid = (int) $me['company_id'];
+    echo '<div class="grid g2" style="align-items:start"><div class="card"><h2>Evening report</h2><pre style="white-space:pre-wrap;font:inherit;background:var(--day2);padding:.9rem;border-radius:12px">' . h(ap_report_text($db, $cid, $me['company_name'])) . '</pre><p class="muted small" style="margin-top:.6rem">Every number comes from what is logged in the app. Delivery to your WhatsApp starts when WhatsApp is connected. Until then, copy it from here.</p></div>'
+        . '<div class="card"><h2>Your data</h2><p class="muted small" style="margin-bottom:.8rem">Download everything as spreadsheet files whenever you like.</p><div class="rowbtns"><a class="btn ghost" href="' . ap_url('export', ['t' => 'enquiries']) . '">Enquiries (CSV)</a><a class="btn ghost" href="' . ap_url('export', ['t' => 'quotes']) . '">Quotes (CSV)</a><a class="btn ghost" href="' . ap_url('export', ['t' => 'systems']) . '">Warranty register (CSV)</a></div></div></div>';
+}
+
+function ap_v_settings(PDO $db, array $me, string $csrf): void {
+    $cid = (int) $me['company_id'];
+    $r = ap_rates($db, $cid);
+    $f = fn($k, $label, $step = '1') => '<label class="f">' . h($label) . '<input type="number" step="' . $step . '" min="0" name="' . $k . '" value="' . h($r[$k] ?? '') . '"></label>';
+    echo '<div class="grid g2" style="align-items:start"><div class="card" id="password"><h2>Password</h2>' . ap_form($csrf, 'pw_change', '<label class="f">Current password<input type="password" name="current" required autocomplete="current-password"></label><label class="f" style="margin-top:.6rem">New password (at least 10 characters)<input type="password" name="new" required minlength="10" autocomplete="new-password"></label><div style="margin-top:.7rem"><button class="btn" type="submit">Change password</button></div>') . '</div>';
+    if ($me['must_change']) { echo '</div>'; return; }
+    echo '<div class="card"><h2>Connections</h2><p style="padding:.4rem 0"><span class="chip ' . (ai_connected() ? 'ok' : 'warn') . '">' . (ai_connected() ? 'Connected' : 'Not connected yet') . '</span> AI reading and drafting</p><p style="padding:.4rem 0"><span class="chip ' . (wa_connected() ? 'ok' : 'warn') . '">' . (wa_connected() ? 'Connected' : 'Not connected yet') . '</span> WhatsApp sending and receiving</p><p class="muted small">We set these up with you. You never type a key or password into this page.</p></div>'
+        . '<div class="card" id="rates"><h2>Rate sheet</h2><p class="muted small" style="margin-bottom:.6rem">Your prices in rupees. Quotes use only these. Leave a line empty to leave it out.</p>' . ap_form($csrf, 'rates_save',
+            '<div class="formrow">' . $f('panel_per_w', 'Panels, Rs per watt', '0.01') . $f('inverter_per_kw', 'Inverter, Rs per kW') . '</div><div class="formrow" style="margin-top:.6rem">' . $f('structure_per_kw', 'Structure, Rs per kW') . $f('wiring_per_kw', 'Wiring, Rs per kW') . '</div><div class="formrow" style="margin-top:.6rem">' . $f('labour_per_kw', 'Labour, Rs per kW') . $f('battery_per_kwh', 'Battery, Rs per kWh') . '</div><div class="formrow" style="margin-top:.6rem">' . $f('file_fee', 'DISCO file fee, Rs') . $f('margin_pct', 'Margin, percent', '0.1') . $f('valid_days', 'Quote valid, days') . '</div><div style="margin-top:.7rem"><button class="btn" type="submit">Save rates</button></div>') . '</div>'
+        . '<div class="card"><h2>Wording and limits</h2>' . ap_form($csrf, 'wording_save',
+            '<label class="f">How you greet a new customer<textarea name="greeting" maxlength="500">' . h(ap_kv($db, $cid, 'greeting', '')) . '</textarea></label><label class="f" style="margin-top:.6rem">Battery follow-up message<textarea name="battery_msg" maxlength="500">' . h(ap_kv($db, $cid, 'battery_msg', '')) . '</textarea></label><label class="f" style="margin-top:.6rem">Battery messages per day<input type="number" name="battery_daily" min="1" max="200" value="' . h(ap_kv($db, $cid, 'battery_daily', '20')) . '"></label><div style="margin-top:.7rem"><button class="btn" type="submit">Save</button></div>') . '</div>';
+    echo '<div class="card"><h2>Team</h2>';
+    foreach (ap_all($db, 'SELECT * FROM ap_users WHERE company_id = ? ORDER BY id', [$cid]) as $u) echo '<p style="padding:.35rem 0;border-bottom:1px solid var(--line)"><strong>' . h($u['name']) . '</strong> <span class="muted small">' . h($u['email']) . ' · ' . h($u['role']) . '</span></p>';
+    if ($me['role'] === 'owner') {
+        echo ap_form($csrf, 'user_add', '<div class="formrow" style="margin-top:.8rem"><label class="f">Name<input type="text" name="name" required maxlength="80"></label><label class="f">Email<input type="email" name="email" required maxlength="120"></label></div><div style="margin-top:.6rem"><button class="btn ghost" type="submit">Add team member</button></div><p class="muted small" style="margin-top:.4rem">A temporary password is shown once. They must change it at first login.</p>');
+        if (!empty($_SESSION['new_pw'])) { echo '<div class="notice ok" style="margin-top:.7rem">Temporary password for ' . h($_SESSION['new_pw'][0]) . ': <strong class="mono">' . h($_SESSION['new_pw'][1]) . '</strong><br>Copy it now. It will not be shown again.</div>'; unset($_SESSION['new_pw']); }
+    }
+    echo '</div></div>';
+}
+
+// ---------- actions (every one is scoped to the signed-in company)
+function ap_handle_action(PDO $db, array $me, string $a, string $view): void {
+    $cid = (int) $me['company_id'];
+    $now = sr_now();
+    $p = fn(string $k, int $max = 120) => sr_clean($_POST[$k] ?? '', $max);
+    $num = fn(string $k) => ($_POST[$k] ?? '') === '' ? null : (float) $_POST[$k];
+    $int = fn(string $k) => (int) ($_POST[$k] ?? 0);
+    $owns = fn(string $table, int $id) => (bool) ap_val($db, "SELECT COUNT(*) FROM $table WHERE id = ? AND company_id = ?", [$id, $cid]);
+    $stageOk = fn($s) => isset(AP_STAGES[$s]);
+
+    if ($me['must_change'] && $a !== 'pw_change') { ap_flash('err', 'Choose your own password first.'); return; }
+
+    switch ($a) {
+        case 'pw_change':
+            $cur = (string) ($_POST['current'] ?? ''); $new = (string) ($_POST['new'] ?? '');
+            if (!password_verify($cur, $me['pass_hash'])) { ap_flash('err', 'The current password is not right.'); return; }
+            if (strlen($new) < 10 || $new === $cur) { ap_flash('err', 'Use at least 10 characters, different from the old one.'); return; }
+            $db->prepare('UPDATE ap_users SET pass_hash = ?, must_change = 0 WHERE id = ?')->execute([password_hash($new, PASSWORD_BCRYPT), $me['id']]);
+            ap_flash('ok', 'Password changed.'); return;
+        case 'enq_add':
+            if ($p('name', 80) === '') { ap_flash('err', 'Add a name.'); return; }
+            $disco = in_array($p('disco', 12), AP_DISCOS, true) ? $p('disco', 12) : null;
+            $db->prepare('INSERT INTO ap_enquiries (company_id, created_at, updated_at, name, phone, city, disco, monthly_bill, sanctioned_kw, stage, source, note) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+                ->execute([$cid, $now, $now, $p('name', 80), $p('phone', 20) ?: null, $p('city', 60) ?: null, $disco, $num('monthly_bill'), $num('sanctioned_kw'), 'new', 'manual', $p('note', 1000) ?: null]);
+            ap_flash('ok', 'Enquiry added.'); return;
+        case 'enq_edit':
+            $id = $int('id'); if (!$owns('ap_enquiries', $id)) return;
+            $disco = in_array($p('disco', 12), AP_DISCOS, true) ? $p('disco', 12) : null;
+            $stage = $stageOk($p('stage', 12)) ? $p('stage', 12) : 'new';
+            $db->prepare('UPDATE ap_enquiries SET name=?, phone=?, city=?, disco=?, monthly_bill=?, sanctioned_kw=?, stage=?, note=?, needs_you=?, updated_at=? WHERE id=? AND company_id=?')
+                ->execute([$p('name', 80), $p('phone', 20) ?: null, $p('city', 60) ?: null, $disco, $num('monthly_bill'), $num('sanctioned_kw'), $stage, $p('note', 1000) ?: null, isset($_POST['needs_you']) ? 1 : 0, $now, $id, $cid]);
+            ap_flash('ok', 'Saved.'); return;
+        case 'enq_stage':
+            $id = $int('id'); $stage = $p('stage', 12);
+            if ($owns('ap_enquiries', $id) && $stageOk($stage)) $db->prepare('UPDATE ap_enquiries SET stage=?, updated_at=? WHERE id=? AND company_id=?')->execute([$stage, $now, $id, $cid]);
+            return;
+        case 'msg_add':
+            $id = $int('id'); $who = ($_POST['who'] ?? '') === 'team' ? 'team' : 'customer'; $body = $p('body', 2000);
+            if (!$owns('ap_enquiries', $id) || $body === '') return;
+            $db->prepare('INSERT INTO ap_messages (company_id, enquiry_id, ts, who, body, state) VALUES (?,?,?,?,?,?)')->execute([$cid, $id, $now, $who, $body, 'logged']);
+            $db->prepare('UPDATE ap_enquiries SET updated_at=? WHERE id=? AND company_id=?')->execute([$now, $id, $cid]);
+            ap_flash('ok', 'Message saved.'); return;
+        case 'msg_sent':
+            $id = $int('id'); $mid = $int('mid');
+            if ($owns('ap_enquiries', $id)) $db->prepare("UPDATE ap_messages SET state='logged' WHERE id=? AND company_id=? AND enquiry_id=?")->execute([$mid, $cid, $id]);
+            return;
+        case 'msg_draft':
+            $id = $int('id'); $e = ap_row($db, 'SELECT * FROM ap_enquiries WHERE id=? AND company_id=?', [$id, $cid]); if (!$e) return;
+            $last = ap_row($db, "SELECT body FROM ap_messages WHERE company_id=? AND enquiry_id=? AND who='customer' ORDER BY ts DESC, id DESC LIMIT 1", [$cid, $id]);
+            if (!$last) { ap_flash('err', 'Log the customer’s message first.'); return; }
+            $res = ap_draft($db, $me, (string) $last['body'], $e);
+            if (!$res['ok']) { ap_flash('err', $res['error'] === 'not_connected' ? 'AI drafting is not connected yet. Write the reply yourself and save it as “our reply”.' : 'The draft could not be made. Try again, or write it yourself.'); return; }
+            $db->prepare('INSERT INTO ap_messages (company_id, enquiry_id, ts, who, body, state) VALUES (?,?,?,?,?,?)')->execute([$cid, $id, $now, 'team', $res['reply'], 'draft']);
+            if ($res['needs_person']) $db->prepare('UPDATE ap_enquiries SET needs_you=1, updated_at=? WHERE id=? AND company_id=?')->execute([$now, $id, $cid]);
+            foreach (['city' => 'city', 'disco' => 'disco'] as $f => $col) if (!empty($res['fields'][$f]) && empty($e[$col])) $db->prepare("UPDATE ap_enquiries SET $col=? WHERE id=? AND company_id=?")->execute([sr_clean($res['fields'][$f], 60), $id, $cid]);
+            ap_flash('ok', 'Draft ready. Read it, then send it yourself.'); return;
+        case 'test_chat':
+            $res = ap_draft($db, $me, $p('body', 1500), []);
+            $_SESSION['test_out'] = $res['ok'] ? $res['reply'] : ($res['error'] === 'not_connected' ? 'AI drafting is not connected yet. It will show here once we connect it during setup.' : 'The draft could not be made. Try again.');
+            return;
+        case 'rates_save':
+            foreach (['panel_per_w', 'inverter_per_kw', 'structure_per_kw', 'wiring_per_kw', 'labour_per_kw', 'battery_per_kwh', 'file_fee', 'margin_pct', 'valid_days'] as $k) {
+                $v = $_POST[$k] ?? ''; ap_kv_set($db, $cid, 'rate_' . $k, $v === '' ? '' : (string) max(0, (float) $v));
+            }
+            ap_flash('ok', 'Rates saved.'); return;
+        case 'wording_save':
+            ap_kv_set($db, $cid, 'greeting', $p('greeting', 500)); ap_kv_set($db, $cid, 'battery_msg', $p('battery_msg', 500)); ap_kv_set($db, $cid, 'battery_daily', (string) max(1, min(200, $int('battery_daily') ?: 20)));
+            ap_flash('ok', 'Saved.'); return;
+        case 'quote_add':
+            $kw = (float) ($_POST['kw'] ?? 0); $bat = max(0.0, (float) ($_POST['battery_kwh'] ?? 0)); $cust = $p('customer', 80);
+            if ($kw < 1 || $cust === '') { ap_flash('err', 'Add the customer and a size of at least 1 kW.'); return; }
+            [$lines, $total, $warn] = ap_build_quote(ap_rates($db, $cid), $kw, $bat, $num('sanctioned_kw'));
+            if (!$lines) { ap_flash('err', 'Add your rate sheet first.'); return; }
+            $disco = in_array($p('disco', 12), AP_DISCOS, true) ? $p('disco', 12) : null;
+            $eid = $int('enquiry_id'); if ($eid && !$owns('ap_enquiries', $eid)) $eid = 0;
+            $db->prepare('INSERT INTO ap_quotes (company_id, enquiry_id, created_at, customer, kw, battery_kwh, disco, lines_json, total, warnings, status) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+                ->execute([$cid, $eid ?: null, $now, $cust, $kw, $bat, $disco, json_encode($lines), $total, json_encode($warn), 'draft']);
+            $qid = (int) $db->lastInsertId();
+            ap_go('quote', ['id' => $qid]);
+        case 'quote_approve':
+            $id = $int('id'); if ($owns('ap_quotes', $id)) $db->prepare("UPDATE ap_quotes SET status='approved', approved_by=?, approved_at=? WHERE id=? AND company_id=? AND status='draft'")->execute([$me['name'], $now, $id, $cid]);
+            ap_flash('ok', 'Quote approved. It can now be sent.'); return;
+        case 'quote_del':
+            $id = $int('id'); $db->prepare('DELETE FROM ap_quotes WHERE id=? AND company_id=?')->execute([$id, $cid]); ap_flash('ok', 'Deleted.'); ap_go('quotes');
+        case 'bat_add':
+            if ($p('name', 80) === '') return;
+            $db->prepare('INSERT INTO ap_battery (company_id, created_at, updated_at, name, phone, system_kw, inverter, installed_year, opted_in, status) VALUES (?,?,?,?,?,?,?,?,?,?)')
+                ->execute([$cid, $now, $now, $p('name', 80), $p('phone', 20) ?: null, $num('system_kw'), $p('inverter', 60) ?: null, $int('installed_year') ?: null, isset($_POST['opted_in']) ? 1 : 0, 'listed']);
+            ap_flash('ok', 'Added.'); return;
+        case 'bat_import':
+            $n = 0; $skipped = 0;
+            foreach (preg_split('/\R/', (string) ($_POST['csv'] ?? '')) as $line) {
+                $c = array_map('trim', str_getcsv($line)); if (count($c) < 2 || $c[0] === '') { if (trim($line) !== '') $skipped++; continue; }
+                $yes = isset($c[5]) && in_array(strtolower($c[5]), ['yes', 'y', 'agreed'], true);
+                $db->prepare('INSERT INTO ap_battery (company_id, created_at, updated_at, name, phone, system_kw, inverter, installed_year, opted_in, status) VALUES (?,?,?,?,?,?,?,?,?,?)')
+                    ->execute([$cid, $now, $now, sr_clean($c[0], 80), sr_clean($c[1], 20) ?: null, isset($c[2]) && is_numeric($c[2]) ? (float) $c[2] : null, isset($c[3]) ? sr_clean($c[3], 60) ?: null : null, isset($c[4]) && ctype_digit($c[4]) ? (int) $c[4] : null, $yes ? 1 : 0, 'listed']);
+                $n++;
+                if ($n >= 500) break;
+            }
+            ap_flash('ok', "$n added" . ($skipped ? ", $skipped lines skipped" : '') . '. Anyone not marked yes cannot be queued.'); return;
+        case 'bat_optin':
+            $db->prepare("UPDATE ap_battery SET opted_in=1, updated_at=? WHERE id=? AND company_id=? AND status='listed'")->execute([$now, $int('id'), $cid]); return;
+        case 'bat_decline':
+            $db->prepare("UPDATE ap_battery SET status='declined', updated_at=? WHERE id=? AND company_id=?")->execute([$now, $int('id'), $cid]); ap_flash('ok', 'Marked as said no. They will not be queued again.'); return;
+        case 'bat_queue':
+            $limit = (int) (ap_kv($db, $cid, 'battery_daily', '') ?: 20);
+            $start = (new DateTime('today', sr_tz()))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+            if ((int) ap_val($db, "SELECT COUNT(*) FROM ap_battery WHERE company_id=? AND status='queued' AND updated_at>=?", [$cid, $start]) >= $limit) { ap_flash('err', 'Daily limit reached. Try again tomorrow.'); return; }
+            $n = $db->prepare("UPDATE ap_battery SET status='queued', updated_at=? WHERE id=? AND company_id=? AND opted_in=1 AND status='listed'");
+            $n->execute([$now, $int('id'), $cid]);
+            ap_flash($n->rowCount() ? 'ok' : 'err', $n->rowCount() ? 'Queued. It is held until WhatsApp is connected.' : 'Only customers who agreed can be queued.'); return;
+        case 'file_add':
+            if ($p('customer', 80) === '') return;
+            $disco = in_array($p('disco', 12), AP_DISCOS, true) ? $p('disco', 12) : null;
+            $db->prepare('INSERT INTO ap_files (company_id, created_at, updated_at, customer, disco, stage, docs_json) VALUES (?,?,?,?,?,?,?)')->execute([$cid, $now, $now, $p('customer', 80), $disco, 'docs', '[]']);
+            ap_flash('ok', 'File added.'); return;
+        case 'file_save':
+            $id = $int('id'); if (!$owns('ap_files', $id)) return;
+            $docs = array_fill(0, count(AP_DOCS), false);
+            foreach ((array) ($_POST['docs'] ?? []) as $i) if (isset($docs[(int) $i])) $docs[(int) $i] = true;
+            $stage = isset(AP_FILE_STAGES[$p('stage', 12)]) ? $p('stage', 12) : 'docs';
+            $end = preg_match('/^\d{4}-\d{2}-\d{2}$/', $p('agreement_end', 10)) ? $p('agreement_end', 10) : null;
+            $db->prepare('UPDATE ap_files SET stage=?, agreement_end=?, docs_json=?, note=?, updated_at=? WHERE id=? AND company_id=?')->execute([$stage, $end, json_encode($docs), $p('note', 300) ?: null, $now, $id, $cid]);
+            ap_flash('ok', 'Saved.'); return;
+        case 'sys_add':
+            if ($p('customer', 80) === '') return;
+            $on = preg_match('/^\d{4}-\d{2}-\d{2}$/', $p('installed_on', 10)) ? $p('installed_on', 10) : date('Y-m-d');
+            $db->prepare('INSERT INTO ap_systems (company_id, created_at, customer, phone, site, installed_on, warranty_years, panels, inverter, serial, clean_every) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+                ->execute([$cid, $now, $p('customer', 80), $p('phone', 20) ?: null, $p('site', 120) ?: null, $on, max(1, min(30, $int('warranty_years') ?: 10)), $p('panels', 80) ?: null, $p('inverter', 80) ?: null, $p('serial', 80) ?: null, max(1, min(24, $int('clean_every') ?: 6))]);
+            ap_flash('ok', 'System added.'); return;
+        case 'sys_clean':
+            $db->prepare('UPDATE ap_systems SET last_clean=? WHERE id=? AND company_id=?')->execute([date('Y-m-d'), $int('id'), $cid]); return;
+        case 'fault_add':
+            $sid = $int('id'); if (!$owns('ap_systems', $sid) || $p('descr', 500) === '') return;
+            $db->prepare('INSERT INTO ap_faults (company_id, system_id, created_at, descr, status) VALUES (?,?,?,?,?)')->execute([$cid, $sid, $now, $p('descr', 500), 'open']); ap_flash('ok', 'Fault logged.'); return;
+        case 'fault_done':
+            $db->prepare("UPDATE ap_faults SET status='fixed' WHERE id=? AND company_id=?")->execute([$int('id'), $cid]); return;
+        case 'user_add':
+            if ($me['role'] !== 'owner') return;
+            $email = strtolower($p('email', 120)); $name = $p('name', 80);
+            if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) { ap_flash('err', 'Add a name and a valid email.'); return; }
+            if (ap_val($db, 'SELECT COUNT(*) FROM ap_users WHERE email = ?', [$email])) { ap_flash('err', 'That email already has a login.'); return; }
+            $pw = ap_temp_password();
+            $db->prepare('INSERT INTO ap_users (company_id, email, name, pass_hash, role, must_change, created_at) VALUES (?,?,?,?,?,?,?)')->execute([$cid, $email, $name, password_hash($pw, PASSWORD_BCRYPT), 'member', 1, $now]);
+            $_SESSION['new_pw'] = [$email, $pw]; ap_flash('ok', 'Team member added.'); return;
+    }
+}
+
+function ap_temp_password(): string {
+    $chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'; $o = '';
+    for ($i = 0; $i < 14; $i++) $o .= $chars[random_int(0, strlen($chars) - 1)];
+    return $o;
+}
+
+function ap_draft(PDO $db, array $me, string $customerMsg, array $e): array {
+    $cid = (int) $me['company_id'];
+    $rates = ap_rates($db, $cid);
+    $ctx = 'Company: ' . $me['company_name'] . '. Greeting style: ' . (ap_kv($db, $cid, 'greeting', '') ?: 'friendly and short') . '. Rate sheet (the only prices you may mention, in Rs): ' . json_encode(array_filter($rates, fn($v) => $v !== null)) . '.';
+    if ($e) $ctx .= ' Known: city ' . ($e['city'] ?? 'unknown') . ', DISCO ' . ($e['disco'] ?? 'unknown') . ', monthly bill ' . ($e['monthly_bill'] ?? 'unknown') . ', sanctioned load ' . ($e['sanctioned_kw'] ?? 'unknown') . '.';
+    $r = ai_chat($db, $cid, 'draft', [['role' => 'system', 'content' => ai_house_rules() . ' ' . $ctx], ['role' => 'user', 'content' => $customerMsg]], 400);
+    if (!$r['ok']) return ['ok' => false, 'error' => $r['error'], 'reply' => '', 'needs_person' => false, 'fields' => []];
+    $j = json_decode(trim(preg_replace('/^```(?:json)?|```$/m', '', $r['text'])), true);
+    if (!is_array($j) || empty($j['reply']) || !is_string($j['reply'])) return ['ok' => false, 'error' => 'bad_reply', 'reply' => '', 'needs_person' => false, 'fields' => []];
+    return ['ok' => true, 'error' => '', 'reply' => sr_clean($j['reply'], 700), 'needs_person' => !empty($j['needs_person']), 'fields' => is_array($j['fields'] ?? null) ? $j['fields'] : []];
+}
+
+function ap_export(PDO $db, int $cid, string $t): void {
+    $map = [
+        'enquiries' => ['SELECT created_at, name, phone, city, disco, monthly_bill, sanctioned_kw, stage, note FROM ap_enquiries WHERE company_id = ? ORDER BY id', ['created_at', 'name', 'phone', 'city', 'disco', 'monthly_bill', 'sanctioned_kw', 'stage', 'note']],
+        'quotes' => ['SELECT created_at, customer, kw, battery_kwh, disco, total, status, approved_by FROM ap_quotes WHERE company_id = ? ORDER BY id', ['created_at', 'customer', 'kw', 'battery_kwh', 'disco', 'total', 'status', 'approved_by']],
+        'systems' => ['SELECT customer, phone, site, installed_on, warranty_years, panels, inverter, serial FROM ap_systems WHERE company_id = ? ORDER BY id', ['customer', 'phone', 'site', 'installed_on', 'warranty_years', 'panels', 'inverter', 'serial']],
+    ];
+    if (!isset($map[$t])) { http_response_code(404); echo 'Not found'; return; }
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="solarrequests-' . $t . '-' . date('Y-m-d') . '.csv"');
+    $out = fopen('php://output', 'w'); fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, $map[$t][1]);
+    foreach (ap_all($db, $map[$t][0], [$cid]) as $r) fputcsv($out, array_map(fn($v) => preg_match('/^[=+\-@]/', (string) $v) ? "'" . $v : $v, array_values($r)));
+    fclose($out);
+}
