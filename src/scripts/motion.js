@@ -207,6 +207,25 @@ const countVisit = () => {
 };
 if (!own) { if ('requestIdleCallback' in window) requestIdleCallback(countVisit, { timeout: 3000 }); else setTimeout(countVisit, 1500); }
 
+// Optional notice bar the owner switches on from the admin (holidays, new hours). Fixed position: no layout shift.
+const showNotice = () => {
+  fetch('/api/site').then((r) => (r.ok ? r.json() : null)).then((j) => {
+    const n = j && j.n; if (!n || !n.t) return;
+    const key = 'sr_notice_' + n.t.length + n.t.slice(0, 12);
+    try { if (sessionStorage.getItem(key)) return; } catch {}
+    const bar = document.createElement('div');
+    bar.setAttribute('role', 'status');
+    bar.style.cssText = 'position:fixed;left:50%;bottom:16px;z-index:60;width:min(640px,calc(100% - 24px));display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px 12px 18px;border-radius:14px;background:#0f1a2e;color:#fff;font:500 14px/1.4 Geist,system-ui,sans-serif;box-shadow:0 18px 50px -12px rgba(0,0,0,.5);transform:translate(-50%,24px);opacity:0;transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .4s';
+    const t = document.createElement('span'); t.textContent = n.t; bar.append(t);
+    if (n.l && /^(https:\/\/|\/)/.test(n.l)) { const a = document.createElement('a'); a.href = n.l; a.textContent = n.k || 'Open'; a.style.cssText = 'flex:none;color:#1a1100;background:#ffb21e;border-radius:9px;padding:7px 12px;font-weight:700;text-decoration:none'; if (n.l[0] !== '/') { a.target = '_blank'; a.rel = 'noopener'; } bar.append(a); }
+    const x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'Dismiss'); x.textContent = '×'; x.style.cssText = 'flex:none;border:0;background:transparent;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:2px 6px';
+    x.onclick = () => { bar.style.opacity = '0'; try { sessionStorage.setItem(key, '1'); } catch {} setTimeout(() => bar.remove(), 400); };
+    bar.append(x); document.body.append(bar);
+    requestAnimationFrame(() => { bar.style.transform = 'translate(-50%,0)'; bar.style.opacity = '1'; });
+  }).catch(() => {});
+};
+if ('requestIdleCallback' in window) requestIdleCallback(showNotice, { timeout: 4000 }); else setTimeout(showNotice, 2500);
+
 // Heavy motion layer, after the page has painted
 // Weak devices, slow links and data-saver mode keep the light version of the page (everything still works)
 const c = navigator.connection || {};

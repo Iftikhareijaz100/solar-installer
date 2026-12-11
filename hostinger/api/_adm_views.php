@@ -69,10 +69,10 @@ function adm_chart(array $days, array $series): string {
     $max = max(4, (int) (ceil($max * 1.1 / 4) * 4));
     $x = fn($i) => $pl + ($n > 1 ? $i * ($W - $pl - $pr) / ($n - 1) : ($W - $pl - $pr) / 2);
     $y = fn($v) => $pt + ($H - $pt - $pb) * (1 - $v / $max);
-    $o = '<svg class="chart" viewBox="0 0 ' . $W . ' ' . $H . '" role="img" aria-label="Visitors per day"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb21e" stop-opacity=".35"/><stop offset="1" stop-color="#ffb21e" stop-opacity="0"/></linearGradient></defs><g class="grid">';
+    $o = '<div class="chartwrap"><svg class="chart" viewBox="0 0 ' . $W . ' ' . $H . '" role="img" aria-label="Visitors per day"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--c1)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--c1)" stop-opacity="0"/></linearGradient></defs><g class="grid">';
     for ($g = 0; $g <= 4; $g++) { $v = $max * $g / 4; $yy = $y($v); $o .= '<line x1="' . $pl . '" x2="' . ($W - $pr) . '" y1="' . $yy . '" y2="' . $yy . '"/><text x="' . ($pl - 6) . '" y="' . ($yy + 4) . '" text-anchor="end">' . round($v) . '</text>'; }
     $o .= '</g>';
-    $colors = ['#ffb21e', '#5aa8ff'];
+    $colors = ['var(--c1)', 'var(--c2)'];
     $ci = 0;
     foreach ($series as $name => $vals) {
         $pts = [];
@@ -80,12 +80,12 @@ function adm_chart(array $days, array $series): string {
         if (!$pts) continue;
         $len = 0; for ($i = 1; $i < count($pts); $i++) { [$ax, $ay] = explode(',', $pts[$i - 1]); [$bx, $by] = explode(',', $pts[$i]); $len += hypot($bx - $ax, $by - $ay); }
         if ($ci === 0) $o .= '<path class="a" d="M' . $pts[0] . ' L' . implode(' L', $pts) . ' L' . round($x($n - 1), 1) . ',' . ($H - $pb) . ' L' . round($x(0), 1) . ',' . ($H - $pb) . ' Z"/>';
-        $o .= '<polyline class="ln" style="--len:' . ceil($len + 2) . '" stroke="' . $colors[$ci % 2] . '" points="' . implode(' ', $pts) . '"/>';
+        $o .= '<polyline class="ln" style="--len:' . ceil($len + 2) . '" style="stroke:' . $colors[$ci % 2] . '" points="' . implode(' ', $pts) . '"/>';
         $ci++;
     }
     $step = max(1, (int) ceil($n / 7));
     foreach ($days as $i => $d) if ($i % $step === 0 || $i === $n - 1) $o .= '<text x="' . round($x($i), 1) . '" y="' . ($H - 6) . '" text-anchor="middle">' . gmdate('j M', strtotime($d)) . '</text>';
-    return $o . '</svg>';
+    return $o . '</svg></div>';
 }
 
 function adm_hourbars(array $h): string {
@@ -97,7 +97,7 @@ function adm_hourbars(array $h): string {
     return $o . '</div>';
 }
 
-function adm_source_label(string $s): string { return ['direct' => 'Direct', 'search' => 'Search', 'social' => 'Social', 'whatsapp' => 'WhatsApp', 'email' => 'Email', 'referral' => 'Other sites'][$s] ?? $s; }
+function adm_source_label(string $s): string { return ['direct' => 'Direct', 'search' => 'Search', 'social' => 'Social', 'whatsapp' => 'WhatsApp', 'email' => 'Email', 'referral' => 'Other sites', 'call' => 'Phone call', 'manual' => 'Added by you'][$s] ?? $s; }
 
 function adm_render(PDO $db, string $page, array $ctx): void {
     $badges = adm_badges($db);
@@ -160,13 +160,26 @@ function adm_view_overview(PDO $db): void {
     }
     echo '</div>';
 
+    // Needs attention
+    $today = sr_today_pk();
+    $w1 = $db->prepare("SELECT id, company, city, created_at FROM contact_requests WHERE status = 'new' AND created_at < ? ORDER BY created_at LIMIT 5"); $w1->execute([gmdate('Y-m-d H:i:s', time() - 86400)]); $waiting = $w1->fetchAll();
+    $w2 = $db->prepare("SELECT id, company, city, follow_up FROM contact_requests WHERE follow_up IS NOT NULL AND follow_up <= ? AND status NOT IN ('customer','not_now') ORDER BY follow_up LIMIT 5"); $w2->execute([$today]); $dueL = $w2->fetchAll();
+    $fresh = (int) $db->query("SELECT COUNT(*) FROM contact_requests WHERE status = 'new'")->fetchColumn();
+    echo '<div class="card" style="margin-bottom:1rem;--i:7"><h3>Needs your attention<small>' . ($waiting || $dueL ? 'reply soon' : 'all caught up') . '</small></h3>';
+    if (!$waiting && !$dueL) echo '<div class="empty" style="padding:.4rem">' . ($fresh ? $fresh . ' new request' . ($fresh > 1 ? 's' : '') . ' waiting for a first reply, all under 24 hours old.' : 'No request is waiting and no follow-up is due.') . '</div>';
+    else { echo '<div class="attn">';
+        foreach ($waiting as $x) echo '<a href="/admin?v=leads&open=' . (int) $x['id'] . '#r' . (int) $x['id'] . '"><span><b>' . h($x['company']) . '</b> · ' . h($x['city']) . '</span><span class="tagc new">No reply for ' . h(str_replace(' ago', '', adm_ago($x['created_at']))) . '</span></a>';
+        foreach ($dueL as $x) echo '<a href="/admin?v=leads&open=' . (int) $x['id'] . '#r' . (int) $x['id'] . '"><span><b>' . h($x['company']) . '</b> · ' . h($x['city']) . '</span><span class="tagc due">Follow-up ' . h(gmdate('j M', strtotime($x['follow_up']))) . '</span></a>';
+        echo '</div>'; }
+    echo '</div>';
+
     // Chart
     $days = []; for ($i = $r === 1 ? 0 : $r - 1; $i >= 0; $i--) $days[] = gmdate('Y-m-d', time() + PK_OFFSET - $i * 86400);
     if ($r === 1) $days = [gmdate('Y-m-d', time() + PK_OFFSET - 86400), $days[0]];
     $dv = array_fill_keys($days, []); $dp = array_fill_keys($days, 0);
     foreach ($cur as $x) { $d = adm_day($x['ts']); if (isset($dp[$d])) { $dp[$d]++; $dv[$d][$x['sid']] = 1; } }
     $vis = array_map('count', $dv);
-    echo '<div class="grid g21" style="margin-bottom:1rem"><div class="card" style="--i:8"><h3>Traffic<span class="legend"><span><i style="background:#ffb21e"></i>Visitors</span><span><i style="background:#5aa8ff"></i>Page views</span></span></h3>'
+    echo '<div class="grid g21" style="margin-bottom:1rem"><div class="card" style="--i:8"><h3>Traffic<span class="legend"><span><i style="background:var(--c1)"></i>Visitors</span><span><i style="background:var(--c2)"></i>Page views</span></span></h3>'
        . adm_chart($days, ['Visitors' => array_values($vis), 'Views' => array_values($dp)]) . '</div>';
     echo '<div class="card" style="--i:9"><h3>From view to request</h3><div class="funnel">';
     $steps = [['Visitors', $c['vis']], ['Read or stayed', $c['eng']], ['Clicked or started the form', $c['act']], ['Sent a request', $leads]];
@@ -212,32 +225,56 @@ function adm_view_overview(PDO $db): void {
 
 // ---------------------------------------------------------------- Requests
 function adm_view_leads(PDO $db, array $ctx): void {
-    $f = (string) ($_GET['s'] ?? ''); $q = trim((string) ($_GET['q'] ?? ''));
+    $f = (string) ($_GET['s'] ?? ''); $q = trim((string) ($_GET['q'] ?? '')); $flt = (string) ($_GET['f'] ?? ''); $o = (string) ($_GET['o'] ?? 'new');
+    $pg = max(1, (int) ($_GET['pg'] ?? 1)); $per = 25; $today = sr_today_pk();
     $counts = array_fill_keys(array_keys(SR_STATUSES), 0);
     foreach ($db->query('SELECT status, COUNT(*) c FROM contact_requests GROUP BY status')->fetchAll() as $x) $counts[$x['status']] = (int) $x['c'];
-    adm_topbar('Requests', 'Everyone who sent the form, with how they found you.', '<a class="btn ghost sm" href="/admin?export=leads">Download CSV</a>');
+    $dueN = $db->prepare("SELECT COUNT(*) FROM contact_requests WHERE follow_up IS NOT NULL AND follow_up <= ? AND status NOT IN ('customer','not_now')"); $dueN->execute([$today]); $due = (int) $dueN->fetchColumn();
+    $starN = (int) $db->query('SELECT COUNT(*) FROM contact_requests WHERE starred = 1')->fetchColumn();
+    adm_topbar('Requests', 'Everyone who contacted you, with how they found you. Open a row to edit it.', '<a class="btn ghost sm" href="/admin?export=leads">Download CSV</a>');
     echo '<div class="pipe">';
     foreach (SR_STATUSES as $k => $lab) echo '<a href="/admin?v=leads&s=' . $k . '" class="' . ($f === $k ? 'on' : '') . '"><b class="mono">' . $counts[$k] . '</b><span>' . h($lab) . '</span></a>';
-    echo '</div><form class="filters" method="get"><input type="hidden" name="v" value="leads"><input type="search" name="q" placeholder="Search name, company, city, phone" value="' . h($q) . '"><select name="s" aria-label="Status"><option value="">All statuses</option>';
+    echo '</div>';
+
+    // Add a request by hand (phone call, WhatsApp, in person)
+    echo '<details class="card add" style="animation:none"><summary><span class="btn sm">+ Add a request by hand</span></summary><form method="post"><input type="hidden" name="csrf" value="' . h($ctx['csrf']) . '"><input type="hidden" name="action" value="lead_add"><input type="hidden" name="back" value="leads"><div class="formgrid">'
+       . '<label class="f">Name<input type="text" name="name" required maxlength="80"></label><label class="f">Company<input type="text" name="company" required maxlength="120"></label>'
+       . '<label class="f">WhatsApp / phone<input type="text" name="phone" required maxlength="20" inputmode="tel" placeholder="0300 1234567"></label><label class="f">City<input type="text" name="city" required maxlength="60"></label>'
+       . '<label class="f">How did they reach you?<select name="source"><option value="whatsapp">WhatsApp</option><option value="call">Phone call</option><option value="referral">Referral</option><option value="direct">In person / other</option></select></label>'
+       . '<label class="f">Follow up on<input type="date" name="follow_up"></label><label class="f full">Note<textarea name="note" rows="2" maxlength="500"></textarea></label></div><button class="btn" style="margin-top:.8rem">Add request</button></form></details>';
+
+    echo '<form class="filters" method="get"><input type="hidden" name="v" value="leads"><input type="search" name="q" placeholder="Search name, company, city, phone" value="' . h($q) . '"><select name="s" aria-label="Status"><option value="">All statuses</option>';
     foreach (SR_STATUSES as $k => $lab) echo '<option value="' . $k . '"' . ($f === $k ? ' selected' : '') . '>' . h($lab) . '</option>';
-    echo '</select><button class="btn" type="submit">Filter</button></form>';
+    echo '</select><select name="f" aria-label="Quick filter"><option value="">Everyone</option><option value="due"' . ($flt === 'due' ? ' selected' : '') . '>Follow-up due (' . $due . ')</option><option value="star"' . ($flt === 'star' ? ' selected' : '') . '>Starred (' . $starN . ')</option></select>'
+       . '<select name="o" aria-label="Sort"><option value="new"' . ($o === 'new' ? ' selected' : '') . '>Newest first</option><option value="old"' . ($o === 'old' ? ' selected' : '') . '>Oldest first</option><option value="follow"' . ($o === 'follow' ? ' selected' : '') . '>Follow-up date</option></select><button class="btn" type="submit">Apply</button></form>';
 
     $where = []; $args = [];
     if (isset(SR_STATUSES[$f])) { $where[] = 'status = ?'; $args[] = $f; }
+    if ($flt === 'due') { $where[] = "follow_up IS NOT NULL AND follow_up <= ? AND status NOT IN ('customer','not_now')"; $args[] = $today; }
+    if ($flt === 'star') $where[] = 'starred = 1';
     if ($q !== '') { $like = '%' . str_replace(['|', '%', '_'], ['||', '|%', '|_'], $q) . '%'; $where[] = "(name LIKE ? ESCAPE '|' OR company LIKE ? ESCAPE '|' OR city LIKE ? ESCAPE '|' OR phone LIKE ? ESCAPE '|')"; array_push($args, $like, $like, $like, $like); }
-    $st = $db->prepare('SELECT * FROM contact_requests' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY id DESC LIMIT 200');
-    $st->execute($args);
-    $rows = $st->fetchAll();
+    $W = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+    $cnt = $db->prepare('SELECT COUNT(*) FROM contact_requests' . $W); $cnt->execute($args); $total = (int) $cnt->fetchColumn();
+    $order = ['new' => 'id DESC', 'old' => 'id ASC', 'follow' => '(follow_up IS NULL), follow_up ASC, id DESC'][$o] ?? 'id DESC';
+    $st = $db->prepare('SELECT * FROM contact_requests' . $W . " ORDER BY starred DESC, $order LIMIT $per OFFSET " . (($pg - 1) * $per));
+    $st->execute($args); $rows = $st->fetchAll();
+    $back = '<input type="hidden" name="back" value="leads">'; $csrf = '<input type="hidden" name="csrf" value="' . h($ctx['csrf']) . '">';
+
     if (!$rows) echo '<div class="card"><div class="empty">No requests match.</div></div>';
-    $back = '<input type="hidden" name="back" value="leads">';
+    else {
+        echo '<form id="bulk" method="post" class="bulk">' . $csrf . $back . '<input type="hidden" name="action" value="bulk"><label class="note"><input type="checkbox" id="selall" style="width:auto"> Select all on this page</label>'
+           . '<select name="op" aria-label="Bulk action"><option value="">With selected…</option>';
+        foreach (SR_STATUSES as $k => $lab) echo '<option value="status:' . $k . '">Mark as ' . h($lab) . '</option>';
+        echo '<option value="star">Star</option><option value="unstar">Remove star</option><option value="delete">Delete for good</option></select><button class="btn ghost sm">Apply</button><span class="note">' . $total . ' total</span></form>';
+    }
     foreach ($rows as $l) {
-        $id = (int) $l['id'];
-        echo '<details class="lead" id="r' . $id . '"' . (($_GET['open'] ?? '') == $id ? ' open' : '') . '><summary><div class="who"><b>' . h($l['company']) . '</b> <span>· ' . h($l['name']) . ' · ' . h($l['city']) . '</span><br><span class="mono">' . h(sr_local_time($l['created_at'])) . ' · ' . h(adm_ago($l['created_at'])) . '</span></div><span class="tagc ' . h($l['status']) . '">' . h(SR_STATUSES[$l['status']] ?? $l['status']) . '</span></summary><div class="body"><div>';
+        $id = (int) $l['id']; $isDue = $l['follow_up'] && $l['follow_up'] <= $today && !in_array($l['status'], ['customer', 'not_now'], true);
+        echo '<div class="lrow"><input type="checkbox" form="bulk" name="ids[]" value="' . $id . '" aria-label="Select ' . h($l['company']) . '"><details class="lead" id="r' . $id . '"' . (($_GET['open'] ?? '') == $id ? ' open' : '') . '><summary><div class="who"><b>' . ($l['starred'] ? '<span style="color:var(--sun)">★</span> ' : '') . h($l['company']) . '</b> <span>· ' . h($l['name']) . ' · ' . h($l['city']) . '</span><br><span class="mono">' . h(sr_local_time($l['created_at'])) . ' · ' . h(adm_ago($l['created_at'])) . '</span>'
+           . ($l['follow_up'] ? ' <span class="tagc ' . ($isDue ? 'due' : '') . '">Follow up ' . h(gmdate('j M', strtotime($l['follow_up']))) . '</span>' : '') . '</div><span class="tagc ' . h($l['status']) . '">' . h(SR_STATUSES[$l['status']] ?? $l['status']) . '</span></summary><div class="body"><div>';
         echo '<dl class="kv"><dt>Phone</dt><dd class="mono">' . h($l['phone']) . '</dd><dt>Team size</dt><dd>' . h($l['team_size'] ?: '–') . '</dd><dt>Interested in</dt><dd>' . h($l['interest'] ?: '–') . '</dd>'
            . '<dt>Came from</dt><dd>' . h(adm_source_label((string) ($l['source'] ?: 'direct'))) . ($l['ref_host'] ? ' (' . h($l['ref_host']) . ')' : '') . '</dd><dt>First page</dt><dd class="mono">' . h($l['landing'] ?: '–') . '</dd>'
-           . '<dt>Device</dt><dd>' . h(trim(($l['device'] ?? '') . ', ' . ($l['browser'] ?? '') . ' on ' . ($l['os'] ?? ''), ', ')) . '</dd><dt>Address</dt><dd class="mono">' . h($l['ip'] ?: '–') . ($l['country'] ? ' ' . adm_flag($l['country']) . ' ' . h($l['country']) : '') . '</dd></dl>';
+           . '<dt>Device</dt><dd>' . h($l['device'] ? trim($l['device'] . ', ' . $l['browser'] . ' on ' . $l['os'], ', ') : '–') . '</dd><dt>Address</dt><dd class="mono">' . h($l['ip'] ?: '–') . ($l['country'] ? ' ' . adm_flag($l['country']) . ' ' . h($l['country']) : '') . '</dd><dt>Last change</dt><dd>' . h(adm_ago($l['updated_at'])) . '</dd></dl>';
         if ($l['message']) echo '<p class="note" style="margin:.9rem 0 .35rem">Message</p><div class="msgbox">' . h($l['message']) . '</div>';
-        // Journey
         if ($l['sid']) {
             $js = $db->prepare('SELECT ts, path, dur, scroll FROM pageviews WHERE sid = ? AND ts <= ? AND ts >= ? ORDER BY ts LIMIT 25');
             $js->execute([$l['sid'], $l['created_at'], gmdate('Y-m-d H:i:s', strtotime($l['created_at'] . ' UTC') - 86400)]);
@@ -246,13 +283,26 @@ function adm_view_leads(PDO $db, array $ctx): void {
         }
         echo '</div><div style="display:grid;gap:.8rem;align-content:start">';
         echo '<a class="btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' . h(sr_wa_number($l['phone'])) . '?text=' . rawurlencode('Hi ' . $l['name'] . ', this is SolarRequests. Thanks for your message about ' . $l['company'] . '.') . '">Reply on WhatsApp</a>';
-        echo '<form method="post" style="display:grid;gap:.5rem"><input type="hidden" name="csrf" value="' . h($ctx['csrf']) . '"><input type="hidden" name="action" value="status"><input type="hidden" name="id" value="' . $id . '">' . $back . '<label class="f">Status<select name="status" onchange="this.form.submit()">';
+        echo '<form method="post" style="display:grid;gap:.5rem">' . $csrf . '<input type="hidden" name="action" value="status"><input type="hidden" name="id" value="' . $id . '">' . $back . '<label class="f">Status<select name="status" onchange="this.form.submit()">';
         foreach (SR_STATUSES as $k => $lab) echo '<option value="' . $k . '"' . ($l['status'] === $k ? ' selected' : '') . '>' . h($lab) . '</option>';
         echo '</select></label><noscript><button class="btn ghost sm">Save</button></noscript></form>';
-        echo '<form method="post" style="display:grid;gap:.5rem"><input type="hidden" name="csrf" value="' . h($ctx['csrf']) . '"><input type="hidden" name="action" value="note"><input type="hidden" name="id" value="' . $id . '">' . $back . '<label class="f">Private note<textarea name="note" rows="3" maxlength="500">' . h($l['note']) . '</textarea></label><button class="btn ghost sm" style="justify-self:start">Save note</button></form>';
-        echo '<form method="post" data-confirm style="display:flex;gap:.7rem;align-items:center;flex-wrap:wrap"><input type="hidden" name="csrf" value="' . h($ctx['csrf']) . '"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="' . $id . '">' . $back . '<label class="note"><input type="checkbox" name="confirm" value="yes" style="width:auto"> Delete for good</label><button class="btn danger sm">Delete</button></form>';
-        echo '</div></div></details>';
+        echo '<form method="post" style="display:grid;grid-template-columns:1fr auto auto;gap:.5rem;align-items:end">' . $csrf . '<input type="hidden" name="action" value="follow"><input type="hidden" name="id" value="' . $id . '">' . $back . '<label class="f">Follow up on<input type="date" name="follow_up" value="' . h($l['follow_up']) . '"></label><button class="btn ghost sm">Set</button><button class="star ' . ($l['starred'] ? 'on' : '') . '" name="star" value="1" title="Star" type="submit" formaction="">★</button></form>';
+        echo '<form method="post" style="display:grid;gap:.5rem">' . $csrf . '<input type="hidden" name="action" value="note"><input type="hidden" name="id" value="' . $id . '">' . $back . '<label class="f">Private note<textarea name="note" rows="3" maxlength="500">' . h($l['note']) . '</textarea></label><button class="btn ghost sm" style="justify-self:start">Save note</button></form>';
+        echo '<details class="sub"><summary>Edit details</summary><form method="post" class="formgrid">' . $csrf . '<input type="hidden" name="action" value="lead_edit"><input type="hidden" name="id" value="' . $id . '">' . $back
+           . '<label class="f">Name<input type="text" name="name" value="' . h($l['name']) . '" maxlength="80" required></label><label class="f">Company<input type="text" name="company" value="' . h($l['company']) . '" maxlength="120" required></label>'
+           . '<label class="f">Phone<input type="text" name="phone" value="' . h($l['phone']) . '" maxlength="20" required></label><label class="f">City<input type="text" name="city" value="' . h($l['city']) . '" maxlength="60" required></label>'
+           . '<label class="f">Team size<input type="text" name="team_size" value="' . h($l['team_size']) . '" maxlength="40"></label><label class="f">Interested in<input type="text" name="interest" value="' . h($l['interest']) . '" maxlength="60"></label>'
+           . '<label class="f full">Message<textarea name="message" rows="3" maxlength="2000">' . h($l['message']) . '</textarea></label><button class="btn sm full" style="justify-self:start">Save changes</button></form></details>';
+        echo '<form method="post" data-confirm style="display:flex;gap:.7rem;align-items:center;flex-wrap:wrap">' . $csrf . '<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="' . $id . '">' . $back . '<label class="note"><input type="checkbox" name="confirm" value="yes" required style="width:auto"> Delete for good</label><button class="btn danger sm">Delete</button></form>';
+        echo '</div></div></details></div>';
     }
+    $pages = (int) ceil($total / $per);
+    if ($pages > 1) {
+        $qs = $_GET; unset($qs['pg']);
+        $link = fn($n) => '/admin?' . http_build_query($qs + ['pg' => $n]);
+        echo '<div class="pager">' . ($pg > 1 ? '<a class="btn ghost sm" href="' . h($link($pg - 1)) . '">← Newer</a>' : '') . '<span class="mono">Page ' . $pg . ' of ' . $pages . '</span>' . ($pg < $pages ? '<a class="btn ghost sm" href="' . h($link($pg + 1)) . '">Older →</a>' : '') . '</div>';
+    }
+    echo '<script>var sa=document.getElementById("selall");if(sa)sa.addEventListener("change",function(){document.querySelectorAll("input[name=\'ids[]\']").forEach(function(c){c.checked=sa.checked})});</script>';
 }
 
 // ---------------------------------------------------------------- Visitors
@@ -274,6 +324,11 @@ function adm_view_visitors(PDO $db): void {
     }
     usort($list, fn($a, $b) => strcmp(end($b['rows'])['ts'], end($a['rows'])['ts']));
     adm_topbar('Visitors', 'Each card is one visitor on one day. We do not store names or phone numbers for browsing visitors.', adm_rangebar('visitors', $r));
+    $nowRows = $db->prepare('SELECT sid, path, device, source, country, MAX(ts) t FROM pageviews WHERE ts >= ? GROUP BY sid, path, device, source, country ORDER BY t DESC LIMIT 12'); $nowRows->execute([gmdate('Y-m-d H:i:s', time() - 300)]); $nowList = $nowRows->fetchAll();
+    echo '<div class="card" style="margin-bottom:1rem;--i:0"><h3><span style="display:flex;align-items:center;gap:.5rem"><span class="dot"></span>On the site right now</span><small>last 5 minutes</small></h3>';
+    if (!$nowList) echo '<div class="empty" style="padding:.3rem">Nobody in the last 5 minutes.</div>';
+    foreach ($nowList as $x) echo '<div class="sess" style="padding:.45rem .2rem"><div class="path"><b>' . h(ucfirst($x['device'])) . '</b> <span class="mono">' . h($x['path']) . '</span> <span class="tagc">' . h(adm_source_label($x['source'])) . '</span>' . ($x['country'] ? ' ' . adm_flag($x['country']) : '') . ' <span class="note">' . h(adm_ago($x['t'])) . '</span></div></div>';
+    echo '</div>';
     echo '<form class="filters" method="get"><input type="hidden" name="v" value="visitors"><input type="hidden" name="r" value="' . $r . '"><select name="src" aria-label="Source"><option value="">All sources</option>';
     foreach (['direct', 'search', 'social', 'whatsapp', 'email', 'referral'] as $s) echo '<option value="' . $s . '"' . ($fSrc === $s ? ' selected' : '') . '>' . h(adm_source_label($s)) . '</option>';
     echo '</select><select name="dev" aria-label="Device"><option value="">All devices</option>';
@@ -336,7 +391,7 @@ function adm_view_settings(PDO $db, array $ctx): void {
        . '<label class="sw"><input type="checkbox" name="mail_instant" value="1"' . $on('mail_instant') . '><span><b>Email me every new request</b><br><span class="note">Sent the moment the form is submitted.</span></span></label>'
        . '<label class="sw"><input type="checkbox" name="mail_daily" value="1"' . $on('mail_daily') . '><span><b>Daily summary email</b><br><span class="note">Every morning at about 9:00 Pakistan time, when there is something to report.</span></span></label>'
        . '<label class="sw"><input type="checkbox" name="track_on" value="1"' . $on('track_on') . '><span><b>Record visitor activity</b><br><span class="note">Turn off to stop storing page views and clicks. Requests are not affected.</span></span></label>'
-       . '<label class="sw" style="align-items:center"><span style="flex:1"><b>Keep detailed visitor records for</b><br><span class="note">Older rows are deleted every night. Daily page totals are kept.</span></span><span style="width:120px"><input type="number" name="keep_days" min="14" max="365" value="' . (int) sr_setting('keep_days', '90') . '"> </span></label>'
+       . '<label class="sw" style="align-items:center"><span style="flex:1"><b>Keep detailed visitor records for</b><br><span class="note">Older rows are deleted every night. Daily page totals are kept.</span></span><span style="width:110px"><input type="number" name="keep_days" min="14" max="365" value="' . (int) sr_setting('keep_days', '90') . '"> </span></label>'
        . '<button class="btn" style="margin-top:.8rem">Save settings</button></form></div>';
     $hdr = []; foreach (['HTTP_CF_IPCOUNTRY', 'HTTP_X_COUNTRY_CODE', 'HTTP_X_GEO_COUNTRY', 'HTTP_X_FORWARDED_FOR', 'HTTP_CF_CONNECTING_IP'] as $k) $hdr[$k] = isset($_SERVER[$k]) ? 'present' : 'absent';
     echo '<div class="card" style="--i:1"><h3>Diagnostics</h3><dl class="kv"><dt>Database</dt><dd class="up">Connected (' . h(sr_driver($db)) . ')</dd><dt>Alert email</dt><dd>' . h(adm_mask(sr_alert_email())) . '</dd><dt>Stored</dt><dd>' . $ldN . ' requests · ' . $pvN . ' page views · ' . $evN . ' clicks</dd>'
@@ -345,7 +400,16 @@ function adm_view_settings(PDO $db, array $ctx): void {
     echo '<dt>Daily job</dt><dd>' . (sr_setting('last_cron') ? 'Last ran ' . h(adm_ago((string) sr_setting('last_cron'))) : 'Has not run yet') . '</dd></dl>'
        . '<form method="post" style="margin-top:1rem"><input type="hidden" name="csrf" value="' . h($ctx['csrf']) . '"><input type="hidden" name="action" value="test_mail"><button class="btn ghost sm">Send a test email</button></form>'
        . '<p class="note" style="margin-top:.8rem">City-level location is not collected: it would need a paid outside lookup service. Country appears only if Hostinger passes it to the site.</p></div></div>';
-    echo '<div class="card" style="--i:2"><h3>What this website collects</h3><p class="note" style="line-height:1.7">Browsing visitors: page, referrer site, device type, browser, system, screen width, language, timezone, country (if available), time on page, scroll depth and clicks on WhatsApp, call and the form. A daily-changing scrambled id groups one visitor\'s pages for a day. No IP address, name or cookie is stored for them. '
+    $nt = sr_setting('notice_text', ''); $nl = sr_setting('notice_link', ''); $nll = sr_setting('notice_link_label', '');
+    echo '<div class="grid g2" style="margin-bottom:1rem"><div class="card" style="--i:2"><h3>Site notice<small>shows on every page of the website</small></h3><form method="post" style="display:grid;gap:.7rem">' . '<input type="hidden" name="csrf" value="' . h($ctx['csrf']) . '"><input type="hidden" name="action" value="notice">'
+       . '<label class="sw" style="border:0;padding:0"><input type="checkbox" name="notice_on" value="1"' . $on('notice_on', '0') . '><span><b>Show the notice</b><br><span class="note">A small dismissible bar at the bottom. Good for holidays, new hours or an offer.</span></span></label>'
+       . '<label class="f">Message<input type="text" name="notice_text" maxlength="140" value="' . h($nt) . '" placeholder="Our office is closed on 14 August. WhatsApp replies resume the next day."></label>'
+       . '<div class="formgrid" style="margin:0"><label class="f">Button text (optional)<input type="text" name="notice_link_label" maxlength="24" value="' . h($nll) . '" placeholder="Chat with us"></label><label class="f">Button link (optional)<input type="text" name="notice_link" maxlength="200" value="' . h($nl) . '" placeholder="https://wa.me/923152552692 or /contact"></label></div>'
+       . ($nt ? '<div class="preview"><span>' . h($nt) . '</span>' . ($nll ? '<a>' . h($nll) . '</a>' : '') . '</div>' : '')
+       . '<button class="btn" style="justify-self:start">Save notice</button></form></div>'
+       . '<div class="card" style="--i:3"><h3>Backup</h3><p class="note" style="margin-bottom:1rem;line-height:1.6">Download everything as one file: requests, settings and the last ' . (int) sr_setting('keep_days', '90') . ' days of visitor records. Passwords and sign-in data are never included. Keep a copy now and then.</p>'
+       . '<a class="btn" href="/admin?export=backup">Download backup (JSON)</a><p class="note" style="margin:1rem 0 .4rem">Or just the tables:</p><a class="btn ghost sm" href="/admin?export=leads">Requests CSV</a> <a class="btn ghost sm" href="/admin?export=visits">Visitors CSV</a></div></div>';
+    echo '<div class="card" style="--i:4"><h3>What this website collects</h3><p class="note" style="line-height:1.7">Browsing visitors: page, referrer site, device type, browser, system, screen width, language, timezone, country (if available), time on page, scroll depth and clicks on WhatsApp, call and the form. A daily-changing scrambled id groups one visitor\'s pages for a day. No IP address, name or cookie is stored for them. '
        . 'People who send the form: what they typed, plus their IP address, device and the page they came from. Your own visits are skipped on trusted devices. The privacy page says the same.</p>'
        . '<form method="post" data-confirm style="margin-top:1rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap"><input type="hidden" name="csrf" value="' . h($ctx['csrf']) . '"><input type="hidden" name="action" value="purge_visits"><label class="note"><input type="checkbox" name="confirm" value="yes" style="width:auto"> Delete every visitor record</label><button class="btn danger sm">Delete visitor records</button></form></div>';
 }
@@ -358,6 +422,17 @@ function adm_csv_cell($v): string {
 }
 function adm_export(PDO $db, string $what): void {
     adm_log($db, 'export', true, $what);
+    if ($what === 'backup') {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Content-Disposition: attachment; filename="solarrequests-backup-' . gmdate('Y-m-d') . '.json"');
+        $keys = ['form_open', 'mail_instant', 'mail_daily', 'track_on', 'keep_days', 'notice_on', 'notice_text', 'notice_link', 'notice_link_label', 'notify_email'];
+        $set = []; foreach ($keys as $k) $set[$k] = sr_setting($k);
+        echo json_encode(['made' => gmdate('c'), 'settings' => $set,
+            'requests' => $db->query('SELECT * FROM contact_requests ORDER BY id')->fetchAll(),
+            'pageviews' => $db->query('SELECT * FROM pageviews ORDER BY id DESC LIMIT 50000')->fetchAll(),
+            'events' => $db->query('SELECT * FROM events ORDER BY id DESC LIMIT 50000')->fetchAll()], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        return;
+    }
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="solarrequests-' . $what . '-' . gmdate('Y-m-d') . '.csv"');
     echo "\xEF\xBB\xBF";

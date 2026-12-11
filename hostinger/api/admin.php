@@ -239,6 +239,53 @@ if ($method === 'POST') {
                 $_SESSION['flash_ok'] = 'Request deleted.';
             } else adm_fail_msg('Tick the box to confirm deleting.');
             adm_redirect($back);
+        case 'lead_add':
+        case 'lead_edit':
+            $d = ['name' => sr_clean($_POST['name'] ?? '', 80), 'company' => sr_clean($_POST['company'] ?? '', 120), 'phone' => sr_clean($_POST['phone'] ?? '', 20), 'city' => sr_clean($_POST['city'] ?? '', 60),
+                  'team_size' => sr_clean($_POST['team_size'] ?? '', 40) ?: null, 'interest' => sr_clean($_POST['interest'] ?? '', 60) ?: null, 'message' => sr_clean($_POST['message'] ?? '', 2000) ?: null];
+            $digits = preg_replace('/\D/', '', $d['phone']);
+            if ($d['name'] === '' || $d['company'] === '' || $d['city'] === '' || strlen($digits) < 10 || strlen($digits) > 15) { adm_fail_msg('Name, company, city and a valid phone number are needed.'); adm_redirect($back); }
+            if ($action === 'lead_edit' && $id > 0) {
+                $db->prepare('UPDATE contact_requests SET name = ?, company = ?, phone = ?, city = ?, team_size = ?, interest = ?, message = ?, updated_at = ? WHERE id = ?')
+                   ->execute([$d['name'], $d['company'], $d['phone'], $d['city'], $d['team_size'], $d['interest'], $d['message'], sr_now(), $id]);
+                $_SESSION['flash_ok'] = 'Changes saved.';
+            } else {
+                $src = in_array($_POST['source'] ?? '', ['whatsapp', 'call', 'referral', 'direct'], true) ? $_POST['source'] : 'direct';
+                $fu = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($_POST['follow_up'] ?? '')) ? $_POST['follow_up'] : null;
+                $now2 = sr_now();
+                $db->prepare('INSERT INTO contact_requests (created_at, updated_at, name, company, phone, city, team_size, interest, message, consent, status, note, source, follow_up) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)')
+                   ->execute([$now2, $now2, $d['name'], $d['company'], $d['phone'], $d['city'], $d['team_size'], $d['interest'], $d['message'], 'new', sr_clean($_POST['note'] ?? '', 500) ?: null, $src, $fu]);
+                $id = (int) $db->lastInsertId();
+                adm_log($db, 'lead_added', true, "id $id");
+                $_SESSION['flash_ok'] = 'Request added.';
+            }
+            adm_redirect($back . '&open=' . $id . '#r' . $id);
+        case 'follow':
+            if ($id > 0) {
+                $fu = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($_POST['follow_up'] ?? '')) ? $_POST['follow_up'] : null;
+                if (!empty($_POST['star'])) $db->prepare('UPDATE contact_requests SET starred = 1 - starred WHERE id = ?')->execute([$id]);
+                else { $db->prepare('UPDATE contact_requests SET follow_up = ?, updated_at = ? WHERE id = ?')->execute([$fu, sr_now(), $id]); $_SESSION['flash_ok'] = $fu ? 'Follow-up date set.' : 'Follow-up date cleared.'; }
+            }
+            adm_redirect($back . '&open=' . $id . '#r' . $id);
+        case 'bulk':
+            $ids = array_values(array_filter(array_map('intval', (array) ($_POST['ids'] ?? [])), fn($n) => $n > 0));
+            $op = (string) ($_POST['op'] ?? '');
+            if (!$ids || $op === '') { adm_fail_msg('Select at least one request and an action.'); adm_redirect($back); }
+            $in = implode(',', array_fill(0, count($ids), '?'));
+            if (str_starts_with($op, 'status:') && isset(SR_STATUSES[substr($op, 7)])) $db->prepare("UPDATE contact_requests SET status = ?, updated_at = ? WHERE id IN ($in)")->execute(array_merge([substr($op, 7), sr_now()], $ids));
+            elseif ($op === 'star' || $op === 'unstar') $db->prepare("UPDATE contact_requests SET starred = ? WHERE id IN ($in)")->execute(array_merge([$op === 'star' ? 1 : 0], $ids));
+            elseif ($op === 'delete') { $db->prepare("DELETE FROM contact_requests WHERE id IN ($in)")->execute($ids); adm_log($db, 'lead_deleted', true, count($ids) . ' requests'); }
+            $_SESSION['flash_ok'] = 'Done for ' . count($ids) . ' request' . (count($ids) > 1 ? 's' : '') . '.';
+            adm_redirect($back);
+        case 'notice':
+            $txt = sr_clean($_POST['notice_text'] ?? '', 140);
+            $lnk = trim(sr_clean($_POST['notice_link'] ?? '', 200));
+            if ($lnk !== '' && !preg_match('#^(https://[^\s]+|/[a-z0-9/_\-?=&.]*)$#i', $lnk)) { adm_fail_msg('The button link must start with https:// or /.'); adm_redirect('/admin?v=settings'); }
+            sr_set('notice_text', $txt); sr_set('notice_link', $lnk); sr_set('notice_link_label', sr_clean($_POST['notice_link_label'] ?? '', 24));
+            sr_set('notice_on', (!empty($_POST['notice_on']) && $txt !== '') ? '1' : '0');
+            adm_log($db, 'notice', true, !empty($_POST['notice_on']) ? 'on' : 'off');
+            $_SESSION['flash_ok'] = 'Site notice saved. It appears on the website within a minute.';
+            adm_redirect('/admin?v=settings');
         case 'settings':
             sr_set('form_open', !empty($_POST['form_open']) ? '1' : '0');
             sr_set('mail_instant', !empty($_POST['mail_instant']) ? '1' : '0');
@@ -302,7 +349,7 @@ if ($method === 'POST') {
 }
 
 // ---------------------------------------------------------------- signed in: reads
-if (($_GET['export'] ?? '') === 'leads' || ($_GET['export'] ?? '') === 'visits') { adm_export($db, (string) $_GET['export']); exit; }
+if (in_array($_GET['export'] ?? '', ['leads', 'visits', 'backup'], true)) { adm_export($db, (string) $_GET['export']); exit; }
 if ($page === 'live') { header('Content-Type: application/json'); echo json_encode(adm_live($db)); exit; }
 
 adm_render($db, $page, ['csrf' => $csrf, 'ok' => $flashOk, 'err' => $flashErr, 'ip' => $ip, 'ua' => $ua]);

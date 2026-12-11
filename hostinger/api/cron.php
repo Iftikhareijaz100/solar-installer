@@ -34,13 +34,19 @@ $st = $db->prepare("SELECT COUNT(*) FROM events WHERE ts > ? AND name = 'whatsap
 $st = $db->prepare('SELECT COUNT(*) FROM contact_requests WHERE created_at > ?'); $st->execute([$since]); $newCount = (int) $st->fetchColumn();
 $st = $db->prepare("SELECT name, company, city, phone, created_at FROM contact_requests WHERE status = 'new' AND created_at < ? ORDER BY created_at LIMIT 20"); $st->execute([$since]); $waiting = $st->fetchAll();
 
-if (sr_setting('mail_daily', '1') === '1' && ($visitTotal > 0 || $newCount > 0 || $waiting)) {
+$st = $db->prepare("SELECT company, city, phone, follow_up FROM contact_requests WHERE follow_up IS NOT NULL AND follow_up <= ? AND status NOT IN ('customer','not_now') ORDER BY follow_up LIMIT 20");
+$st->execute([sr_today_pk()]); $dueList = $st->fetchAll();
+if (sr_setting('mail_daily', '1') === '1' && ($visitTotal > 0 || $newCount > 0 || $waiting || $dueList)) {
     $out = ["SolarRequests daily summary for $yesterday", '', "Page views yesterday: $visitTotal"];
     foreach (array_slice($visits, 0, 6) as $v) $out[] = '  ' . $v['path'] . ': ' . $v['visits'];
     $out[] = "Last 24 hours: $visitors visitors, $wa WhatsApp clicks, $newCount new requests";
     if ($waiting) {
         $out[] = ''; $out[] = 'Still waiting for your first reply (older than 24 hours):';
         foreach ($waiting as $w) $out[] = '  - ' . $w['company'] . ', ' . $w['city'] . ' (' . $w['name'] . ', ' . $w['phone'] . ') sent ' . sr_local_time($w['created_at']);
+    }
+    if ($dueList) {
+        $out[] = ''; $out[] = 'Follow-ups due today or overdue:';
+        foreach ($dueList as $w) $out[] = '  - ' . $w['company'] . ', ' . $w['city'] . ' (' . $w['phone'] . ') due ' . $w['follow_up'];
     }
     $out[] = ''; $out[] = 'Open the admin: https://solarrequests.com/admin';
     sr_notify('SolarRequests daily summary', implode("\n", $out));

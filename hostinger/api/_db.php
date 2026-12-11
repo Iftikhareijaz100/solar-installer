@@ -11,7 +11,7 @@
 
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === '_db.php') { http_response_code(404); exit; }
 
-const SR_SCHEMA_VERSION = 2;
+const SR_SCHEMA_VERSION = 3;
 const SR_STATUSES = ['new' => 'New', 'contacted' => 'Contacted', 'in_talks' => 'In talks', 'customer' => 'Customer', 'not_now' => 'Not now'];
 
 function sr_config(): array {
@@ -120,6 +120,10 @@ function sr_migrations(bool $mysql): array {
             ['ALTER TABLE contact_requests ADD COLUMN ref_host VARCHAR(80) NULL', true],
             ['ALTER TABLE contact_requests ADD COLUMN sid CHAR(16) NULL', true],
         ],
+        3 => [
+            ['ALTER TABLE contact_requests ADD COLUMN follow_up DATE NULL', true],
+            ['ALTER TABLE contact_requests ADD COLUMN starred TINYINT NOT NULL DEFAULT 0', true],
+        ],
     ];
 }
 
@@ -227,6 +231,7 @@ function sr_source(string $refHost, string $utm = ''): string {
     $s = strtolower($utm ?: $refHost);
     if ($s === '') return 'direct';
     if (preg_match('/whatsapp|wa\.me/', $s)) return 'whatsapp';
+    if ($s === 'call') return 'call';
     if (preg_match('/google|bing|duckduckgo|yahoo|yandex|baidu|ecosia|search/', $s)) return 'search';
     if (preg_match('/facebook|fb\.|instagram|twitter|t\.co|^x\.com|linkedin|youtube|tiktok|snapchat|pinterest|reddit|threads/', $s)) return 'social';
     if (preg_match('/mail|gmail|outlook|newsletter/', $s)) return 'email';
