@@ -4,3 +4,5 @@ dist
 .vercel
 .env*
 *.log
+hostinger/api/config.local.php
+solarrequests-config.php

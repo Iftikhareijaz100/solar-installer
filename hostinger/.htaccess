@@ -17,6 +17,9 @@ ErrorDocument 404 /404.html
   RewriteRule ^api/contact/?$ api/contact.php [L]
   RewriteRule ^api/visit/?$ api/visit.php [L]
 
+  # Private page for the owner (password protected, never indexed)
+  RewriteRule ^admin/?$ api/admin.php [L]
+
   # Remove trailing slash (except the home page)
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^(.+)/$ /$1 [L,R=301]
@@ -33,6 +36,9 @@ ErrorDocument 404 /404.html
 
 # Keep the server config and PHP sources private
 <FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^(_db|config\.local|cron)\.php$">
   Require all denied
 </FilesMatch>
 

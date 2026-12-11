@@ -1,8 +1,9 @@
 <?php
-// PHP version of api/contact.js for Hostinger: saves the contact form to Supabase.
-require __DIR__ . '/_supabase.php';
+// Contact form for Hostinger: saves the request to our own MySQL database and emails the owner.
+require __DIR__ . '/_db.php';
 
 header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
 
 function sr_reply(int $status, array $data): void {
     $wantsJson = stripos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false;
@@ -26,7 +27,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 
 $type = $_SERVER['CONTENT_TYPE'] ?? '';
 if (stripos($type, 'application/json') !== false) {
-    $body = json_decode(file_get_contents('php://input'), true);
+    $raw = file_get_contents('php://input', false, null, 0, 20000);
+    $body = json_decode($raw === false ? '' : $raw, true);
     if (!is_array($body)) sr_reply(400, ['ok' => false, 'error' => 'bad request']);
 } else {
     $body = $_POST;
@@ -52,9 +54,49 @@ if ($row['name'] === '' || $row['company'] === '' || $row['city'] === '' || strl
     sr_reply(422, ['ok' => false, 'error' => 'missing fields']);
 }
 
-$cfg = sr_config();
-if (empty($cfg['SUPABASE_URL']) || empty($cfg['SUPABASE_PUBLISHABLE_KEY'])) sr_reply(503, ['ok' => false, 'error' => 'not configured']);
+$db = sr_db();
+if (!$db) sr_reply(503, ['ok' => false, 'error' => 'not configured']);
 
-$code = sr_post_json(rtrim($cfg['SUPABASE_URL'], '/') . '/rest/v1/contact_requests', $cfg['SUPABASE_PUBLISHABLE_KEY'], $row, ['Prefer: return=minimal']);
-if ($code < 200 || $code >= 300) sr_reply(502, ['ok' => false, 'error' => 'save failed']);
+try {
+    // Flood guard: 5 requests per hour from one visitor, 200 per day from everyone
+    if (sr_rate_blocked($db, 'contact', 5, 3600) || sr_rate_blocked($db, 'contact-all', 200, 86400, 'global')) {
+        sr_reply(429, ['ok' => false, 'error' => 'too many requests']);
+    }
+    sr_rate_add($db, 'contact', 3600);
+    sr_rate_add($db, 'contact-all', 86400, 'global');
+
+    // Same person sending twice within 10 minutes: keep the first one, tell them it worked
+    $dup = $db->prepare('SELECT COUNT(*) FROM contact_requests WHERE phone = ? AND company = ? AND created_at > ?');
+    $dup->execute([$row['phone'], $row['company'], gmdate('Y-m-d H:i:s', time() - 600)]);
+    if ((int) $dup->fetchColumn() > 0) sr_reply(200, ['ok' => true]);
+
+    $now = sr_now();
+    $db->prepare(
+        'INSERT INTO contact_requests (created_at, updated_at, name, company, phone, city, team_size, interest, message, consent, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)'
+    )->execute([$now, $now, $row['name'], $row['company'], $row['phone'], $row['city'], $row['team_size'], $row['interest'], $row['message'], 'new']);
+} catch (Throwable $e) {
+    error_log('solarrequests contact: ' . $e->getMessage());
+    sr_reply(502, ['ok' => false, 'error' => 'save failed']);
+}
+
+// Tell the owner right away. A mail problem must never make the visitor's request fail.
+$lines = [
+    'A new request came in on solarrequests.com',
+    '',
+    'Name: ' . $row['name'],
+    'Company: ' . $row['company'],
+    'City: ' . $row['city'],
+    'Phone: ' . $row['phone'],
+    'WhatsApp: https://wa.me/' . sr_wa_number($row['phone']),
+    'Team size: ' . ($row['team_size'] ?? '-'),
+    'Interested in: ' . ($row['interest'] ?? '-'),
+    '',
+    'Message:',
+    $row['message'] ?? '-',
+    '',
+    'All requests: https://solarrequests.com/admin',
+];
+sr_notify('New request: ' . $row['company'] . ' (' . $row['city'] . ')', implode("\n", $lines));
+
 sr_reply(200, ['ok' => true]);
