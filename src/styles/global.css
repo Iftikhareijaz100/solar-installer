@@ -168,6 +168,9 @@ ul, ol { margin: 0; padding: 0; }
 .dark .btn-ghost { --fg: var(--t-d1); box-shadow: inset 0 0 0 1.5px var(--line-d2); }
 .dark .btn-ghost:hover { box-shadow: inset 0 0 0 1.5px var(--t-d1); }
 .btn-light { --bg: var(--t-d1); --fg: var(--ink); }
+.btn-sun { --bg: var(--sun); --fg: var(--ink); }
+.btn-sun:hover { box-shadow: 0 16px 34px -14px rgba(255, 176, 0, 0.85); }
+.btn-sm { min-height: 42px; padding: 0.6rem 1.05rem; font-size: 0.94rem; }
 
 /* Bands */
 .band { padding-block: clamp(3.5rem, 2.4rem + 5vw, 7rem); position: relative; }

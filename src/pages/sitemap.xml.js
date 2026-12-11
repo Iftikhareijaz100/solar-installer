@@ -4,7 +4,13 @@ export function GET() {
   const pages = [
     ['/', '1.0', 'weekly'],
     ...TOOLS.map((t) => [`/${t.slug}`, '0.8', 'monthly']),
+    ['/tools', '0.9', 'monthly'],
+    ['/how-it-works', '0.8', 'monthly'],
+    ['/pricing', '0.8', 'monthly'],
+    ['/trial', '0.8', 'monthly'],
+    ['/rules', '0.7', 'monthly'],
     ['/limits', '0.7', 'monthly'],
+    ['/terms', '0.3', 'yearly'],
     ['/contact', '0.6', 'yearly'],
     ['/privacy', '0.3', 'yearly'],
   ];

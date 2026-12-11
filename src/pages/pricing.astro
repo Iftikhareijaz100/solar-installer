@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icons.astro';
+import { wa, TRIAL_URL } from '../site.js';
+
+const plans = [
+  {
+    name: 'Free trial',
+    tag: '14 days',
+    line: 'On your own inquiries, with a person helping you set it up.',
+    items: ['WhatsApp first reply on your number or your website chat', 'Owner daily report', 'Battery follow-up on past customers who agreed, if you want it', 'Set up with you on a call'],
+    cta: ['Start free trial', TRIAL_URL, 'sun'],
+  },
+  {
+    name: 'Starter',
+    tag: 'Price in writing',
+    line: 'For a company that wants every inquiry answered and every quote tidy.',
+    items: ['WhatsApp first reply', 'Quote builder', 'Owner daily report', 'The SolarRequests app'],
+    cta: ['Ask for the price', wa('Hi SolarRequests, I would like the written price for Starter.'), 'wa'],
+  },
+  {
+    name: 'Growth',
+    tag: 'Price in writing',
+    line: 'For a company that also wants old customers and paperwork handled.',
+    items: ['Everything in Starter', 'Battery upgrade follow-up', 'Net billing file tracker', 'After-sales desk'],
+    cta: ['Ask for the price', wa('Hi SolarRequests, I would like the written price for Growth.'), 'wa'],
+    mid: true,
+  },
+  {
+    name: 'Pay per result',
+    tag: 'Agreed after the trial',
+    line: 'Instead of a higher plan: a fee for each booked site survey or battery assessment.',
+    items: ['We agree what counts as a result, in writing', 'You see every booking in the app', 'No fee for chats that go nowhere'],
+    cta: ['Talk about it', wa('Hi SolarRequests, I would like to talk about paying per booked survey.'), 'wa'],
+  },
+];
+const faq = [
+  ['Why is there no price on this page?', 'Prices depend on the tools you use and how many inquiries you get. You get the price in rupees, in writing, before you pay anything, and it does not change during the trial.'],
+  ['Is there a contract?', 'No lock-in is planned. You can stop at any time and ask us to delete your data. Read the plain-language terms on the terms page.'],
+  ['What else will I pay for?', 'Meta’s WhatsApp fees, billed by Meta to your own WhatsApp Business account. We show you the expected monthly cost for your volume before anything is switched on.'],
+];
+---
+<Base title="Pricing and free trial" description="Fourteen days free on your own inquiries. Then a written price in rupees before you pay. Meta’s WhatsApp fees are separate and shown upfront." path="/pricing">
+  <PageHero kicker="Pricing" title="Free first. Then the price in writing." lede="Fourteen days on your own inquiries. If you want to continue, you get the price in rupees, in writing, before you pay anything." crumbs={[{ href: '/', label: 'Home' }, { label: 'Pricing' }]} />
+
+  <section class="band plans">
+    <div class="wrap">
+      <ul class="plan-grid">
+        {plans.map((p, i) => (
+          <li class={`plan spot${p.mid ? ' mid' : ''}`} data-reveal style={`--d:${i % 4}`}>
+            <div class="p-top"><h2>{p.name}</h2><span class="tag">{p.tag}</span></div>
+            <p class="p-line">{p.line}</p>
+            <ul class="p-items">{p.items.map((x) => <li><Icon name="check" width="18" height="18" />{x}</li>)}</ul>
+            <a class={`btn btn-${p.cta[2]}`} href={p.cta[1]} {...(p.cta[2] === 'wa' ? { target: '_blank', rel: 'noopener' } : {})}>{p.cta[2] === 'wa' && <Icon name="chat" />}{p.cta[0]}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band fees">
+    <div class="wrap f-grid">
+      <div class="head">
+        <p class="kicker">Besides our fee</p>
+        <h2>WhatsApp fees are Meta’s, and you see them first.</h2>
+      </div>
+      <div class="f-box">
+        <p>From 1 October 2026 Meta lists Pakistan at about <b>US$0.015</b> per service or utility message, with <b>1,000 free service messages a month</b> for each number, and about <b>US$0.047</b> per marketing message, such as a battery follow-up. Meta can change these on the first day of any quarter.</p>
+        <p>These are billed by Meta to your WhatsApp Business account, not to us. Before a tool is switched on, we show the expected monthly cost for your volume.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band pfaq">
+    <div class="wrap">
+      <dl class="pq">
+        {faq.map(([q, a]) => <div data-reveal><dt>{q}</dt><dd>{a}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .plans { background: var(--day); }
+  .plan-grid { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
+  .plan { background: #fff; border-radius: 24px; padding: 1.6rem; display: grid; gap: 1rem; align-content: start; box-shadow: inset 0 0 0 1px var(--line); transition: transform 0.45s var(--ease), box-shadow 0.45s; }
+  .plan:hover { transform: translateY(-5px); box-shadow: inset 0 0 0 1px var(--line-2), 0 36px 60px -44px rgba(10, 19, 48, 0.6); }
+  .plan.mid { background: var(--ink); color: #fff; }
+  .plan.mid .p-line, .plan.mid .p-items li { color: var(--t-d2); }
+  .p-top { display: grid; gap: 0.5rem; }
+  .p-top h2 { font: 700 var(--s2)/1.1 var(--fd); letter-spacing: -0.03em; }
+  .tag { justify-self: start; font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.65rem; border-radius: 99px; background: var(--sun-hot); color: var(--ink); }
+  .p-line { color: var(--ink-2); min-height: 3.2em; }
+  .p-items { list-style: none; display: grid; gap: 0.6rem; }
+  .p-items li { display: grid; grid-template-columns: 20px 1fr; gap: 0.6rem; color: var(--ink-2); font-size: 0.97rem; line-height: 1.4; }
+  .p-items svg { color: var(--ok); margin-top: 2px; }
+  .plan.mid .p-items svg { color: var(--sun); }
+  .plan .btn { align-self: end; margin-top: 0.6rem; }
+  .fees { background: var(--day-2); }
+  .f-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 1rem + 4vw, 5rem); align-items: start; }
+  .fees .head { margin-bottom: 0; }
+  .f-box { display: grid; gap: 1rem; font-size: var(--s0); color: var(--ink-2); line-height: 1.6; }
+  .f-box b { color: var(--ink); }
+  .pfaq { background: var(--day); }
+  .pq { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pq > div { background: #fff; border-radius: 18px; padding: 1.3rem 1.4rem; box-shadow: inset 0 0 0 1px var(--line); }
+  .pq dt { font-weight: 650; font-size: 1.08rem; margin-bottom: 0.4rem; }
+  .pq dd { margin: 0; color: var(--ink-2); }
+  @media (max-width: 1080px) { .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 860px) { .f-grid, .pq { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .plan-grid { grid-template-columns: 1fr; } .p-line { min-height: 0; } }
+</style>

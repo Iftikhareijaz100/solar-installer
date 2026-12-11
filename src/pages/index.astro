@@ -2,29 +2,13 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Pains from '../components/Pains.astro';
-import Tools from '../components/Tools.astro';
-import Way from '../components/Way.astro';
-import Proof from '../components/Proof.astro';
 import Demo from '../components/Demo.astro';
-import CtaBand from '../components/CtaBand.astro';
-import ContactForm from '../components/ContactForm.astro';
+import ToolGrid from '../components/ToolGrid.astro';
+import Use from '../components/Use.astro';
+import Faq from '../components/Faq.astro';
 import Icon from '../components/Icons.astro';
-import { wa, SITE } from '../site.js';
-
-const split = (t) => t.split(' ').map((w, i) => `<span class="w"><span style="--i:${i}">${w}</span></span>`).join(' ');
-
-const rules = [
-  ['New applications are on net billing', 'Exports are credited at a buyback rate, not one for one.', 'Replies explain it plainly and never quote a rate as fixed.'],
-  ['Size is capped at the sanctioned load', 'It was 1.5 times under the earlier rules.', 'Quotes warn your team when the size is too big.'],
-  ['Agreements run five years', 'Existing customers keep their old terms until they expire.', 'End dates are stored and reminders go out early.'],
-  ['A certified installer files the papers', 'Single line diagram, data sheets, site plan. A load flow study from 250 kW.', 'A checklist stops a file being marked ready while papers are missing.'],
-];
-
-const steps = [
-  ['Message us on WhatsApp', 'Tell us what your team repeats every day.'],
-  ['See it on your own inquiries', 'Send a few with customer details removed. We show what AI would do with them.'],
-  ['Start with one task', 'Your team approves everything. Keep it, change it, or stop.'],
-];
+import { wa, SITE, TRIAL_URL } from '../site.js';
+import { HOME_FAQ } from '../faq.js';
 
 const nots = [
   'Promise savings, payback or a zero bill',
@@ -35,35 +19,11 @@ const nots = [
   'Pretend to be a person',
 ];
 
-const tiers = [
-  ['Not sure yet', 'Tell us how you work. We say what AI can take over, or whether nothing should.', 'Talk first', 'Hi SolarRequests, I am not sure yet what AI could do for my solar company. Can we talk?'],
-  ['Start with one task', 'One task, tested on your past inquiries first.', 'Ask about a trial', 'Hi SolarRequests, I would like to start with one task.'],
-  ['Monthly support', 'Updates, fixes, and help when a rule changes.', 'Ask about support', 'Hi SolarRequests, I would like to ask about monthly support.'],
-];
-
-const safety = [
-  ['Kept for your company', 'Only your team and the people setting it up can reach it.'],
-  ['Never sold or shared', 'Not used for anyone else.'],
-  ['Samples without names', 'Remove names and numbers before you send examples.'],
-  ['Deleted on request', 'The privacy page says how.'],
-];
-
-const faqs = [
-  { c: 'tools', q: 'Will customers know it is automation?', a: 'Yes. The first message says it is an automatic assistant and your team will take over.' },
-  { c: 'money', q: 'Who pays the WhatsApp fees?', a: 'Meta bills you directly, separate from our price. From 1 October 2026 Meta lists Pakistan at about US$0.015 per service message, with 1,000 free a month per number. We show the expected cost first.' },
-  { c: 'tools', q: 'Do I need a new WhatsApp number?', a: 'Not necessarily. Your current number may need to be registered with WhatsApp Business. We explain before anything changes.' },
-  { c: 'tools', q: 'Can it tell customers how much they will save?', a: 'No. Savings change with usage, exports and tariff. The tools explain the factors and never promise a number.' },
-  { c: 'data', q: 'Where is customer information kept?', a: 'In a database set up for your company. We never sell it or use it for anyone else.' },
-  { c: 'data', q: 'Do you need my DISCO portal passwords?', a: 'No. You only send sample inquiries with customer names removed. We never ask for portal passwords.' },
-  { c: 'tools', q: 'Can I stop whenever I want?', a: 'Yes. Keep it, change it or stop. You can also ask us to delete your data.' },
-  { c: 'money', q: 'How much does it cost?', a: 'It depends on the tools and your inquiry volume. Message us for a written price.' },
-];
-
 const schema = [
   {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    name: 'AI tools and automation for solar installation companies',
+    name: 'Tools and automation for solar installation companies',
     provider: { '@type': 'Organization', name: SITE.name, url: SITE.url },
     areaServed: { '@type': 'Country', name: 'Pakistan' },
     serviceType: 'Business process automation',
@@ -72,75 +32,39 @@ const schema = [
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    mainEntity: HOME_FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   },
 ];
 ---
 <Base
   title="Back Office for Solar Installers in Pakistan | SolarRequests"
-  description="We run the repeat work for solar installers in Pakistan with AI: WhatsApp replies, quotations, net billing files, reminders. Your team approves everything."
+  description="Six tools that run the repeat work of a solar installation company in Pakistan: WhatsApp replies, quotations, battery follow-up, net billing files, after-sales and a daily report. Your team approves everything."
   path="/"
   schema={schema}
 >
   <Hero />
   <Demo />
-  <CtaBand title="Want this on your own inquiries?" text="Send a few with customer details removed. We show what the tools would do. No cost, no commitment." message="Hi SolarRequests, I would like to see what your tools would do with a few of our real inquiries." />
   <Pains />
 
-  <section class="band rules" id="rules" aria-labelledby="rules-h">
+  <section class="band tools" id="product" aria-labelledby="tools-h">
     <div class="wrap">
-      <div class="alert" data-reveal>
-        <span class="a-i" aria-hidden="true"><Icon name="flag" width="22" height="22" /></span>
-        <div>
-          <p class="a-t">The rules changed on 9 February 2026.</p>
-          <p class="a-d">Checked {SITE.rulesChecked}. Always confirm with NEPRA and your DISCO before advising a customer.</p>
-        </div>
-      </div>
       <div class="head">
-        <p class="kicker">The 2026 rules</p>
-        <h2 id="rules-h" data-split set:html={split('Built around the rules as they are now.')} />
+        <p class="kicker">What you get</p>
+        <h2 id="tools-h">Six jobs we take off your team.</h2>
+        <p>Each tool does one repeat job. They share one customer record, so nothing is typed twice. Start with the one that costs you the most time.</p>
       </div>
-      <div class="rule-list">
-        {rules.map(([h, d, t], i) => (
-          <article class="rule spot" data-reveal style={`--d:${i % 2}`}>
-            <h3>{h}</h3>
-            <p class="r-detail">{d}</p>
-            <div class="r-tool"><span>What we set up</span><p>{t}</p></div>
-          </article>
-        ))}
-      </div>
-      <p class="rules-foot">Not legal advice. Source: NEPRA Prosumer Regulations 2026 (S.R.O. 251(I)/2026) and DISCO application checklists.</p>
+      <ToolGrid />
+      <p class="more-row"><a class="btn btn-ghost" href="/tools">See what each one does <Icon name="arrow" /></a></p>
     </div>
   </section>
 
-  <Tools />
-  <Way />
-  <Proof />
-  <CtaBand title="Not sure where to start?" text="Tell us how your team works today. We will say what AI can take over, or that nothing should." message="Hi SolarRequests, I run a solar installation company. What could AI take off my team?" />
-
-  <section class="band start" aria-labelledby="start-h">
-    <div class="wrap">
-      <div class="head">
-        <p class="kicker">How to start</p>
-        <h2 id="start-h">Start small. Three steps.</h2>
-      </div>
-      <ol class="steps" data-io>
-        {steps.map(([h, p], i) => (
-          <li data-reveal style={`--d:${i}`}>
-            <span class="step-n num">{i + 1}</span>
-            <h3>{h}</h3>
-            <p>{p}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
+  <Use compact />
 
   <section class="band nots dark" aria-labelledby="nots-h">
     <div class="wrap ngrid">
       <div class="head">
         <p class="kicker">Our limits</p>
-        <h2 id="nots-h">What AI will not do for you.</h2>
+        <h2 id="nots-h">What it will never do for you.</h2>
         <a class="btn btn-light" href="/limits">Read every limit <Icon name="arrow" /></a>
       </div>
       <ul class="nlist">
@@ -149,124 +73,26 @@ const schema = [
     </div>
   </section>
 
-  <section class="band tiers" aria-labelledby="tiers-h">
-    <div class="wrap">
+  <section class="band trial" aria-labelledby="trial-h">
+    <div class="wrap t-in">
       <div class="head">
         <p class="kicker">Pricing</p>
-        <h2 id="tiers-h">Price in writing before we begin.</h2>
-        <p>Meta’s WhatsApp fees are separate. We show them upfront.</p>
+        <h2 id="trial-h">Free for 14 days on your own inquiries. Then the price in writing.</h2>
+        <p>No card to start. You see the price in rupees, in writing, before you pay anything. Meta’s WhatsApp fees are separate, and we show them upfront.</p>
       </div>
-      <div class="tcards">
-        {tiers.map(([t, d, cta, msg], i) => (
-          <article class={`tier spot${i === 1 ? ' mid' : ''}`} data-reveal style={`--d:${i}`}>
-            <h3>{t}</h3>
-            <p>{d}</p>
-            <a class="btn btn-wa" href={wa(msg)} target="_blank" rel="noopener"><Icon name="chat" />{cta}</a>
-          </article>
-        ))}
+      <div class="t-btns">
+        <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
+        <a class="btn btn-ghost" href="/pricing">See what is included</a>
       </div>
     </div>
   </section>
 
-  <section class="band safety" aria-labelledby="safety-h">
-    <div class="wrap">
-      <div class="head">
-        <p class="kicker">Your customers’ data</p>
-        <h2 id="safety-h">Handled with care.</h2>
-      </div>
-      <div class="scards">
-        {safety.map(([t, d], i) => (
-          <div class="scard" data-reveal style={`--d:${i}`}><Icon name="shield" width="22" height="22" /><h3>{t}</h3><p>{d}</p></div>
-        ))}
-      </div>
-      <p class="sfoot">Details on the <a href="/privacy">privacy page</a>.</p>
-    </div>
-  </section>
-
-  <section class="band faq" aria-labelledby="faq-h">
-    <div class="wrap faq-grid">
-      <div class="faq-side">
-        <div class="head">
-          <p class="kicker">Questions</p>
-          <h2 id="faq-h">Common questions.</h2>
-        </div>
-        <div class="faq-tools" data-faq-tools hidden>
-          <label class="search"><span class="sr">Search the questions</span>
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            <input type="search" placeholder="Search, for example fees" data-faq-search autocomplete="off" />
-          </label>
-          <div class="pills" role="group" aria-label="Filter questions" data-pills>
-            <button type="button" class="pillb" data-cat="all" aria-pressed="true">All</button>
-            <button type="button" class="pillb" data-cat="tools" aria-pressed="false">The tools</button>
-            <button type="button" class="pillb" data-cat="money" aria-pressed="false">Fees</button>
-            <button type="button" class="pillb" data-cat="data" aria-pressed="false">Data</button>
-          </div>
-        </div>
-        <div class="ask-card">
-          <strong>Not on the list?</strong>
-          <span>Ask us on WhatsApp.</span>
-          <a class="btn btn-wa" href={wa('Hi SolarRequests, I have a question that is not on your website.')} target="_blank" rel="noopener"><Icon name="chat" />Ask on WhatsApp</a>
-        </div>
-      </div>
-      <div class="faq-list" data-faq-list>
-        {faqs.map((f, i) => (
-          <details data-cat={f.c}>
-            <summary><b aria-hidden="true">{String(i + 1).padStart(2, '0')}</b><span>{f.q}</span><i aria-hidden="true"></i></summary>
-            <p>{f.a}</p>
-          </details>
-        ))}
-        <p class="none" data-faq-none hidden>No question matches that. <a href={wa('Hi SolarRequests, I have a question that is not on your website.')} target="_blank" rel="noopener">Ask us on WhatsApp</a>.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="band contact" id="contact" aria-labelledby="contact-h">
-    <div class="wrap c-grid">
-      <div class="c-side">
-        <div class="head">
-          <p class="kicker">Contact</p>
-          <h2 id="contact-h">Talk to us.</h2>
-          <p>We reply on WhatsApp.</p>
-        </div>
-        <p class="direct"><a class="btn btn-wa" href={wa()} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a></p>
-      </div>
-      <div class="c-card"><ContactForm id="home-form" /></div>
-    </div>
-  </section>
+  <Faq items={HOME_FAQ} id="faq" />
 </Base>
 
 <style>
-  .rules { background: var(--day); }
-  .alert { display: flex; gap: 1rem; align-items: flex-start; padding: 1.2rem 1.4rem; border-radius: 18px; background: linear-gradient(90deg, rgba(255, 176, 0, 0.2), rgba(255, 176, 0, 0.06)); box-shadow: inset 0 0 0 1px rgba(255, 176, 0, 0.5); margin-bottom: clamp(2.2rem, 1.5rem + 3vw, 4rem); }
-  .a-i { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: var(--ink); box-shadow: 0 0 24px rgba(255, 176, 0, 0.6); }
-  .a-t { font: 700 var(--s1)/1.2 var(--fd); }
-  .a-d { color: var(--ink-2); margin-top: 0.3rem; max-width: 80ch; font-size: var(--s-1); }
-  .rule-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
-  .rule { background: var(--day-2); border-radius: 22px; padding: clamp(1.4rem, 1rem + 1.4vw, 2.2rem); display: grid; gap: 0.9rem; grid-template-rows: auto 1fr auto; box-shadow: inset 0 0 0 1px var(--line); transition: transform 0.5s var(--ease); }
-  .rule:hover { transform: translateY(-4px); }
-  .rule h3 { font-size: var(--s2); letter-spacing: -0.03em; }
-  .r-detail { color: var(--ink-2); }
-  .r-tool { border-top: 1px solid var(--line-2); padding-top: 0.9rem; display: grid; gap: 0.3rem; }
-  .r-tool span { font-size: 0.82rem; font-weight: 700; color: var(--ink-3); display: flex; align-items: center; gap: 0.45rem; }
-  .r-tool span::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 10px var(--sun); }
-  .r-tool p { font-weight: 600; }
-  .rules-foot { margin-top: 1.6rem; font-size: 0.86rem; color: var(--ink-3); max-width: 80ch; }
-  @media (max-width: 820px) { .rule-list { grid-template-columns: 1fr; } }
-
-  .start { background: var(--day); }
-  .steps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem; position: relative; }
-  .steps::before { content: ''; position: absolute; left: 22px; right: 22px; top: 22px; height: 3px; background: var(--day-3); border-radius: 3px; }
-  .steps::after { content: ''; position: absolute; left: 22px; right: 22px; top: 22px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--sun), var(--sun-2)); box-shadow: 0 0 12px rgba(255, 176, 0, 0.7); transform-origin: left; transform: scaleX(1); }
-  :global(.js) .steps::after { transform: scaleX(0); }
-  :global(.js) .steps.in::after { transform: scaleX(1); transition: transform 2s var(--ease) 0.2s; }
-  .steps li { display: grid; gap: 0.7rem; align-content: start; position: relative; padding-top: 0; }
-  .step-n { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; background: var(--ink); color: #fff; box-shadow: 0 0 0 7px var(--day); position: relative; z-index: 1; }
-  .steps li:first-child .step-n { background: var(--sun); color: var(--ink); }
-  .steps h3 { font-size: var(--s1); margin-top: 0.6rem; }
-  .steps p { color: var(--ink-2); }
-  @media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; row-gap: 2rem; } .steps::before, .steps::after { display: none; } }
-  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
-
+  .tools { background: var(--day); }
+  .more-row { margin-top: 1.6rem; }
   .nots { overflow: hidden; }
   .ngrid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 1rem + 5vw, 6rem); align-items: start; }
   .nots .head { margin-bottom: 0; justify-items: start; }
@@ -276,83 +102,10 @@ const schema = [
   .x { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--sun); box-shadow: inset 0 0 0 1.5px rgba(255, 176, 0, 0.55); }
   @media (max-width: 900px) { .ngrid { grid-template-columns: 1fr; } }
 
-  .tiers { background: var(--day-2); }
-  .tcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; align-items: stretch; }
-  .tier { background: #fff; border-radius: 24px; padding: clamp(1.5rem, 1rem + 1.6vw, 2.4rem); display: grid; gap: 1rem; align-content: space-between; box-shadow: inset 0 0 0 1px var(--line); transition: transform 0.5s var(--ease), box-shadow 0.5s; }
-  .tier:hover { transform: translateY(-5px); box-shadow: inset 0 0 0 1px var(--line-2), 0 36px 60px -44px rgba(10, 19, 48, 0.6); }
-  .tier.mid { background: var(--ink); color: #fff; }
-  .tier.mid p { color: var(--t-d2); }
-  .tier h3 { font-size: var(--s2); }
-  .tier p { color: var(--ink-2); }
-  .tier .btn { justify-self: start; }
-  @media (max-width: 900px) { .tcards { grid-template-columns: 1fr; } }
 
-  .safety { background: var(--day); }
-  .scards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem; }
-  .scard { display: grid; gap: 0.6rem; align-content: start; padding: 1.5rem; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--line); background: var(--day); }
-  .scard svg { color: var(--cell); }
-  .scard h3 { font-size: var(--s1); }
-  .scard p { color: var(--ink-2); font-size: var(--s-1); }
-  .sfoot { margin-top: 1.4rem; color: var(--ink-3); font-size: var(--s-1); max-width: 70ch; }
-  @media (max-width: 960px) { .scards { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 560px) { .scards { grid-template-columns: 1fr; } }
-
-  .faq { background: var(--day-2); }
-  .faq-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(1rem, 0.5rem + 4vw, 5rem); align-items: start; }
-  .faq-side { display: grid; gap: 1.3rem; align-content: start; position: sticky; top: 100px; }
-  .faq .head { justify-items: start; margin-bottom: 0; }
-  .faq .head h2 { font-size: var(--s3); }
-  .faq-tools { display: grid; gap: 0.9rem; }
-  .faq-tools[hidden] { display: none; }
-  .search { position: relative; display: block; color: var(--ink-3); }
-  .search svg { position: absolute; left: 14px; top: 50%; translate: 0 -50%; }
-  .search input { width: 100%; min-height: 48px; border-radius: 14px; border: 0; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); padding: 0 1rem 0 42px; font: 500 1rem var(--f); color: var(--ink); transition: box-shadow .2s; }
-  .search input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 5px rgba(255, 176, 0, 0.3); }
-  .pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .pillb { font: 600 var(--s-1)/1 var(--f); min-height: 40px; padding: 0 1rem; border-radius: 99px; border: 0; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); cursor: pointer; transition: background 0.3s, color 0.3s, transform .3s var(--ease); }
-  .pillb:hover { transform: translateY(-2px); }
-  .pillb[aria-pressed='true'] { background: var(--ink); color: #fff; box-shadow: none; }
-  .ask-card { display: grid; gap: 0.7rem; justify-items: start; padding: 1.3rem 1.4rem; border-radius: 20px; background: var(--ink); color: #d3dbf1; line-height: 1.45; }
-  .ask-card strong { color: #fff; font: 700 var(--s1)/1.2 var(--fd); }
-  .faq-list { display: grid; gap: 0.7rem; }
-  details { background: #fff; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .3s, translate .3s var(--ease); position: relative; overflow: clip; }
-  details:hover { translate: 0 -2px; }
-  details[hidden] { display: none; }
-  details[open] { box-shadow: inset 0 0 0 1.5px var(--ink), 0 16px 32px -18px rgba(10, 19, 48, .35); }
-  details::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--sun); transform: scaleY(0); transform-origin: top; transition: transform .45s var(--ease); }
-  details[open]::before { transform: none; }
-  summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; padding: 1.2rem 1.4rem; font: 650 var(--s1)/1.25 var(--fd); letter-spacing: -0.02em; min-height: 64px; }
-  summary:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; border-radius: 18px; }
-  summary b { font: 500 .78rem var(--fm, monospace); color: var(--ink-3); letter-spacing: .04em; }
-  summary::-webkit-details-marker { display: none; }
-  summary i { flex: none; width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-2); position: relative; transition: transform 0.4s var(--ease), background 0.3s; }
-  summary i::before, summary i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; background: var(--ink); }
-  summary i::after { transform: rotate(90deg); transition: transform 0.4s var(--ease); }
-  details[open] summary i { background: var(--sun); transform: rotate(180deg); }
-  details[open] summary i::after { transform: none; }
-  details p { padding: 0 1.4rem 1.5rem calc(1.4rem + 2.4rem); color: var(--ink-2); max-width: 64ch; line-height: 1.6; }
-  .none { padding: 1.2rem 1.4rem; color: var(--ink-2); }
-  .none a { text-decoration: underline; font-weight: 600; }
-  @supports (interpolate-size: allow-keywords) {
-    :global(:root) { interpolate-size: allow-keywords; }
-    details::details-content { block-size: 0; overflow: clip; transition: block-size .45s var(--ease), content-visibility .45s allow-discrete; }
-    details[open]::details-content { block-size: auto; }
-  }
-  @media (max-width: 900px) { .faq-side { position: static; } details p { padding-left: 1.4rem; } }
-  @media (prefers-reduced-motion: reduce) { details, details::before, details::details-content { transition: none; } }
-  @media (max-width: 900px) { .faq-grid { grid-template-columns: 1fr; } }
-
-  .contact { background: var(--day); }
-  .flow { list-style: none; display: flex; flex-wrap: wrap; gap: 0.8rem 1.6rem; margin: -1.4rem 0 2rem; }
-  .flow li { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 600; color: var(--ink-2); }
-  .flow .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: var(--ink); font-size: 0.85rem; }
-  .c-card { min-width: 0; }
-  .c-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(1.6rem, 1rem + 3vw, 4rem); align-items: start; }
-  .c-side .head { margin-bottom: 1.6rem; }
-  .next { list-style: none; display: grid; gap: 1.1rem; }
-  .next li { display: grid; grid-template-columns: 34px 1fr; gap: 0.9rem; align-items: start; color: var(--ink-2); line-height: 1.45; }
-  .next b { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font: 700 0.95rem var(--fd); }
-  .next strong { color: var(--ink); }
-  .direct { margin-top: 1.6rem; display: flex; align-items: center; flex-wrap: wrap; gap: 0.8rem; color: var(--ink-2); font-weight: 600; }
-  @media (max-width: 900px) { .c-grid { grid-template-columns: 1fr; } }
+  .trial { background: var(--day-2); }
+  .t-in { display: grid; grid-template-columns: minmax(0, 1.3fr) auto; gap: clamp(1.5rem, 1rem + 3vw, 4rem); align-items: center; }
+  .trial .head { margin-bottom: 0; }
+  .t-btns { display: grid; gap: 0.8rem; justify-items: stretch; }
+  @media (max-width: 860px) { .t-in { grid-template-columns: 1fr; } }
 </style>

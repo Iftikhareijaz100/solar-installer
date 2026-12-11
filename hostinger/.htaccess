@@ -15,6 +15,7 @@ ErrorDocument 404 /404.html
 
   # Form and visit counter go to the PHP versions of the Vercel functions
   RewriteRule ^api/contact/?$ api/contact.php [L]
+  RewriteRule ^api/trial/?$ api/trial.php [L]
   RewriteRule ^api/visit/?$ api/visit.php [L]
   RewriteRule ^api/site/?$ api/site.php [L]
 

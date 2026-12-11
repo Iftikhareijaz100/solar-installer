@@ -1,0 +1,84 @@
+---
+import Icon from './Icons.astro';
+import { TRIAL_URL } from '../site.js';
+const { compact = false } = Astro.props;
+const steps = [
+  ['Try it first', 'Paste a customer message into the demo above, or start the free trial. Nothing is installed and no card is needed.'],
+  ['We set it up with you', 'One call of about 20 minutes: your prices, your wording, your service areas. Your WhatsApp is connected last, with our help.'],
+  ['You stay in charge', 'Your team approves quotes and wording. You read one evening message, and take over any chat with one tap.'],
+];
+const kpis = [['9', 'new inquiries'], ['8', 'answered in a minute'], ['5', 'bills received'], ['1', 'visit booked']];
+const needs = [['Mr Ali, Gulberg', 'asked for a person'], ['Mrs Khan, DHA', 'inverter fault'], ['Mr Raza, Model Town', 'accepted quote 41']];
+---
+<section class="band use" id="use" aria-labelledby="use-h">
+  <div class="wrap use-grid">
+    <div class="u-copy">
+      <div class="head">
+        <p class="kicker">How you use it</p>
+        <h2 id="use-h">You set it up once. Then you only approve.</h2>
+        {!compact && <p>The tools answer, draft and remind. A person on your team decides anything that commits the company: a price, a quote, a promise.</p>}
+      </div>
+      <ol class="u-steps">
+        {steps.map(([h, p], i) => (
+          <li data-reveal style={`--d:${i}`}><span class="step-n num">{i + 1}</span><div><h3>{h}</h3><p>{p}</p></div></li>
+        ))}
+      </ol>
+      <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
+    </div>
+
+    <div class="u-visual" data-reveal role="img" aria-label="Example of what the owner sees: a daily summary and a list of customers who need a person">
+      <div class="app">
+        <div class="app-bar"><i></i><b>Today</b><em>Example</em></div>
+        <div class="kpis">
+          {kpis.map(([n, l]) => <div class="kpi"><b class="num">{n}</b><span>{l}</span></div>)}
+        </div>
+        <p class="app-h">Needs you</p>
+        <ul class="needs">
+          {needs.map(([a, b]) => <li><span class="dot"></span><span><strong>{a}</strong> {b}</span><span class="take">Take over</span></li>)}
+        </ul>
+        <p class="app-h">Your tools</p>
+        <ul class="onoff">
+          <li>First reply <b class="on">On</b></li>
+          <li>Quote builder <b class="on">On</b></li>
+          <li>Battery follow-up <b>Paused</b></li>
+        </ul>
+      </div>
+      <div class="wa-note">
+        <p><strong>Evening report</strong> 9 inquiries, 8 answered in a minute, 3 customers need you.</p>
+        <small>Example with made-up numbers</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .use { background: var(--day-2); }
+  .use-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: center; }
+  .u-copy .head { margin-bottom: 1.6rem; }
+  .u-steps { list-style: none; display: grid; gap: 1.2rem; margin-bottom: 2rem; }
+  .u-steps li { display: grid; grid-template-columns: 44px 1fr; gap: 1rem; align-items: start; }
+  .step-n { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; background: var(--ink); color: #fff; }
+  .u-steps li:first-child .step-n { background: var(--sun); color: var(--ink); }
+  .u-steps h3 { font-size: var(--s1); margin-bottom: 0.2rem; }
+  .u-steps p { color: var(--ink-2); max-width: 48ch; }
+  .u-visual { position: relative; display: grid; justify-items: center; padding-bottom: 2.4rem; }
+  .app { width: min(100%, 400px); background: #fff; border-radius: 28px; box-shadow: 0 50px 80px -50px rgba(10, 19, 48, 0.7), inset 0 0 0 1px var(--line); padding: 0 0 1.2rem; overflow: hidden; }
+  .app-bar { display: flex; align-items: center; gap: 0.7rem; padding: 1rem 1.2rem; background: var(--ink); color: #fff; }
+  .app-bar i { width: 12px; height: 12px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 12px var(--sun); }
+  .app-bar em { margin-left: auto; font-style: normal; font-size: 0.76rem; background: rgba(255,255,255,.16); padding: 0.2rem 0.6rem; border-radius: 99px; }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; padding: 1rem 1.2rem 0.4rem; }
+  .kpi { background: var(--day-2); border-radius: 14px; padding: 0.8rem 0.9rem; display: grid; gap: 0.1rem; }
+  .kpi b { font: 700 1.7rem/1 var(--fd); letter-spacing: -0.04em; }
+  .kpi span { color: var(--ink-3); font-size: 0.84rem; }
+  .app-h { padding: 0.9rem 1.2rem 0.4rem; font-weight: 700; font-size: 0.9rem; }
+  .needs, .onoff { list-style: none; padding: 0 1.2rem; display: grid; gap: 0.35rem; }
+  .needs li { display: grid; grid-template-columns: auto 1fr auto; gap: 0.6rem; align-items: center; font-size: 0.9rem; padding: 0.55rem 0.7rem; border-radius: 12px; background: #fff7e0; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sun); }
+  .take { font-size: 0.78rem; font-weight: 700; background: var(--ink); color: #fff; padding: 0.3rem 0.6rem; border-radius: 99px; }
+  .onoff li { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 0.35rem 0; border-bottom: 1px dashed var(--line); }
+  .onoff b { font-size: 0.78rem; padding: 0.15rem 0.55rem; border-radius: 99px; background: var(--day-3); }
+  .onoff b.on { background: #dcf5e4; color: var(--ok); }
+  .wa-note { position: absolute; right: 0; bottom: 0; width: min(78%, 300px); background: #d9fdd3; border-radius: 16px 16px 4px 16px; padding: 0.8rem 1rem; box-shadow: 0 20px 40px -22px rgba(10, 19, 48, 0.55); font-size: 0.9rem; line-height: 1.4; }
+  .wa-note small { color: #4a5a50; }
+  @media (max-width: 900px) { .use-grid { grid-template-columns: 1fr; } .wa-note { right: 4%; } }
+</style>

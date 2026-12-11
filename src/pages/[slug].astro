@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icons.astro';
-import { TOOLS, wa, SITE } from '../site.js';
+import { TOOLS, wa, SITE, TRIAL_URL } from '../site.js';
 import { TOOL_PAGES } from '../tool-content.js';
 
 export function getStaticPaths() {
@@ -12,7 +12,7 @@ const { slug } = Astro.params;
 const tool = TOOLS.find((t) => t.slug === slug);
 const c = TOOL_PAGES[slug];
 const others = TOOLS.filter((t) => t.slug !== slug);
-const icons = { 'whatsapp-replies': 'inbox', quotes: 'quote', 'net-billing-files': 'file', 'after-sales': 'wrench' };
+const icons = Object.fromEntries(TOOLS.map((t) => [t.slug, t.icon]));
 const schema = [
   {
     '@context': 'https://schema.org',
@@ -34,10 +34,10 @@ const schema = [
 ];
 ---
 <Base title={c.metaTitle} description={c.description} path={`/${slug}`} waText={c.waText} schema={schema}>
-  <PageHero kicker={tool.title} title={c.h1} lede={c.lede} crumbs={[{ href: '/', label: 'Home' }, { href: '/#product', label: 'Tools' }, { label: tool.title }]}>
+  <PageHero kicker={tool.title} title={c.h1} lede={c.lede} crumbs={[{ href: '/', label: 'Home' }, { href: '/tools', label: 'Tools' }, { label: tool.title }]}>
     <div class="t-cta">
+      <a class="btn btn-sun" href={TRIAL_URL} data-magnetic>Start free trial <Icon name="arrow" /></a>
       <a class="btn btn-wa" href={wa(c.waText)} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
-      <a class="btn btn-ghost" href="/#demo">Try the live demo</a>
     </div>
     <ol class="t-flow glass" slot="aside" aria-label="How it flows">
       <li class="tf-h"><span class="tf-ico"><Icon name={icons[slug]} width="20" height="20" /></span>How it flows</li>
@@ -60,6 +60,33 @@ const schema = [
       </ul>
     </div>
   </section>
+
+  {c.sample && (
+    <section class="band sample" aria-labelledby="sample-h">
+      <div class="wrap s-grid">
+        <div class="head">
+          <p class="kicker">See it</p>
+          <h2 id="sample-h">{c.sample.title}.</h2>
+          <p class="s-note">{c.sample.note}</p>
+        </div>
+        {c.sample.kind === 'chat' ? (
+          <div class="phone-s" data-reveal role="img" aria-label="Example WhatsApp conversation">
+            <div class="ps-bar"><i></i><b>Example chat</b></div>
+            <ul class="ps-msgs">
+              {c.sample.lines.map(([who, text]) => <li class={who}>{text}</li>)}
+            </ul>
+          </div>
+        ) : (
+          <div class="phone-s report" data-reveal role="img" aria-label="Example evening report">
+            <div class="ps-bar"><i></i><b>SolarRequests</b><em>Example</em></div>
+            <div class="ps-rep">
+              {c.sample.lines.map(([k, a, b]) => k === 'head' ? <p class="rh">{a}</p> : k === 'row' ? <p class="rr"><span>{a}</span><b class="num">{b}</b></p> : <p class="ri">{a}</p>)}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
 
   <section class="band dark wont">
     <div class="w-glow" aria-hidden="true"></div>
@@ -97,7 +124,7 @@ const schema = [
 
   <section class="band t-next">
     <div class="wrap">
-      <div class="head"><p class="kicker">Other tools</p><h2>They share one customer record.</h2></div>
+      <div class="head"><p class="kicker">Other tools</p><h2>They share one customer record.</h2><p class="lead-s">Every tool reads and writes the same customer record, so nothing is typed twice. <a href="/tools">See all six tools</a>.</p></div>
       <ul class="next-list">
         {others.map((t) => (
           <li><a href={`/${t.slug}`}><span class="n-ico"><Icon name={icons[t.slug]} width="20" height="20" /></span><span class="n-t"><strong>{t.title}</strong><span>{t.line}</span></span><Icon name="arrow" width="20" height="20" /></a></li>
@@ -154,11 +181,31 @@ const schema = [
 
   .t-next { background: var(--day-2); }
   .t-next h2 { font-size: var(--s3) !important; }
-  .next-list { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .next-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+  .lead-s { color: var(--ink-2); margin-top: .6rem; max-width: 60ch; } .lead-s a { text-decoration: underline; font-weight: 600; }
   .next-list a { display: grid; grid-template-columns: auto 1fr auto; gap: 0.9rem; align-items: center; padding: 1.3rem; border: 1px solid var(--line); border-radius: var(--r); text-decoration: none; background: #fff; transition: border-color 0.2s, transform 0.35s var(--ease), box-shadow 0.35s var(--ease); }
   .next-list a:hover { border-color: var(--ink); transform: translateY(-3px); box-shadow: 0 24px 40px -30px rgba(11,15,23,0.5); }
   .n-ico { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: var(--night); color: var(--sun); }
   .n-t { display: grid; gap: 0.15rem; }
   .n-t span { font-size: 0.88rem; color: var(--ink-3); }
   @media (max-width: 900px) { .next-list { grid-template-columns: 1fr; } }
+
+  .sample { background: var(--day-2); }
+  .s-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(1.5rem, 1rem + 4vw, 5rem); align-items: center; }
+  .s-note { color: var(--ink-3); margin-top: 0.8rem; max-width: 42ch; }
+  .phone-s { background: #efeae2; border-radius: 26px; box-shadow: 0 40px 70px -46px rgba(10, 19, 48, 0.6), inset 0 0 0 1px var(--line); overflow: hidden; max-width: 520px; width: 100%; justify-self: end; }
+  .ps-bar { display: flex; align-items: center; gap: 0.7rem; padding: 0.9rem 1.1rem; background: #0b3b2e; color: #fff; }
+  .ps-bar i { width: 34px; height: 34px; border-radius: 50%; background: var(--sun); box-shadow: inset 0 0 0 3px #0b3b2e, 0 0 0 2px var(--sun); }
+  .ps-bar em { margin-left: auto; font-style: normal; font-size: 0.78rem; background: rgba(255,255,255,.16); padding: 0.2rem 0.6rem; border-radius: 99px; }
+  .ps-msgs { list-style: none; display: grid; gap: 0.55rem; padding: 1.1rem; }
+  .ps-msgs li { max-width: 86%; padding: 0.65rem 0.9rem; border-radius: 14px; font-size: 0.95rem; line-height: 1.45; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+  .ps-msgs .them { background: #fff; justify-self: start; border-top-left-radius: 4px; }
+  .ps-msgs .us { background: #d9fdd3; justify-self: end; border-top-right-radius: 4px; }
+  .ps-rep { background: #fff; margin: 1.1rem; border-radius: 14px; padding: 1rem 1.1rem; display: grid; gap: 0.1rem; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+  .ps-rep p { font-size: 0.95rem; }
+  .rh { font-weight: 700; margin-top: 0.7rem; } .rh:first-child { margin-top: 0; }
+  .rr { display: flex; justify-content: space-between; gap: 1rem; color: var(--ink-2); padding: 0.18rem 0; border-bottom: 1px dashed var(--line); }
+  .rr b { color: var(--ink); }
+  .ri { color: var(--ink-2); padding: 0.1rem 0 0.1rem 0.9rem; position: relative; } .ri::before { content: ''; position: absolute; left: 0; top: 0.75em; width: 6px; height: 6px; border-radius: 50%; background: var(--sun); }
+  @media (max-width: 860px) { .s-grid { grid-template-columns: 1fr; } .phone-s { justify-self: stretch; max-width: none; } }
 </style>

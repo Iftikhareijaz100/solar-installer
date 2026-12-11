@@ -1,12 +1,19 @@
 ---
 import Icon from './Icons.astro';
 import { wa } from '../site.js';
-const { id = 'contact-form' } = Astro.props;
-const sizes = ['Just me', '2–5 people', '6–20 people', 'More than 20'];
-const needs = ['Replying to inquiries', 'Quotations', 'Net billing files', 'After-sales', 'Not sure'];
+const {
+  id = 'contact-form',
+  action = '/api/contact',
+  heading = 'Send us a message',
+  submit = 'Send',
+  legend = 'What do you need help with?',
+  needs = ['Replying to inquiries', 'Quotations', 'Net billing files', 'After-sales', 'Not sure'],
+  volumes = null,
+  doneNote = 'We will reply on WhatsApp.',
+} = Astro.props;
 ---
-<form class="cform" id={id} action="/api/contact" method="post" novalidate>
-  <div class="form-top"><b>Send us a message</b></div>
+<form class="cform" id={id} action={action} method="post" novalidate>
+  <div class="form-top"><b>{heading}</b></div>
   <div class="body">
     <div class="row two">
       <div class="field"><label for={`${id}-name`}>Your name</label><input id={`${id}-name`} name="name" autocomplete="name" required maxlength="80" aria-describedby={`${id}-name-e`} /><small class="e" id={`${id}-name-e`}></small></div>
@@ -17,9 +24,15 @@ const needs = ['Replying to inquiries', 'Quotations', 'Net billing files', 'Afte
       <div class="field"><label for={`${id}-city`}>City</label><input id={`${id}-city`} name="city" autocomplete="address-level2" required maxlength="60" aria-describedby={`${id}-city-e`} /><small class="e" id={`${id}-city-e`}></small></div>
     </div>
 
-    <fieldset class="chips"><legend>What do you need help with?</legend>
+    <fieldset class="chips"><legend>{legend}</legend>
       <div class="chipset">{needs.map((v) => <label class="chip"><input type="radio" name="interest" value={v} /><span>{v}</span></label>)}</div>
     </fieldset>
+
+    {volumes && (
+      <fieldset class="chips"><legend>How many new inquiries do you get in a week?</legend>
+        <div class="chipset">{volumes.map((v) => <label class="chip"><input type="radio" name="volume" value={v} /><span>{v}</span></label>)}</div>
+      </fieldset>
+    )}
 
     <div class="hp" aria-hidden="true"><label for={`${id}-web`}>Leave this empty</label><input id={`${id}-web`} name="website" tabindex="-1" autocomplete="off" /></div>
     <input type="hidden" name="started" value="" />
@@ -30,7 +43,7 @@ const needs = ['Replying to inquiries', 'Quotations', 'Net billing files', 'Afte
     </label>
     <small class="e consent-e" data-consent-e></small>
     <div class="actions">
-      <button class="btn send" type="submit"><span class="lbl">Send</span><Icon name="arrow" /><i class="spin" aria-hidden="true"></i></button>
+      <button class="btn send" type="submit"><span class="lbl">{submit}</span><Icon name="arrow" /><i class="spin" aria-hidden="true"></i></button>
     </div>
     <p class="status" role="status" aria-live="polite"></p>
   </div>
@@ -38,7 +51,7 @@ const needs = ['Replying to inquiries', 'Quotations', 'Net billing files', 'Afte
   <div class="done" hidden tabindex="-1">
     <svg class="tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="#1f9d55" stroke-width="3"/><path d="M15 27l8 8 14-16" fill="none" stroke="#1f9d55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <h3 data-done-title>Thank you. We have your message.</h3>
-    <p>We will reply on WhatsApp.</p>
+    <p>{doneNote}</p>
     <div class="d-actions">
       <a class="btn btn-wa" data-done-wa href={wa()} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
       <button class="btn-ghost" type="button" data-again>Send another</button>

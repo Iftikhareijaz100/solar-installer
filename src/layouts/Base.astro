@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import Icon from '../components/Icons.astro';
-import { SITE, wa, TOOLS } from '../site.js';
+import { SITE, wa, TOOLS, GROUPS, APP_URL, TRIAL_URL } from '../site.js';
 
 const {
   title,
@@ -22,18 +22,17 @@ const org = {
   name: SITE.name,
   url: SITE.url,
   logo: `${SITE.url}/icon-512.png`,
-  description: 'AI tools and automation for solar installation companies in Pakistan.',
+  description: 'Tools that run the repeat work of solar installation companies in Pakistan: WhatsApp replies, quotations, net billing files and after-sales.',
   areaServed: { '@type': 'Country', name: 'Pakistan' },
   contactPoint: { '@type': 'ContactPoint', telephone: '+92-315-2552692', contactType: 'sales', availableLanguage: ['English'] },
 };
 const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, inLanguage: 'en-PK' };
 const ld = [org, site, ...schema];
 const nav = [
-  { href: '/#product', label: 'What we do' },
-  { href: '/#demo', label: 'Live demo' },
-  { href: '/#proof', label: 'Check us' },
-  { href: '/#rules', label: '2026 rules' },
-  { href: '/limits', label: 'Limits' },
+  { href: '/tools', label: 'Tools' },
+  { href: '/how-it-works', label: 'How it works' },
+  { href: '/pricing', label: 'Pricing' },
+  { href: '/rules', label: '2026 rules' },
   { href: '/contact', label: 'Contact' },
 ];
 const year = new Date().getFullYear();
@@ -103,7 +102,7 @@ const year = new Date().getFullYear();
     <meta property="og:image" content={og} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="SolarRequests: AI tools for solar installers in Pakistan" />
+    <meta property="og:image:alt" content="SolarRequests: tools for solar installers in Pakistan" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
@@ -122,18 +121,26 @@ const year = new Date().getFullYear();
         <nav class="nav-desktop" aria-label="Main">
           {nav.map((n) => <a href={n.href}>{n.label}</a>)}
         </nav>
-        <a class="btn btn-wa head-cta" data-magnetic href={wa(waText)} target="_blank" rel="noopener">
-          <Icon name="chat" />Chat with us
-        </a>
+        <div class="head-actions">
+          <a class="login" href={APP_URL}>Log in</a>
+          <a class="btn btn-sun btn-sm" href={TRIAL_URL}>Start free trial</a>
+          <a class="btn btn-wa btn-sm head-chat" data-magnetic href={wa(waText)} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+            <Icon name="chat" /><span>Chat</span>
+          </a>
+        </div>
         <details class="nav-mobile">
           <summary aria-label="Menu"><span></span><span></span></summary>
           <div class="nav-sheet">
             <nav aria-label="Mobile">
               {nav.map((n) => <a href={n.href}>{n.label}</a>)}
-              <p class="sheet-label">Tools</p>
+              <p class="sheet-label">The tools</p>
               {TOOLS.map((t) => <a class="sub" href={`/${t.slug}`}>{t.title}</a>)}
             </nav>
-            <a class="btn btn-wa" href={wa(waText)} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
+            <div class="sheet-btns">
+              <a class="btn btn-sun" href={TRIAL_URL}>Start free trial</a>
+              <a class="btn btn-ghost" href={APP_URL}>Log in</a>
+              <a class="btn btn-wa" href={wa(waText)} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
+            </div>
           </div>
         </details>
       </div>
@@ -148,8 +155,9 @@ const year = new Date().getFullYear();
       <div class="foot-glow" aria-hidden="true"></div>
       <div class="wrap">
         <div class="foot-cta">
-          <p class="foot-big">Send us a few real inquiries. We’ll show you what the tools would do with them.</p>
+          <p class="foot-big">Try it on your own inquiries. Free for 14 days.</p>
           <div class="foot-actions">
+            <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
             <a class="btn btn-wa" href={wa(waText || 'Hi SolarRequests, I would like to see what your tools would do with a few of our real inquiries.')} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
             <span class="foot-phone">WhatsApp <a class="num" href={wa(waText)} target="_blank" rel="noopener">{SITE.phoneDisplay}</a></span>
           </div>
@@ -158,18 +166,29 @@ const year = new Date().getFullYear();
         <div class="foot-grid">
           <div class="foot-brand">
             <a class="brand" href="/"><Icon name="logo" width="30" height="30" /><span>SolarRequests</span></a>
-            <p>AI tools and automation for solar installation companies in Pakistan.</p>
+            <p>Tools that run the repeat work of solar installation companies in Pakistan. Your team approves everything that goes out.</p>
           </div>
           <div>
             <p class="foot-h">Tools</p>
             <ul>{TOOLS.map((t) => <li><a href={`/${t.slug}`}>{t.title}</a></li>)}</ul>
           </div>
           <div>
+            <p class="foot-h">Learn</p>
+            <ul>
+              <li><a href="/how-it-works">How it works</a></li>
+              <li><a href="/pricing">Pricing and free trial</a></li>
+              <li><a href="/rules">2026 net billing rules</a></li>
+              <li><a href="/limits">What it can’t do</a></li>
+            </ul>
+          </div>
+          <div>
             <p class="foot-h">Company</p>
             <ul>
-              <li><a href="/limits">What it can’t do</a></li>
+              <li><a href={APP_URL}>Log in</a></li>
+              <li><a href={TRIAL_URL}>Start free trial</a></li>
               <li><a href="/contact">Contact</a></li>
               <li><a href="/privacy">Privacy</a></li>
+              <li><a href="/terms">Terms</a></li>
             </ul>
           </div>
         </div>
@@ -202,11 +221,15 @@ const year = new Date().getFullYear();
   .nav-desktop { display: flex; gap: 0.2rem; margin-left: auto; }
   .nav-desktop a { text-decoration: none; color: var(--ink-2); font-weight: 560; font-size: 0.94rem; padding: 0.5rem 0.85rem; border-radius: 99px; transition: color 0.2s, background-color 0.2s; }
   .nav-desktop a:hover { color: var(--ink); background: rgba(10, 19, 48, 0.07); }
-  .head-cta { min-height: 42px; padding: 0.6rem 1.05rem; font-size: 0.94rem; }
+  .head-actions { display: flex; align-items: center; gap: 0.5rem; }
+  .login { text-decoration: none; font-weight: 600; font-size: 0.94rem; color: var(--ink); padding: 0.5rem 0.8rem; border-radius: 99px; }
+  .login:hover { background: rgba(10, 19, 48, 0.07); }
+  .sheet-btns { display: grid; gap: 0.7rem; }
   .nav-mobile { display: none; }
 
-  @media (max-width: 900px) {
-    .nav-desktop, .head-cta { display: none; }
+  @media (max-width: 1180px) { .head-chat span { display: none; } .head-chat { padding-inline: 0.8rem; } }
+  @media (max-width: 960px) {
+    .nav-desktop, .head-actions { display: none; }
     .nav-mobile { display: block; margin-left: auto; }
     .nav-mobile summary {
       list-style: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-content: center; gap: 6px; cursor: pointer;
@@ -240,7 +263,7 @@ const year = new Date().getFullYear();
   .foot-phone { color: var(--t-d2); }
   .foot-phone a { color: var(--t-d1); }
   .foot-note { color: var(--t-d3); font-size: var(--s-1); }
-  .foot-grid { position: relative; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 2.5rem; padding: 3rem 0; }
+  .foot-grid { position: relative; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 2.5rem; padding: 3rem 0; }
   .foot-brand { display: grid; gap: 1rem; align-content: start; }
   .foot-brand p { color: var(--t-d2); max-width: 32ch; }
   .foot-h { font-size: var(--s-1); color: var(--t-d3); margin-bottom: 0.9rem; }
@@ -248,7 +271,7 @@ const year = new Date().getFullYear();
   .foot-grid ul a { text-decoration: none; color: var(--t-d1); }
   .foot-grid ul a:hover { text-decoration: underline; }
   .foot-base { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line-d); font-size: var(--s-1); color: var(--t-d3); }
-  @media (max-width: 760px) { .foot-grid { grid-template-columns: 1fr 1fr; } .foot-brand { grid-column: 1 / -1; } }
+  @media (max-width: 900px) { .foot-grid { grid-template-columns: 1fr 1fr; } .foot-brand { grid-column: 1 / -1; } }
 
   /* Floating WhatsApp button: a pill bottom-right on large screens, a full-width bar on phones */
   .mobile-cta {

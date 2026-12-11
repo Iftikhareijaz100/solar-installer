@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ToolGrid from '../components/ToolGrid.astro';
+import Icon from '../components/Icons.astro';
+import { wa, TRIAL_URL } from '../site.js';
+
+const extra = {
+  'whatsapp-replies': 'Starts when a customer messages you',
+  'battery-follow-up': 'Starts when you upload your customer list',
+  quotes: 'Starts when survey details are entered',
+  'net-billing-files': 'Starts when a system is sold',
+  'after-sales': 'Starts when an installation is recorded',
+  'owner-report': 'Arrives every evening on WhatsApp',
+};
+const flow = ['A customer messages', 'First reply and bill photo', 'Quote approved by your team', 'Visit booked', 'DISCO file tracked', 'Warranty and care'];
+const later = [
+  ['Inverter monitoring', 'Flags systems that go offline or produce far less than their own history. Needs approval from each monitoring platform.'],
+  ['Facebook ad helper', 'Writes ad text in Urdu and English for ads that open a WhatsApp chat.'],
+  ['Financing helper', 'Lists current bank instalment plans and collects the customer’s documents.'],
+  ['Factory and shop bill reader', 'Reads commercial bills and drafts an outline for your engineer.'],
+  ['Homeowner quote requests', 'A page where homeowners ask for quotes. Each request goes to up to three installers in their city.'],
+];
+---
+<Base title="The six tools" description="Six tools for solar installation companies in Pakistan: WhatsApp first reply, battery follow-up, quote builder, net billing file tracker, after-sales desk and an owner daily report." path="/tools">
+  <PageHero kicker="The tools" title="Six tools. One customer record." lede="Each tool does one repeat job. They share the same customer, so a bill photo read once shows up in the quote, the file and the warranty register. Your team approves anything that commits the company." crumbs={[{ href: '/', label: 'Home' }, { label: 'Tools' }]}>
+    <div class="t-cta">
+      <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
+      <a class="btn btn-wa" href={wa()} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
+    </div>
+  </PageHero>
+
+  <section class="band all">
+    <div class="wrap"><ToolGrid grouped extra={extra} /></div>
+  </section>
+
+  <section class="band together">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">How they fit together</p>
+        <h2>One customer, followed from the first message.</h2>
+        <p>You do not need all six. Most companies start with the first reply or the quote builder, and add the next tool when the first one is trusted.</p>
+      </div>
+      <ol class="flow" data-io>
+        {flow.map((f, i) => <li data-reveal style={`--d:${i}`}><span class="num">{i + 1}</span>{f}</li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="band later">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Later</p>
+        <h2>Not built yet, and we say so.</h2>
+        <p>These come after the first six are working for paying companies. Tell us which one you want first.</p>
+      </div>
+      <ul class="later-list">
+        {later.map(([h, p]) => (
+          <li><div><h3>{h}</h3><p>{p}</p></div><a class="btn btn-ghost btn-sm" href={wa(`Hi SolarRequests, please tell me when "${h}" is ready.`)} target="_blank" rel="noopener">Tell me when ready</a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .t-cta { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .all { background: var(--day); }
+  .together { background: var(--day-2); }
+  .flow { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.8rem; counter-reset: s; }
+  .flow li { background: #fff; border-radius: 18px; padding: 1.1rem; display: grid; gap: 0.7rem; font-weight: 600; line-height: 1.3; box-shadow: inset 0 0 0 1px var(--line); position: relative; }
+  .flow .num { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; font-size: 0.85rem; }
+  .flow li:first-child .num { background: var(--sun); color: var(--ink); }
+  .later { background: var(--day); }
+  .later-list { list-style: none; display: grid; gap: 0.8rem; }
+  .later-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1.3rem 1.5rem; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  .later-list h3 { font-size: var(--s1); margin-bottom: 0.2rem; }
+  .later-list p { color: var(--ink-2); max-width: 62ch; }
+  @media (max-width: 1000px) { .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .flow { grid-template-columns: 1fr 1fr; } }
+</style>
