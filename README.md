@@ -11,7 +11,7 @@ Everything runs on the Hostinger plan. No outside services.
 
 - `hostinger/api/contact.php` saves the contact form to MySQL, limits floods (5 per hour per visitor), skips duplicates, and emails the owner.
 - `hostinger/api/visit.php` keeps anonymous page counts (path + day only).
-- `hostinger/api/admin.php` is the private leads page at `/admin` (password, session, CSRF, search, status, notes, CSV, visit stats). Never indexed.
+- `hostinger/api/admin.php` (+ `_adm_layout.php`, `_adm_views.php`) is the private owner dashboard at `/admin`: password plus an emailed 6-digit code for any new device or address, trusted-device list, analytics, requests, settings. Admin password, alert email and switches live in the database (`sr_settings`), never in Git. `visit.php` stores page views, time, scroll and clicks (no IP); `contact.php` also stores IP/device with a request.
 - `hostinger/api/cron.php` runs daily from a Hostinger cron job: deletes requests 24 months after their last update (unless Customer), clears old rate-limit rows, emails a short summary.
 - `hostinger/api/_db.php` holds the shared code and creates the tables on first use.
 - `.github/workflows/hostinger.yml` builds the site and copies `hostinger/` into the `hostinger` branch, which Hostinger deploys.

@@ -164,16 +164,48 @@ if (calc) {
   });
 }
 
-// Anonymous visit count: page path only. No cookies, no IP stored.
-const countVisit = () => {
+// Visit tracking (listed on /privacy): page, referrer site, screen width, language, timezone, time on page,
+// scroll depth, clicks on WhatsApp/call/form. No cookies, no IP stored. Skipped on the owner's trusted devices.
+const track = (data) => {
   try {
-    if (navigator.webdriver || location.protocol === 'file:') return;
-    const body = JSON.stringify({ path: location.pathname });
+    const body = JSON.stringify(data);
     if (!navigator.sendBeacon?.('/api/visit', new Blob([body], { type: 'application/json' })))
       fetch('/api/visit', { method: 'POST', body, headers: { 'content-type': 'application/json' }, keepalive: true }).catch(() => {});
   } catch {}
 };
-if ('requestIdleCallback' in window) requestIdleCallback(countVisit, { timeout: 3000 }); else setTimeout(countVisit, 1500);
+const path = location.pathname.replace(/\/$/, '') || '/';
+const vid = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36) + ((b >> 3) % 36).toString(36)).join('').slice(0, 16);
+const own = /(?:^|; )sr_me=1/.test(document.cookie);
+const landKey = 'sr_land';
+const countVisit = () => {
+  try {
+    if (own || navigator.webdriver || location.protocol === 'file:') return;
+    let landing = path, ref = '';
+    try {
+      landing = sessionStorage.getItem(landKey) || path; sessionStorage.setItem(landKey, landing);
+      const r = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : '';
+      ref = r && r !== location.hostname ? r : (sessionStorage.getItem('sr_ref') || '');
+      if (ref) sessionStorage.setItem('sr_ref', ref);
+    } catch {}
+    const q = new URLSearchParams(location.search);
+    track({ t: 'pv', vid, path, landing, ref, utm: q.get('utm_source') || '', w: innerWidth, lang: navigator.language || '', tz: Intl.DateTimeFormat().resolvedOptions().timeZone || '' });
+    const t0 = performance.now(); let maxScroll = 0, sent = false;
+    const sc = () => { const h = document.documentElement.scrollHeight - innerHeight; maxScroll = Math.max(maxScroll, h > 0 ? Math.min(100, Math.round((scrollY / h) * 100)) : 100); };
+    addEventListener('scroll', sc, { passive: true }); sc();
+    const end = (force) => { if (sent || (!force && document.visibilityState === 'visible')) return; sent = true; sc(); track({ t: 'end', vid, dur: Math.round((performance.now() - t0) / 1000), scroll: maxScroll }); };
+    document.addEventListener('visibilitychange', () => { end(); if (document.visibilityState === 'visible') sent = false; });
+    addEventListener('pagehide', () => end(true));
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+      const h = a.getAttribute('href') || '';
+      if (/wa\.me|whatsapp/i.test(h)) track({ t: 'ev', vid, path, name: 'whatsapp' });
+      else if (h.startsWith('tel:')) track({ t: 'ev', vid, path, name: 'call' });
+    }, { capture: true });
+    document.addEventListener('focusin', (e) => { if (e.target.closest && e.target.closest('form') && !window.__srForm) { window.__srForm = 1; track({ t: 'ev', vid, path, name: 'form_start' }); } }, { once: false });
+    window.__srTrack = { vid, landing, ref };
+  } catch {}
+};
+if (!own) { if ('requestIdleCallback' in window) requestIdleCallback(countVisit, { timeout: 3000 }); else setTimeout(countVisit, 1500); }
 
 // Heavy motion layer, after the page has painted
 // Weak devices, slow links and data-saver mode keep the light version of the page (everything still works)

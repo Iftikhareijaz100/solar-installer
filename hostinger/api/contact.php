@@ -56,6 +56,18 @@ if ($row['name'] === '' || $row['company'] === '' || $row['city'] === '' || strl
 
 $db = sr_db();
 if (!$db) sr_reply(503, ['ok' => false, 'error' => 'not configured']);
+if (sr_setting('form_open', '1') !== '1') sr_reply(503, ['ok' => false, 'error' => 'form paused']);
+
+// Technical details kept with a request (disclosed on the privacy page and next to the form)
+$ua = sr_ua((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
+$clean = static fn($v, int $n) => preg_replace('/[^a-z0-9.\-\/]/i', '', sr_clean($v, $n)) ?: null;
+$tech = [
+    'ip' => sr_client_ip(), 'country' => sr_country(), 'device' => $ua['device'], 'browser' => $ua['browser'], 'os' => $ua['os'],
+    'source' => sr_source((string) $clean($body['ref'] ?? '', 80)),
+    'landing' => preg_match('/^\/[a-z0-9-]{0,40}$/', (string) ($body['landing'] ?? '')) ? $body['landing'] : null,
+    'ref_host' => $clean($body['ref'] ?? '', 80),
+    'sid' => sr_sid(),
+];
 
 try {
     // Flood guard: 5 requests per hour from one visitor, 200 per day from everyone
@@ -72,9 +84,11 @@ try {
 
     $now = sr_now();
     $db->prepare(
-        'INSERT INTO contact_requests (created_at, updated_at, name, company, phone, city, team_size, interest, message, consent, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)'
-    )->execute([$now, $now, $row['name'], $row['company'], $row['phone'], $row['city'], $row['team_size'], $row['interest'], $row['message'], 'new']);
+        'INSERT INTO contact_requests (created_at, updated_at, name, company, phone, city, team_size, interest, message, consent, status, ip, country, device, browser, os, source, landing, ref_host, sid)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    )->execute([$now, $now, $row['name'], $row['company'], $row['phone'], $row['city'], $row['team_size'], $row['interest'], $row['message'], 'new',
+        $tech['ip'], $tech['country'], $tech['device'], $tech['browser'], $tech['os'], $tech['source'], $tech['landing'], $tech['ref_host'], $tech['sid']]);
+    $db->prepare('INSERT INTO events (ts, vid, sid, path, name, label) VALUES (?, NULL, ?, ?, ?, NULL)')->execute([$now, $tech['sid'], $tech['landing'] ?: '/', 'form_sent']);
 } catch (Throwable $e) {
     error_log('solarrequests contact: ' . $e->getMessage());
     sr_reply(502, ['ok' => false, 'error' => 'save failed']);
@@ -95,8 +109,11 @@ $lines = [
     'Message:',
     $row['message'] ?? '-',
     '',
+    'Device: ' . $tech['device'] . ', ' . $tech['browser'] . ' on ' . $tech['os'] . ($tech['country'] ? ', country ' . $tech['country'] : ''),
+    'Came from: ' . $tech['source'] . ($tech['ref_host'] ? ' (' . $tech['ref_host'] . ')' : '') . ', first page ' . ($tech['landing'] ?? '-'),
+    '',
     'All requests: https://solarrequests.com/admin',
 ];
-sr_notify('New request: ' . $row['company'] . ' (' . $row['city'] . ')', implode("\n", $lines));
+if (sr_setting('mail_instant', '1') === '1') sr_notify('New request: ' . $row['company'] . ' (' . $row['city'] . ')', implode("\n", $lines));
 
 sr_reply(200, ['ok' => true]);

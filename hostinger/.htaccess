@@ -38,7 +38,7 @@ ErrorDocument 404 /404.html
 <FilesMatch "^\.">
   Require all denied
 </FilesMatch>
-<FilesMatch "^(_db|config\.local|cron)\.php$">
+<FilesMatch "^(_[a-z_]+|config\.local|cron)\.php$">
   Require all denied
 </FilesMatch>
 

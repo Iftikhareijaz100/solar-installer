@@ -26,7 +26,7 @@ const needs = ['Replying to inquiries', 'Quotations', 'Net billing files', 'Afte
     <label class="consent">
       <input type="checkbox" name="consent" value="yes" required />
       <i aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
-      <span>You may contact me on WhatsApp. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></span>
+      <span>You may contact me on WhatsApp. I understand my IP address, device and the page I came from are saved with this request. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></span>
     </label>
     <small class="e consent-e" data-consent-e></small>
     <div class="actions">
@@ -157,7 +157,8 @@ const needs = ['Replying to inquiries', 'Quotations', 'Net billing files', 'Afte
       const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
       btn.disabled = true; btn.classList.add('busy');
       status.className = 'status'; status.textContent = 'Sending…';
-      const data = Object.fromEntries(new FormData(form) as any);
+      const data: any = Object.fromEntries(new FormData(form) as any);
+      const tr = (window as any).__srTrack; if (tr) { data.landing = tr.landing; data.ref = tr.ref; }
       try {
         const res = await fetch(form.getAttribute('action') || '/api/contact', {
           method: 'POST',
