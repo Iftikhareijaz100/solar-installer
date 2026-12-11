@@ -34,7 +34,7 @@ const schema = [
 ];
 ---
 <Base title={c.metaTitle} description={c.description} path={`/${slug}`} waText={c.waText} schema={schema}>
-  <PageHero kicker={tool.title} title={c.h1} lede={c.lede} crumbs={[{ href: '/', label: 'Home' }, { href: '/tools', label: 'Tools' }, { label: tool.title }]}>
+  <PageHero kicker={tool.title} title={c.h1} lede={c.lede} crumbs={[{ href: '/', label: 'Home' }, { href: '/tools', label: 'What we do' }, { label: tool.title }]}>
     <div class="t-cta">
       <a class="btn btn-sun" href={TRIAL_URL} data-magnetic>Start free trial <Icon name="arrow" /></a>
       <a class="btn btn-wa" href={wa(c.waText)} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
@@ -94,7 +94,7 @@ const schema = [
       <div class="w-copy">
         <p class="kicker">Limits</p>
         <h2>What it won’t do.</h2>
-        <p class="lede">These limits are built in on purpose. See the <a href="/limits">full list for all tools</a>.</p>
+        <p class="lede">These limits are built in on purpose. See the <a href="/limits">full list for every job we do</a>.</p>
       </div>
       <ul class="glass w-list">
         {c.wont.map((w, i) => <li data-reveal style={`--d:${i}`}><Icon name="cross" width="20" height="20" /><span>{w}</span></li>)}
@@ -124,7 +124,7 @@ const schema = [
 
   <section class="band t-next">
     <div class="wrap">
-      <div class="head"><p class="kicker">Other tools</p><h2>They share one customer record.</h2><p class="lead-s">Every tool reads and writes the same customer record, so nothing is typed twice. <a href="/tools">See all six tools</a>.</p></div>
+      <div class="head"><p class="kicker">Other jobs we do</p><h2>They share one customer record.</h2><p class="lead-s">Every job uses the same customer record, so nothing is typed twice. <a href="/tools">See all six jobs</a>.</p></div>
       <ul class="next-list">
         {others.map((t) => (
           <li><a href={`/${t.slug}`}><span class="n-ico"><Icon name={icons[t.slug]} width="20" height="20" /></span><span class="n-t"><strong>{t.title}</strong><span>{t.line}</span></span><Icon name="arrow" width="20" height="20" /></a></li>

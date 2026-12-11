@@ -3,9 +3,9 @@ import Icon from './Icons.astro';
 import { TRIAL_URL } from '../site.js';
 const { compact = false } = Astro.props;
 const steps = [
-  ['Try it first', 'Paste a customer message into the demo above, or start the free trial. Nothing is installed and no card is needed.'],
-  ['We set it up with you', 'One call of about 20 minutes: your prices, your wording, your service areas. Your WhatsApp is connected last, with our help.'],
-  ['You stay in charge', 'Your team approves quotes and wording. You read one evening message, and take over any chat with one tap.'],
+  ['See it first', 'Paste a customer message into the demo above, or start the free trial. Nothing to install, nothing to buy, no card.'],
+  ['We set it up with you, once', 'One call of about 20 minutes: your prices, your wording, your service areas. We do the technical work, and your WhatsApp is connected last, with our help.'],
+  ['It runs. You check when you like', 'Check it once after setup, then whenever you have a free minute. Change a price or a sentence any time. Otherwise it keeps working, and you read one evening message.'],
 ];
 const kpis = [['9', 'new inquiries'], ['8', 'answered in a minute'], ['5', 'bills received'], ['1', 'visit booked']];
 const needs = [['Mr Ali, Gulberg', 'asked for a person'], ['Mrs Khan, DHA', 'inverter fault'], ['Mr Raza, Model Town', 'accepted quote 41']];
@@ -14,9 +14,9 @@ const needs = [['Mr Ali, Gulberg', 'asked for a person'], ['Mrs Khan, DHA', 'inv
   <div class="wrap use-grid">
     <div class="u-copy">
       <div class="head">
-        <p class="kicker">How you use it</p>
-        <h2 id="use-h">You set it up once. Then you only approve.</h2>
-        {!compact && <p>The tools answer, draft and remind. A person on your team decides anything that commits the company: a price, a quote, a promise.</p>}
+        <p class="kicker">How it works for you</p>
+        <h2 id="use-h">Set up once. Then it runs.</h2>
+        {!compact && <p>We do the repeat work: answering, drafting, reminding, tracking. You do not run a system or hire anyone to run it. Only what commits your company stays with a person on your team: a final price, a quote, a promise.</p>}
       </div>
       <ol class="u-steps">
         {steps.map(([h, p], i) => (
@@ -26,7 +26,7 @@ const needs = [['Mr Ali, Gulberg', 'asked for a person'], ['Mrs Khan, DHA', 'inv
       <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
     </div>
 
-    <div class="u-visual" data-reveal role="img" aria-label="Example of what the owner sees: a daily summary and a list of customers who need a person">
+    <div class="u-visual" data-reveal role="img" aria-label="Example of the owner’s control panel: a daily summary and a list of customers who need a person">
       <div class="app">
         <div class="app-bar"><i></i><b>Today</b><em>Example</em></div>
         <div class="kpis">
@@ -36,10 +36,10 @@ const needs = [['Mr Ali, Gulberg', 'asked for a person'], ['Mrs Khan, DHA', 'inv
         <ul class="needs">
           {needs.map(([a, b]) => <li><span class="dot"></span><span><strong>{a}</strong> {b}</span><span class="take">Take over</span></li>)}
         </ul>
-        <p class="app-h">Your tools</p>
+        <p class="app-h">What is running</p>
         <ul class="onoff">
-          <li>First reply <b class="on">On</b></li>
-          <li>Quote builder <b class="on">On</b></li>
+          <li>Answering inquiries <b class="on">On</b></li>
+          <li>Quotations <b class="on">On</b></li>
           <li>Battery follow-up <b>Paused</b></li>
         </ul>
       </div>

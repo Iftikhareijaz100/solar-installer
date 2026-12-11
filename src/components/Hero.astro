@@ -3,7 +3,7 @@ import Icon from './Icons.astro';
 import { wa } from '../site.js';
 const discos = ['LESCO', 'K-Electric', 'IESCO', 'FESCO', 'GEPCO', 'MEPCO', 'PESCO', 'HESCO', 'SEPCO', 'QESCO', 'TESCO'];
 const words = 'Every solar inquiry answered. Even at 11 pm.'.split(' ');
-const checks = ['Your team approves everything that goes out', 'Tried on your own past inquiries first', 'Price in writing before we start'];
+const checks = ['Set up once, with you, on one call', 'Nothing to learn and nobody to hire', 'Your team approves prices and quotes'];
 const terms = ['Customer messages', 'Bill photos', 'Quotations', 'Net billing files', 'Site visits', 'Follow-ups', 'Warranty dates', 'Reminders', 'Customer updates', 'Paperwork'];
 ---
 <section class="hero" data-hero aria-labelledby="hero-h">
@@ -11,10 +11,10 @@ const terms = ['Customer messages', 'Bill photos', 'Quotations', 'Net billing fi
     <h1 id="hero-h" data-split>
       {words.map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}
     </h1>
-    <p class="sub">Six tools that run the repeat work behind your solar company: replies, quotations, battery follow-up, net billing files, after-sales and a daily report. Your team approves everything.</p>
+    <p class="sub">We run the repeat work behind your solar company: replies, quotations, battery follow-up, net billing paperwork, after-sales and a daily report. We set it up once. After that it runs by itself, and you decide only what needs you.</p>
     <div class="cta">
       <a class="btn btn-sun" href="/trial" data-magnetic>Start free trial <Icon name="arrow" /></a>
-      <a class="btn btn-ink" href="#demo" data-magnetic>Try the live demo</a>
+      <a class="btn btn-ink" href="#demo" data-magnetic>See it on a message</a>
       <a class="btn btn-wa" href={wa()} target="_blank" rel="noopener" data-magnetic><Icon name="chat" />Chat with us</a>
     </div>
     <ul class="checks">
@@ -63,14 +63,14 @@ const terms = ['Customer messages', 'Bill photos', 'Quotations', 'Net billing fi
   <svg class="saw" viewBox="0 0 1200 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24V8l30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16 30 16 30-16V24Z" fill="#0a1330"/></svg>
 </section>
 
-<div class="strip" aria-label="Things the tools handle">
+<div class="strip" aria-label="Things we handle for you">
   <div class="strip-track" aria-hidden="true">
     {[0, 1].map(() => <div class="strip-set">{terms.map((t) => <span>{t}</span>)}</div>)}
   </div>
   <div class="strip-track rev" aria-hidden="true">
     {[0, 1].map(() => <div class="strip-set alt">{discos.map((t) => <span>{t}</span>)}</div>)}
   </div>
-  <p class="sr">The tools handle: {terms.join(', ')}. Files for Pakistani DISCOs: {discos.join(', ')}.</p>
+  <p class="sr">We handle: {terms.join(', ')}. Files for Pakistani DISCOs: {discos.join(', ')}.</p>
 </div>
 
 <style>

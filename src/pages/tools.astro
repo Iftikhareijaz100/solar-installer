@@ -22,8 +22,8 @@ const later = [
   ['Homeowner quote requests', 'A page where homeowners ask for quotes. Each request goes to up to three installers in their city.'],
 ];
 ---
-<Base title="The six tools" description="Six tools for solar installation companies in Pakistan: WhatsApp first reply, battery follow-up, quote builder, net billing file tracker, after-sales desk and an owner daily report." path="/tools">
-  <PageHero kicker="The tools" title="Six tools. One customer record." lede="Each tool does one repeat job. They share the same customer, so a bill photo read once shows up in the quote, the file and the warranty register. Your team approves anything that commits the company." crumbs={[{ href: '/', label: 'Home' }, { label: 'Tools' }]}>
+<Base title="What we do for solar installers" description="Six jobs we take over for solar installation companies in Pakistan: answering WhatsApp inquiries, battery follow-up, quotations, net billing paperwork, after-sales care and a daily owner report." path="/tools">
+  <PageHero kicker="What we do" title="Six jobs we take over. One customer record." lede="You do not buy software or hire someone to run it. We do each repeat job for you. They share the same customer, so a bill photo read once shows up in the quotation, the file and the warranty register. Your team approves anything that commits the company." crumbs={[{ href: '/', label: 'Home' }, { label: 'What we do' }]}>
     <div class="t-cta">
       <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
       <a class="btn btn-wa" href={wa()} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
@@ -39,7 +39,7 @@ const later = [
       <div class="head">
         <p class="kicker">How they fit together</p>
         <h2>One customer, followed from the first message.</h2>
-        <p>You do not need all six. Most companies start with the first reply or the quote builder, and add the next tool when the first one is trusted.</p>
+        <p>You do not need all six. Most companies start with answering inquiries or quotations, and add the next job once the first one is trusted.</p>
       </div>
       <ol class="flow" data-io>
         {flow.map((f, i) => <li data-reveal style={`--d:${i}`}><span class="num">{i + 1}</span>{f}</li>)}

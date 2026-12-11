@@ -10,19 +10,19 @@ import { wa, TRIAL_URL } from '../site.js';
 import { FAQ } from '../faq.js';
 
 const give = [
-  ['Your rate sheet', 'Per-watt panel rates, inverters, batteries, labour. Only for the quote builder.'],
+  ['Your rate sheet', 'Per-watt panel rates, inverters, batteries, labour. Only used to prepare your quotations.'],
   ['Wording you approve', 'How you greet a customer, how you explain net billing, what you never say.'],
-  ['A few old inquiries', 'With customer names and numbers removed, so we can show what the tools would have done.'],
+  ['A few old inquiries', 'With customer names and numbers removed, so we can show what we would have done.'],
   ['Your past-customer list', 'Only if you want the battery follow-up. You mark who agreed to be contacted.'],
   ['Your WhatsApp number', 'Last, and with our help. We never ask for your WhatsApp password.'],
 ];
 const rules = [
-  ['Your prices only', 'Prices come from your rate sheet, never from the tool. Your team approves every quote.'],
+  ['Your prices only', 'Prices come from your rate sheet, never from us. Your team approves every quote.'],
   ['Always says it is automatic', 'Every first message says it is an automatic assistant, and a person can take over any chat.'],
   ['Only people who contacted you', 'Or past customers you marked as having agreed. Never bought or scraped lists.'],
   ['Nothing promised', 'No savings, no payback, no approval dates. Estimates are labelled as estimates.'],
   ['A person decides', 'Prices, quotes, final answers and anything that commits the company.'],
-  ['You can stop it', 'Pause a tool in one tap. Ask us to delete your data at any time.'],
+  ['You can stop it', 'Pause any job in one tap, or tell us to stop. Ask us to delete your data at any time.'],
 ];
 const safety = [
   ['Kept for your company', 'Only your team and the people setting it up can reach it.'],
@@ -31,8 +31,8 @@ const safety = [
   ['Deleted on request', 'The privacy page says how.'],
 ];
 ---
-<Base title="How SolarRequests works" description="How you start, what we need from you, the safety rules built into every tool, and how your customers’ data is handled." path="/how-it-works">
-  <PageHero kicker="How it works" title="Set up once. Then you only approve." lede="No software to learn. We set the tools up with you, they do the repeat work, and a person on your team decides anything that matters." crumbs={[{ href: '/', label: 'Home' }, { label: 'How it works' }]}>
+<Base title="How SolarRequests works" description="How you start, what we need from you, the safety rules built into everything we do, and how your customers’ data is handled." path="/how-it-works">
+  <PageHero kicker="How it works" title="Set up once. Then it runs." lede="Nothing to buy, learn or staff. We set it up with you on one call, check it with you once, and the repeat work runs by itself. You can change a price or a sentence whenever you like, and a person on your team decides anything that commits the company." crumbs={[{ href: '/', label: 'Home' }, { label: 'How it works' }]}>
     <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
   </PageHero>
 
@@ -55,7 +55,7 @@ const safety = [
     <div class="wrap">
       <div class="head">
         <p class="kicker">Safety rules</p>
-        <h2>Built into every tool, not added later.</h2>
+        <h2>Built in from the start, not added later.</h2>
         <p>The full list is on the <a href="/limits">limits page</a>.</p>
       </div>
       <ul class="s-grid">

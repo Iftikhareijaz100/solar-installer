@@ -1,10 +1,10 @@
 export const TOOL_PAGES = {
   'whatsapp-replies': {
-    metaTitle: 'WhatsApp first reply for solar installers',
-    description: 'Automatic WhatsApp first replies for solar inquiries. Collects the bill photo, city and sanctioned load, then hands over to your team.',
+    metaTitle: 'WhatsApp first replies for solar installers, done for you',
+    description: 'We reply to every solar inquiry on WhatsApp, at any hour. We collect the bill photo, city and sanctioned load, then hand a tidy chat to your team.',
     h1: 'Every inquiry answered in minutes. Every price question handed to your team.',
-    lede: 'Most inquiries start the same way: “price for 10 kW?” The first reply asks the questions your team would ask anyway, collects the bill photo, and passes a tidy chat to a person.',
-    waText: 'Hi SolarRequests, I want to know about the WhatsApp first reply tool for my solar company.',
+    lede: 'Most inquiries start the same way: “price for 10 kW?” We send the first reply, ask the questions your team would ask anyway, collect the bill photo, and pass a tidy chat to a person.',
+    waText: 'Hi SolarRequests, I want to know how you would answer new inquiries for my solar company.',
     does: [
       ['Replies at any hour', 'A short first reply that you approve goes out within minutes, even at night and on Fridays, saying who it is and what happens next.'],
       ['Asks for the right things', 'A photo of the bill (which shows sanctioned load and monthly units), city, use (home, shop, factory), roof type, and whether backup is needed.'],
@@ -27,7 +27,7 @@ export const TOOL_PAGES = {
       ],
     },
     wont: [
-      'Give a price. Prices come from your team, through the quote builder.',
+      'Give a price. Prices come from your team, through your own rate sheet.',
       'Promise savings, a bill amount or a payback period.',
       'Pretend to be a person. It says it is an automatic assistant.',
       'Message people who haven’t contacted you. No bulk marketing blasts.',
@@ -35,15 +35,15 @@ export const TOOL_PAGES = {
     costs: 'Automatic replies run on Meta’s WhatsApp Business Platform, which charges per message. Meta bills these fees to your WhatsApp Business account, separately from our fee. From 1 October 2026, Meta’s listed Pakistan rates are about US$0.015 per service or utility message, with 1,000 free service messages a month for each number, and about US$0.047 per marketing message. Meta can change these on the first day of any quarter. We show you the expected monthly cost for your volume before anything is switched on.',
     faq: [
       ['Can my team still reply from the phone?', 'Yes. Your team sees the whole chat and can take over at any time. When someone from your team replies, the automatic replies step back.'],
-      ['What if a customer sends a voice note?', 'The tool tells the customer that a person will listen to it, and flags the chat for your team. It doesn’t guess what was said.'],
+      ['What if a customer sends a voice note?', 'We tell the customer that a person will listen to it, and flag the chat for your team. We don’t guess what was said.'],
     ],
   },
   quotes: {
-    metaTitle: 'Quote builder for solar installers',
-    description: 'Build solar quotations from your own per-watt rates and brand options. Validity dates, warranty terms in writing, and nothing sent without your approval.',
+    metaTitle: 'Solar quotations prepared for you, from your own rates',
+    description: 'We prepare solar quotations from your own per-watt rates and brand options. Validity dates, warranty terms in writing, and nothing sent without your approval.',
     h1: 'Change a rate once. Stop redoing quotes.',
-    lede: 'Panel and inverter prices move every week. The quote builder works from one rate sheet that your team keeps up to date, so every quote uses today’s numbers and shows how long it is valid.',
-    waText: 'Hi SolarRequests, I want to know about the quote builder for my solar company.',
+    lede: 'Panel and inverter prices move every week. We prepare every quotation from one rate sheet that you keep up to date, so each one uses today’s numbers and shows how long it is valid.',
+    waText: 'Hi SolarRequests, I want to know how you would prepare quotations for my solar company.',
     does: [
       ['One rate sheet', 'Per-watt panel rates, inverters, batteries, structure, cabling and labour, kept in one place. Change a rate and the draft quotes update.'],
       ['Options side by side', 'Give the customer two or three brand options in one clear quotation, with the differences laid out.'],
@@ -65,11 +65,11 @@ export const TOOL_PAGES = {
     ],
   },
   'net-billing-files': {
-    metaTitle: 'Net billing file tracker for solar installers',
-    description: 'Track DISCO net billing applications: document checklists, missing-paper reminders and status updates, built around the 2026 Prosumer Regulations.',
+    metaTitle: 'Net billing paperwork followed up for solar installers',
+    description: 'We keep DISCO net billing applications moving: document checklists, missing-paper reminders and status updates, built around the 2026 Prosumer Regulations.',
     h1: 'Know exactly where every DISCO file stands.',
-    lede: 'A file sent back for one missing paper can lose weeks. The tracker keeps a checklist for every customer, chases missing documents, and keeps customers updated in words you have approved.',
-    waText: 'Hi SolarRequests, I want to know about the net billing file tracker for my solar company.',
+    lede: 'A file sent back for one missing paper can lose weeks. We keep a checklist for every customer, chase missing documents, and keep customers updated in words you have approved.',
+    waText: 'Hi SolarRequests, I want to know how you would keep our net billing files moving.',
     does: [
       ['A checklist per customer', 'Based on your DISCO’s current list, for example CNIC, bill, ownership proof, single line diagram, data sheets, site plan and installer documents.'],
       ['Chases missing papers', 'Reminds the customer, or your engineer, about the document that is still missing, and stops when it arrives.'],
@@ -91,14 +91,14 @@ export const TOOL_PAGES = {
     ],
   },
   'after-sales': {
-    metaTitle: 'After-sales desk for solar installers',
-    description: 'Warranty register with serial numbers, cleaning and check-up reminders, agreement expiry reminders and better fault reports for Pakistani solar installers.',
+    metaTitle: 'After-sales care for solar installers, done for you',
+    description: 'We keep your warranty register, send cleaning and check-up reminders and agreement expiry reminders, and take fault reports with the details your technician needs.',
     h1: 'When a customer calls with a fault, start with the facts.',
-    lede: 'After-sales is where customers decide whether to recommend you. The desk keeps a record of every system you have installed, and turns “it’s beeping” into a fault report your technician can act on.',
-    waText: 'Hi SolarRequests, I want to know about the after-sales desk for my solar company.',
+    lede: 'After-sales is where customers decide whether to recommend you. We keep a record of every system you have installed, and turn “it’s beeping” into a fault report your technician can act on.',
+    waText: 'Hi SolarRequests, I want to know how you would handle after-sales for my solar company.',
     does: [
       ['Warranty register', 'Every system with its panels, inverter and batteries, serial numbers, install date, and warranty terms and service route for each part.'],
-      ['Fault reports with details', 'Customers report faults on WhatsApp. The desk asks for a photo of the inverter screen and the error code, and attaches the system record.'],
+      ['Fault reports with details', 'Customers report faults on WhatsApp. We ask for a photo of the inverter screen and the error code, and attach the system record.'],
       ['Care reminders', 'Panel cleaning and check-up reminders on the schedule you choose. Useful in dusty months, and a chance for repeat work.'],
       ['Agreement end dates', 'Store each customer’s net metering or net billing agreement end date, and remind them and you before it expires.'],
       ['Reviews, when deserved', 'After a job or a fixed fault, ask happy customers for a review. Not before, and never with an incentive.'],
@@ -117,10 +117,10 @@ export const TOOL_PAGES = {
     ],
   },
   'battery-follow-up': {
-    metaTitle: 'Battery upgrade follow-up for solar installers',
+    metaTitle: 'Battery upgrade follow-up for solar installers, done for you',
     description: 'Contact only the past customers who agreed to hear from you about batteries. Answers first questions and books a free battery assessment. No savings promises.',
     h1: 'Offer batteries to the customers who already trust you.',
-    lede: 'Battery imports reached record levels in 2026, after net billing made stored power more useful than exported power. The follow-up reaches the past customers who agreed to hear from you, answers their first questions, and books a free assessment visit.',
+    lede: 'Battery imports reached record levels in 2026, after net billing made stored power more useful than exported power. We reach the past customers who agreed to hear from you, answer their first questions, and book a free assessment visit.',
     waText: 'Hi SolarRequests, I want to know about the battery upgrade follow-up for my solar company.',
     does: [
       ['Starts from your customer list', 'Upload an Excel or CSV file: name, phone, area, system size, inverter model, install date. You mark who agreed to be contacted.'],
@@ -151,22 +151,22 @@ export const TOOL_PAGES = {
       ],
     },
     faq: [
-      ['Do I need my customers’ permission?', 'Yes. The tool only messages people you mark as having agreed. If you are not sure who agreed, leave them out until you are.'],
+      ['Do I need my customers’ permission?', 'Yes. We only message people you mark as having agreed. If you are not sure who agreed, leave them out until you are.'],
       ['Will it tell customers how much they will save?', 'No. Savings depend on usage, the tariff and the buyback credit, and they change. The follow-up explains the idea in words and books a visit.'],
       ['What if a customer’s inverter cannot take a battery?', 'The inverter check marks the customer for your team. Whether to suggest an inverter change is your engineer’s decision at the visit.'],
     ],
   },
   'owner-report': {
-    metaTitle: 'Owner daily report for solar installers',
+    metaTitle: 'A daily report for solar company owners',
     description: 'One WhatsApp message each evening: new inquiries, replies, bookings and the customers who need you. Counts of work done, not forecasts.',
     h1: 'Know what happened today without opening a single chat.',
-    lede: 'Owners are on rooftops, not at a desk. Every evening one WhatsApp message counts what came in, what was answered and what is booked, and lists the customers who need a person. Each line opens the app when you want more.',
+    lede: 'Owners are on rooftops, not at a desk. Every evening one WhatsApp message counts what came in, what was answered and what is booked, and lists the customers who need a person. Each line opens your control panel when you want more.',
     waText: 'Hi SolarRequests, I want to know about the owner daily report for my solar company.',
     does: [
       ['One message each evening', 'New inquiries, how many were answered within a minute, bills received, quotes sent, assessments booked, files moved, faults reported.'],
       ['A short list of people who need you', 'An angry customer, a fault report, a customer who accepted a quote, a chat that asked for a person.'],
       ['Alerts only for what cannot wait', 'During the day you are told about angry customers, faults and accepted quotes, not about everything.'],
-      ['Every line links to the detail', 'Tap a number to see the chats, quotes or files behind it in the SolarRequests app.'],
+      ['Every line links to the detail', 'Tap a number to see the chats, quotes or files behind it in your control panel.'],
       ['Counts, not promises', 'Every number is work that was done. Failed messages and missed hand-overs are counted too.'],
     ],
     flow: ['The day’s work is counted', 'A short summary is written', 'It arrives on your WhatsApp in the evening', 'You open “Needs you” and take over', 'Tomorrow’s visits are listed'],
@@ -199,7 +199,7 @@ export const TOOL_PAGES = {
     },
     faq: [
       ['Can my partner or manager get the report too?', 'Yes. You choose which team members receive it, each on their own WhatsApp number.'],
-      ['Can I change the time?', 'Yes. The default is the evening, and you can pick another hour in the app.'],
+      ['Can I change the time?', 'Yes. The default is the evening, and you can pick another hour in your control panel.'],
     ],
   },
 };

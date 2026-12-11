@@ -22,14 +22,14 @@ const org = {
   name: SITE.name,
   url: SITE.url,
   logo: `${SITE.url}/icon-512.png`,
-  description: 'Tools that run the repeat work of solar installation companies in Pakistan: WhatsApp replies, quotations, net billing files and after-sales.',
+  description: 'We run the repeat work of solar installation companies in Pakistan: WhatsApp replies, quotations, net billing paperwork and after-sales. Set up once.',
   areaServed: { '@type': 'Country', name: 'Pakistan' },
   contactPoint: { '@type': 'ContactPoint', telephone: '+92-315-2552692', contactType: 'sales', availableLanguage: ['English'] },
 };
 const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, inLanguage: 'en-PK' };
 const ld = [org, site, ...schema];
 const nav = [
-  { href: '/tools', label: 'Tools' },
+  { href: '/tools', label: 'What we do' },
   { href: '/how-it-works', label: 'How it works' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/rules', label: '2026 rules' },
@@ -102,7 +102,7 @@ const year = new Date().getFullYear();
     <meta property="og:image" content={og} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="SolarRequests: tools for solar installers in Pakistan" />
+    <meta property="og:image:alt" content="SolarRequests: the repeat work of your solar company, done for you" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
@@ -122,7 +122,7 @@ const year = new Date().getFullYear();
           {nav.map((n) => <a href={n.href}>{n.label}</a>)}
         </nav>
         <div class="head-actions">
-          <a class="login" href={APP_URL}>Log in</a>
+          <a class="login" href={APP_URL}>Owner login</a>
           <a class="btn btn-sun btn-sm" href={TRIAL_URL}>Start free trial</a>
           <a class="btn btn-wa btn-sm head-chat" data-magnetic href={wa(waText)} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
             <Icon name="chat" /><span>Chat</span>
@@ -133,12 +133,12 @@ const year = new Date().getFullYear();
           <div class="nav-sheet">
             <nav aria-label="Mobile">
               {nav.map((n) => <a href={n.href}>{n.label}</a>)}
-              <p class="sheet-label">The tools</p>
+              <p class="sheet-label">What we do</p>
               {TOOLS.map((t) => <a class="sub" href={`/${t.slug}`}>{t.title}</a>)}
             </nav>
             <div class="sheet-btns">
               <a class="btn btn-sun" href={TRIAL_URL}>Start free trial</a>
-              <a class="btn btn-ghost" href={APP_URL}>Log in</a>
+              <a class="btn btn-ghost" href={APP_URL}>Owner login</a>
               <a class="btn btn-wa" href={wa(waText)} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
             </div>
           </div>
@@ -158,7 +158,7 @@ const year = new Date().getFullYear();
           <p class="foot-big">Try it on your own inquiries. Free for 14 days.</p>
           <div class="foot-actions">
             <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
-            <a class="btn btn-wa" href={wa(waText || 'Hi SolarRequests, I would like to see what your tools would do with a few of our real inquiries.')} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
+            <a class="btn btn-wa" href={wa(waText || 'Hi SolarRequests, I would like to see what you would do with a few of our real inquiries.')} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
             <span class="foot-phone">WhatsApp <a class="num" href={wa(waText)} target="_blank" rel="noopener">{SITE.phoneDisplay}</a></span>
           </div>
           <p class="foot-note">Remove your customers’ names and numbers before sharing anything.</p>
@@ -166,10 +166,10 @@ const year = new Date().getFullYear();
         <div class="foot-grid">
           <div class="foot-brand">
             <a class="brand" href="/"><Icon name="logo" width="30" height="30" /><span>SolarRequests</span></a>
-            <p>Tools that run the repeat work of solar installation companies in Pakistan. Your team approves everything that goes out.</p>
+            <p>We run the repeat work of solar installation companies in Pakistan. Set up once, with you. Your team decides what matters.</p>
           </div>
           <div>
-            <p class="foot-h">Tools</p>
+            <p class="foot-h">What we do</p>
             <ul>{TOOLS.map((t) => <li><a href={`/${t.slug}`}>{t.title}</a></li>)}</ul>
           </div>
           <div>
@@ -184,7 +184,7 @@ const year = new Date().getFullYear();
           <div>
             <p class="foot-h">Company</p>
             <ul>
-              <li><a href={APP_URL}>Log in</a></li>
+              <li><a href={APP_URL}>Owner login</a></li>
               <li><a href={TRIAL_URL}>Start free trial</a></li>
               <li><a href="/contact">Contact</a></li>
               <li><a href="/privacy">Privacy</a></li>

@@ -10,7 +10,7 @@ const steps = [
   ['A setup call of about 20 minutes', 'Your prices, your approved wording, your service areas. We tell you which connections are ready and which still need approval from Meta.'],
   ['Fourteen days on your own inquiries', 'Your team approves what goes out. You can stop at any time and ask us to delete what you gave us.'],
 ];
-const needs = ['WhatsApp first reply', 'Quote builder', 'Battery follow-up', 'Net billing files', 'After-sales', 'Not sure yet'];
+const needs = ['Answering inquiries', 'Quotations', 'Battery follow-up', 'Net billing paperwork', 'After-sales', 'Not sure yet'];
 const volumes = ['Under 10', '10 to 30', '30 to 100', 'More than 100'];
 ---
 <Base title="Start your free 14-day trial" description="Try SolarRequests free for 14 days on your own inquiries. A person replies on WhatsApp and sets it up with you on a short call." path="/trial">
@@ -24,11 +24,11 @@ const volumes = ['Under 10', '10 to 30', '30 to 100', 'More than 100'];
         </ol>
         <div class="tr-honest">
           <strong>An honest note.</strong>
-          <p>We are new and still connecting the tools to WhatsApp with each company. Connecting a number to Meta can take a few days. The 14 days start when your first tool is ready, not before.</p>
+          <p>We are new and still connecting each company’s WhatsApp ourselves. Connecting a number to Meta can take a few days. The 14 days start when your first job is ready, not before.</p>
         </div>
         <p class="tr-alt">Prefer to talk first? <a href={wa('Hi SolarRequests, I would like to start the free trial.')} target="_blank" rel="noopener">Chat with us on WhatsApp</a>.</p>
       </div>
-      <div class="tr-form"><ContactForm id="trial-form" action="/api/trial" heading="Request your free trial" submit="Request free trial" legend="Which tool would you start with?" needs={needs} volumes={volumes} doneNote="A person will message you on WhatsApp to set up the call." /></div>
+      <div class="tr-form"><ContactForm id="trial-form" action="/api/trial" heading="Request your free trial" submit="Request free trial" legend="Which job would you hand over first?" needs={needs} volumes={volumes} doneNote="A person will message you on WhatsApp to set up the call." /></div>
     </div>
   </section>
 </Base>
