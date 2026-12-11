@@ -96,6 +96,25 @@ td{padding:.65rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}t
 .formrow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end}
 .formrow>*{flex:1 1 150px}
 .empty{padding:1.6rem;text-align:center;color:var(--ink3)}
+/* day */
+.day{background:var(--night);color:#fff;border-radius:22px;padding:1.4rem 1.5rem;margin-bottom:1.4rem;background-image:radial-gradient(520px 220px at 100% 0,rgba(255,178,30,.28),transparent 70%)}
+.day .hello{color:#c9d3ea;font-size:.95rem;margin-bottom:.3rem}
+.day h2{font-size:clamp(1.5rem,1.1rem + 1.6vw,2.2rem);color:#fff}.day .hl{color:var(--sun)}
+.day .status{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.9rem}.day .chip{background:rgba(255,255,255,.12);color:#e8eefc}.day .chip.ok{background:rgba(31,168,85,.25);color:#b8f1d0}.day .chip.warn{background:rgba(255,178,30,.22);color:#ffd98a}
+.blk{margin-bottom:1.5rem}.blk>h2{font-size:1.2rem;margin-bottom:.7rem}
+.items{display:grid;gap:.7rem}
+.item{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1rem 1.1rem;display:grid;gap:.5rem;transition:opacity .4s,transform .4s var(--ease),border-color .3s}
+.item.fin{border-color:#a8dcc6;background:#f2fbf6}
+.ih{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.ih .muted{margin-left:auto}
+.tag{font-size:.7rem;font-weight:700;padding:.12rem .55rem;border-radius:99px;text-transform:uppercase;letter-spacing:.04em;background:var(--day2)}
+.t-reply{background:#e1ecfb;color:var(--blue)}.t-quotation{background:#fff0c9;color:#8a5a00}.t-takeover{background:#fde3e3;color:var(--bad)}
+.it{color:var(--ink2);overflow-wrap:anywhere}.ia{margin-top:.2rem}.inl{display:inline}
+.feed{list-style:none;display:grid;background:#fff;border:1px solid var(--line);border-radius:18px;padding:.3rem 1rem}
+.feed li{display:grid;grid-template-columns:34px 1fr auto;gap:.7rem;align-items:center;padding:.7rem 0;border-bottom:1px solid var(--line)}.feed li:last-child{border-bottom:0}
+.fi{width:30px;height:30px;border-radius:9px;background:var(--day2);display:grid;place-items:center;color:var(--ink2)}.fi svg{width:16px;height:16px}
+.setup{list-style:none;display:grid;gap:.5rem}.setup li{display:grid;grid-template-columns:28px 1fr auto;gap:.7rem;align-items:center;padding:.4rem 0}
+.setup .dot{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line2);display:grid;place-items:center;font-size:.8rem;font-weight:700}.setup .ok .dot{background:var(--ok);color:#fff;box-shadow:none}
+@media(max-width:560px){.feed li{grid-template-columns:34px 1fr}.feed li .small{grid-column:2}.ih .muted{margin-left:0;width:100%}}
 /* login */
 .gate{min-height:100vh;display:grid;place-items:center;padding:1.2rem;background:radial-gradient(800px 420px at 80% -10%,rgba(255,178,30,.28),transparent 60%),var(--day)}
 .gate .box{width:min(430px,100%);background:#fff;border:1px solid var(--line);border-radius:22px;padding:2rem 1.7rem;box-shadow:0 40px 80px -50px rgba(11,22,48,.55)}
@@ -126,7 +145,7 @@ function ap_shell_paused(array $me): void {
 
 function ap_nav_items(): array {
     return [
-        ['today', 'Today', 'today'], ['chats', 'Conversations', 'chat'], ['enquiries', 'Enquiries', 'board'], ['quotes', 'Quotes', 'quote'],
+        ['today', 'Your day', 'today'], ['chats', 'Conversations', 'chat'], ['enquiries', 'Enquiries', 'board'], ['quotes', 'Quotes', 'quote'],
         ['battery', 'Battery follow-up', 'bell'], ['files', 'Net billing files', 'file'], ['aftersales', 'After-sales', 'wrench'],
         ['reports', 'Reports', 'report'], ['settings', 'Settings', 'gear'],
     ];
@@ -149,7 +168,7 @@ function ap_page(array $me, string $view, array $v, PDO $db, string $csrf): void
     echo '<header class="top"><div><h1>' . h($v['title']) . '</h1>' . (!empty($v['sub']) ? '<p>' . h($v['sub']) . '</p>' : '') . '</div></header>';
     ($v['render'])($db, $me, $csrf);
     echo '</main></div><nav class="tabs" aria-label="App">';
-    foreach ([['today', 'Today', 'today'], ['chats', 'Chats', 'chat'], ['enquiries', 'Enquiries', 'board'], ['quotes', 'Quotes', 'quote'], ['reports', 'More', 'more']] as [$k, $label, $ic]) {
+    foreach ([['today', 'Your day', 'today'], ['chats', 'Chats', 'chat'], ['enquiries', 'Enquiries', 'board'], ['quotes', 'Quotes', 'quote'], ['reports', 'More', 'more']] as [$k, $label, $ic]) {
         $on = $k === $view || ($k === 'reports' && in_array($view, ['battery', 'files', 'aftersales', 'reports', 'settings'], true));
         echo '<a href="' . ap_url($k === 'reports' ? 'more' : $k) . '"' . ($on ? ' class="on"' : '') . '>' . ap_icon($ic) . $label . '</a>';
     }

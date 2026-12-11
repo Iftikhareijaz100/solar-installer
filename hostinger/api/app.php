@@ -6,6 +6,7 @@ require __DIR__ . '/_db.php';
 require __DIR__ . '/_ai.php';
 require __DIR__ . '/_app_ui.php';
 require __DIR__ . '/_app_views.php';
+require __DIR__ . '/_app_today.php';
 
 header('X-Robots-Tag: noindex, nofollow, noarchive');
 header('Cache-Control: no-store, private');

@@ -7,8 +7,8 @@ const steps = [
   ['We set it up with you, once', 'One call of about 20 minutes: your prices, your wording, your service areas. We do the technical work, and your WhatsApp is connected last, with our help.'],
   ['It runs. You check when you like', 'Check it once after setup, then whenever you have a free minute. Change a price or a sentence any time. Otherwise it keeps working, and you read one evening message.'],
 ];
-const kpis = [['9', 'new inquiries'], ['8', 'answered in a minute'], ['5', 'bills received'], ['1', 'visit booked']];
-const needs = [['Mr Ali, Gulberg', 'asked for a person'], ['Mrs Khan, DHA', 'inverter fault'], ['Mr Raza, Model Town', 'accepted quote 41']];
+const kpis = [['9', 'inquiries answered'], ['5', 'bills read'], ['2', 'quotations ready'], ['3', 'files chased']];
+const needs = [['Quotation for Mr Raza', '8 kW, ready'], ['Reply to Mr Bilal', 'bill photo asked'], ['Mrs Khan, DHA', 'inverter fault']];
 ---
 <section class="band use" id="use" aria-labelledby="use-h">
   <div class="wrap use-grid">
@@ -26,15 +26,15 @@ const needs = [['Mr Ali, Gulberg', 'asked for a person'], ['Mrs Khan, DHA', 'inv
       <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
     </div>
 
-    <div class="u-visual" data-reveal role="img" aria-label="Example of the owner’s control panel: a daily summary and a list of customers who need a person">
+    <div class="u-visual" data-reveal role="img" aria-label="Example of the owner’s control panel: what was done today and a short list of things that need one tap">
       <div class="app">
-        <div class="app-bar"><i></i><b>Today</b><em>Example</em></div>
+        <div class="app-bar"><i></i><b>Your day</b><em>Example</em></div>
         <div class="kpis">
           {kpis.map(([n, l]) => <div class="kpi"><b class="num">{n}</b><span>{l}</span></div>)}
         </div>
-        <p class="app-h">Needs you</p>
+        <p class="app-h">Needs your OK</p>
         <ul class="needs">
-          {needs.map(([a, b]) => <li><span class="dot"></span><span><strong>{a}</strong> {b}</span><span class="take">Take over</span></li>)}
+          {needs.map(([a, b]) => <li><span class="dot"></span><span><strong>{a}</strong> {b}</span><span class="take">OK</span></li>)}
         </ul>
         <p class="app-h">What is running</p>
         <ul class="onoff">

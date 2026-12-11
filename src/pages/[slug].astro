@@ -47,6 +47,19 @@ const schema = [
     </ol>
   </PageHero>
 
+  {c.story && (
+    <section class="band story" aria-labelledby="story-h">
+      <div class="wrap">
+        <h2 id="story-h" class="sr">The problem and what you get</h2>
+        <ol class="story-grid">
+          {[['The problem', c.story.pain], ['What we do', c.story.we], ['What you do', c.story.you], ['What you get', c.story.result]].map(([k, t], i) => (
+            <li data-reveal style={`--d:${i}`} class={i === 3 ? 'res' : ''}><span class="s-k">{k}</span><p>{t}</p></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
   <section class="band does">
     <div class="wrap">
       <div class="head">
@@ -146,6 +159,16 @@ const schema = [
   .tf-step:not(:last-child)::after { content: ''; position: absolute; left: 13.5px; top: calc(50% + 15px); height: calc(100% - 30px); width: 1px; background: var(--line-d2); }
   @keyframes step-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
 
+  .story { background: var(--day-2); padding-block: clamp(2rem, 1rem + 4vw, 4rem); }
+  .story-grid { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem; counter-reset: s; }
+  .story-grid li { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 1.3rem; display: grid; gap: 0.5rem; align-content: start; }
+  .story-grid li.res { background: var(--night); color: #fff; border-color: transparent; }
+  .story-grid li.res p { color: #dfe7fa; }
+  .s-k { font: 700 0.78rem/1 var(--fd); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+  .story-grid li.res .s-k { color: var(--sun); }
+  .story-grid p { font-weight: 550; }
+  @media (max-width: 960px) { .story-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .story-grid { grid-template-columns: 1fr; } }
   .does { background: var(--day); }
   .does-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; }
   .does-grid li { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 1.6rem; display: grid; gap: 0.7rem; align-content: start; box-shadow: 0 24px 50px -42px rgba(11,15,23,0.5); transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease); }

@@ -1,5 +1,6 @@
 export const TOOL_PAGES = {
   'whatsapp-replies': {
+    story: { pain: 'A customer writes “price for 10 kW?” at 11 pm. Nobody answers until morning, and by then he has asked two other companies.', we: 'We reply within minutes, say it is an automatic assistant, and ask for the bill photo, city and sanctioned load.', you: 'Read the chat in the morning. Tap Send on the reply we prepared, or take over the chat.', result: 'Every inquiry gets an answer the same night, and your team starts each chat with the bill already in.' },
     metaTitle: 'WhatsApp first replies for solar installers, done for you',
     description: 'We reply to every solar inquiry on WhatsApp, at any hour. We collect the bill photo, city and sanctioned load, then hand a tidy chat to your team.',
     h1: 'Every inquiry answered in minutes. Every price question handed to your team.',
@@ -39,6 +40,7 @@ export const TOOL_PAGES = {
     ],
   },
   quotes: {
+    story: { pain: 'Three versions of one quotation sit in a phone gallery, and nobody remembers which rate was used.', we: 'We prepare each quotation from your own rate sheet, with the date it stays valid and a warning when the size is above the sanctioned load.', you: 'Keep your rates up to date. Tap Approve on each quotation. Nothing goes out without you.', result: 'One correct quotation per customer, ready to send, with your name on the approval.' },
     metaTitle: 'Solar quotations prepared for you, from your own rates',
     description: 'We prepare solar quotations from your own per-watt rates and brand options. Validity dates, warranty terms in writing, and nothing sent without your approval.',
     h1: 'Change a rate once. Stop redoing quotes.',
@@ -65,6 +67,7 @@ export const TOOL_PAGES = {
     ],
   },
   'net-billing-files': {
+    story: { pain: 'A file is sent back for one missing paper, and only one person in the office knows where each file stands.', we: 'We keep a checklist for every customer, chase the missing documents and update the customer in words you approved.', you: 'Look at the board when you want to. We tell you only when a file is stuck.', result: 'Fewer files returned for a missing paper, and a clear answer to “where is my file?”' },
     metaTitle: 'Net billing paperwork followed up for solar installers',
     description: 'We keep DISCO net billing applications moving: document checklists, missing-paper reminders and status updates, built around the 2026 Prosumer Regulations.',
     h1: 'Know exactly where every DISCO file stands.',
@@ -91,6 +94,7 @@ export const TOOL_PAGES = {
     ],
   },
   'after-sales': {
+    story: { pain: 'The invoice, the warranty and the installer are in three different chats when a customer writes “my inverter stopped”.', we: 'We keep a record for every system, remind customers about cleaning and checks, and take fault reports with a photo and the error code.', you: 'Send your technician when a fault report arrives. We do the asking and the remembering.', result: 'Customers who hear from you after the sale, and fault reports your technician can act on.' },
     metaTitle: 'After-sales care for solar installers, done for you',
     description: 'We keep your warranty register, send cleaning and check-up reminders and agreement expiry reminders, and take fault reports with the details your technician needs.',
     h1: 'When a customer calls with a fault, start with the facts.',
@@ -117,6 +121,7 @@ export const TOOL_PAGES = {
     ],
   },
   'battery-follow-up': {
+    story: { pain: 'Past customers are asking about batteries, and you do not have time to write to each one.', we: 'We message only the past customers who agreed to hear from you, answer their first questions and book a free assessment visit.', you: 'Upload your customer list once and mark who agreed. Take the visits we book.', result: 'Past customers hear from you without your team writing a single message.' },
     metaTitle: 'Battery upgrade follow-up for solar installers, done for you',
     description: 'Contact only the past customers who agreed to hear from you about batteries. Answers first questions and books a free battery assessment. No savings promises.',
     h1: 'Offer batteries to the customers who already trust you.',
@@ -157,6 +162,7 @@ export const TOOL_PAGES = {
     ],
   },
   'owner-report': {
+    story: { pain: 'You are on a rooftop all day and only learn at night what happened in the office.', we: 'We send one WhatsApp message each evening: what came in, what we answered, what is booked and who needs your call.', you: 'Read one message. Tap a line if you want the detail.', result: 'You know the state of the business in one minute, without opening a screen.' },
     metaTitle: 'A daily report for solar company owners',
     description: 'One WhatsApp message each evening: new inquiries, replies, bookings and the customers who need you. Counts of work done, not forecasts.',
     h1: 'Know what happened today without opening a single chat.',

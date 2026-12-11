@@ -27,7 +27,7 @@ function ap_wa_link(?string $phone, string $text = ''): string {
 
 function ap_views(): array {
     return [
-        'today' => ['title' => 'Today', 'sub' => 'What needs you right now.', 'render' => 'ap_v_today'],
+        'today' => ['title' => 'Your day', 'sub' => 'What we did for you, and the few things that need your OK.', 'render' => 'ap_v_today'],
         'chats' => ['title' => 'Conversations', 'sub' => 'Every customer chat in one place.', 'render' => 'ap_v_chats'],
         'enquiries' => ['title' => 'Enquiries', 'sub' => 'From the first message to a won job.', 'render' => 'ap_v_enquiries'],
         'enquiry' => ['title' => 'Enquiry', 'sub' => '', 'render' => 'ap_v_enquiry'],
@@ -47,34 +47,6 @@ function ap_v_more(PDO $db, array $me, string $csrf): void {
     foreach ([['battery', 'Battery follow-up', 'bell'], ['files', 'Net billing files', 'file'], ['aftersales', 'After-sales', 'wrench'], ['reports', 'Reports', 'report'], ['settings', 'Settings', 'gear']] as [$k, $l, $i])
         echo '<a class="card" style="display:flex;gap:.8rem;align-items:center;text-decoration:none" href="' . ap_url($k) . '">' . ap_icon($i) . '<strong>' . h($l) . '</strong></a>';
     echo '<a class="card" style="text-decoration:none" href="/app/logout">Log out</a></div>';
-}
-
-function ap_v_today(PDO $db, array $me, string $csrf): void {
-    $cid = (int) $me['company_id'];
-    echo ap_conn_notice();
-    $start = (new DateTime('today', sr_tz()))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
-    $new = (int) ap_val($db, 'SELECT COUNT(*) FROM ap_enquiries WHERE company_id = ? AND created_at >= ?', [$cid, $start]);
-    $open = (int) ap_val($db, "SELECT COUNT(*) FROM ap_enquiries WHERE company_id = ? AND stage NOT IN ('won','lost')", [$cid]);
-    $drafts = (int) ap_val($db, "SELECT COUNT(*) FROM ap_quotes WHERE company_id = ? AND status = 'draft'", [$cid]);
-    $filesOpen = (int) ap_val($db, "SELECT COUNT(*) FROM ap_files WHERE company_id = ? AND stage <> 'done'", [$cid]);
-    echo '<div class="grid g4 keep" style="margin-bottom:1rem">';
-    foreach ([[$new, 'New today'], [$open, 'Open enquiries'], [$drafts, 'Quotes to approve'], [$filesOpen, 'DISCO files open']] as [$n, $l]) echo '<div class="card kpi"><b>' . $n . '</b><span>' . h($l) . '</span></div>';
-    echo '</div><div class="grid g2"><div class="card"><h2>Needs you</h2>';
-    $rows = ap_all($db, "SELECT * FROM ap_enquiries WHERE company_id = ? AND needs_you = 1 AND stage NOT IN ('won','lost') ORDER BY updated_at DESC LIMIT 8", [$cid]);
-    if (!$rows) echo '<p class="empty">Nothing is waiting for you.</p>';
-    foreach ($rows as $r) echo '<p style="padding:.45rem 0;border-bottom:1px solid var(--line)"><a href="' . ap_url('enquiry', ['id' => $r['id']]) . '"><strong>' . h($r['name']) . '</strong></a> <span class="muted small">' . h($r['city'] ?: '') . ' · ' . ap_ago($r['updated_at']) . '</span></p>';
-    echo '</div><div class="card"><h2>Due soon</h2>';
-    $any = false;
-    foreach (ap_all($db, 'SELECT * FROM ap_systems WHERE company_id = ?', [$cid]) as $s) {
-        $due = ap_clean_due($s);
-        if ($due <= date('Y-m-d', strtotime('+14 days'))) { $any = true; echo '<p style="padding:.45rem 0;border-bottom:1px solid var(--line)"><strong>' . h($s['customer']) . '</strong> <span class="muted small">cleaning due ' . h($due) . '</span></p>'; }
-    }
-    foreach (ap_all($db, "SELECT * FROM ap_files WHERE company_id = ? AND agreement_end IS NOT NULL AND agreement_end <= ? ORDER BY agreement_end LIMIT 5", [$cid, date('Y-m-d', strtotime('+90 days'))]) as $f) {
-        $any = true; echo '<p style="padding:.45rem 0;border-bottom:1px solid var(--line)"><strong>' . h($f['customer']) . '</strong> <span class="muted small">agreement ends ' . h($f['agreement_end']) . '</span></p>';
-    }
-    if (!$any) echo '<p class="empty">No cleaning visits or agreement end dates in the next weeks.</p>';
-    echo '</div></div>';
-    if ($open === 0 && $drafts === 0) echo '<div class="card" style="margin-top:1rem"><h2>Start here</h2><p class="muted">Add your first enquiry, set your rate sheet in Settings, and try the quote builder. Everything works without connecting WhatsApp, so you can see how it feels first.</p><div class="rowbtns" style="margin-top:.8rem"><a class="btn" href="' . ap_url('enquiries') . '">Add an enquiry</a><a class="btn ghost" href="' . ap_url('settings') . '">Set your rates</a></div></div>';
 }
 
 function ap_clean_due(array $s): string {
@@ -359,6 +331,7 @@ function ap_handle_action(PDO $db, array $me, string $a, string $view): void {
             $disco = in_array($p('disco', 12), AP_DISCOS, true) ? $p('disco', 12) : null;
             $db->prepare('INSERT INTO ap_enquiries (company_id, created_at, updated_at, name, phone, city, disco, monthly_bill, sanctioned_kw, stage, source, note) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
                 ->execute([$cid, $now, $now, $p('name', 80), $p('phone', 20) ?: null, $p('city', 60) ?: null, $disco, $num('monthly_bill'), $num('sanctioned_kw'), 'new', 'manual', $p('note', 1000) ?: null]);
+            ap_log($db, $cid, 'inquiry', 'New inquiry from ' . $p('name', 80) . ' added');
             ap_flash('ok', 'Enquiry added.'); return;
         case 'enq_edit':
             $id = $int('id'); if (!$owns('ap_enquiries', $id)) return;
@@ -379,8 +352,17 @@ function ap_handle_action(PDO $db, array $me, string $a, string $view): void {
             ap_flash('ok', 'Message saved.'); return;
         case 'msg_sent':
             $id = $int('id'); $mid = $int('mid');
-            if ($owns('ap_enquiries', $id)) $db->prepare("UPDATE ap_messages SET state='logged' WHERE id=? AND company_id=? AND enquiry_id=?")->execute([$mid, $cid, $id]);
+            if ($owns('ap_enquiries', $id)) {
+                $db->prepare("UPDATE ap_messages SET state='logged' WHERE id=? AND company_id=? AND enquiry_id=? AND state='draft'")->execute([$mid, $cid, $id]);
+                $en = ap_row($db, 'SELECT name FROM ap_enquiries WHERE id=? AND company_id=?', [$id, $cid]);
+                ap_log($db, $cid, 'reply', 'Reply to ' . ($en['name'] ?? 'a customer') . ' approved by ' . $me['name']);
+                ap_flash('ok', 'Done.');
+            }
             return;
+        case 'msg_skip':
+            $id = $int('id'); $mid = $int('mid');
+            if ($owns('ap_enquiries', $id)) $db->prepare("DELETE FROM ap_messages WHERE id=? AND company_id=? AND enquiry_id=? AND state='draft'")->execute([$mid, $cid, $id]);
+            ap_flash('ok', 'Skipped.'); return;
         case 'msg_draft':
             $id = $int('id'); $e = ap_row($db, 'SELECT * FROM ap_enquiries WHERE id=? AND company_id=?', [$id, $cid]); if (!$e) return;
             $last = ap_row($db, "SELECT body FROM ap_messages WHERE company_id=? AND enquiry_id=? AND who='customer' ORDER BY ts DESC, id DESC LIMIT 1", [$cid, $id]);
@@ -390,8 +372,10 @@ function ap_handle_action(PDO $db, array $me, string $a, string $view): void {
             $db->prepare('INSERT INTO ap_messages (company_id, enquiry_id, ts, who, body, state) VALUES (?,?,?,?,?,?)')->execute([$cid, $id, $now, 'team', $res['reply'], 'draft']);
             if ($res['needs_person']) $db->prepare('UPDATE ap_enquiries SET needs_you=1, updated_at=? WHERE id=? AND company_id=?')->execute([$now, $id, $cid]);
             foreach (['city' => 'city', 'disco' => 'disco'] as $f => $col) if (!empty($res['fields'][$f]) && empty($e[$col])) $db->prepare("UPDATE ap_enquiries SET $col=? WHERE id=? AND company_id=?")->execute([sr_clean($res['fields'][$f], 60), $id, $cid]);
+            ap_log($db, $cid, 'reply', 'Drafted a reply for ' . $e['name'] . ' and held it for your OK');
             ap_flash('ok', 'Draft ready. Read it, then send it yourself.'); return;
         case 'test_chat':
+            ap_kv_set($db, $cid, 'test_done', '1');
             $res = ap_draft($db, $me, $p('body', 1500), []);
             $_SESSION['test_out'] = $res['ok'] ? $res['reply'] : ($res['error'] === 'not_connected' ? 'AI drafting is not connected yet. It will show here once we connect it during setup.' : 'The draft could not be made. Try again.');
             return;
@@ -413,9 +397,15 @@ function ap_handle_action(PDO $db, array $me, string $a, string $view): void {
             $db->prepare('INSERT INTO ap_quotes (company_id, enquiry_id, created_at, customer, kw, battery_kwh, disco, lines_json, total, warnings, status) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
                 ->execute([$cid, $eid ?: null, $now, $cust, $kw, $bat, $disco, json_encode($lines), $total, json_encode($warn), 'draft']);
             $qid = (int) $db->lastInsertId();
+            ap_log($db, $cid, 'quote', 'Prepared a quotation for ' . $cust . ' (' . rtrim(rtrim((string) $kw, '0'), '.') . ' kW) and held it for your OK');
             ap_go('quote', ['id' => $qid]);
         case 'quote_approve':
-            $id = $int('id'); if ($owns('ap_quotes', $id)) $db->prepare("UPDATE ap_quotes SET status='approved', approved_by=?, approved_at=? WHERE id=? AND company_id=? AND status='draft'")->execute([$me['name'], $now, $id, $cid]);
+            $id = $int('id');
+            if ($owns('ap_quotes', $id)) {
+                $db->prepare("UPDATE ap_quotes SET status='approved', approved_by=?, approved_at=? WHERE id=? AND company_id=? AND status='draft'")->execute([$me['name'], $now, $id, $cid]);
+                $qc = ap_val($db, 'SELECT customer FROM ap_quotes WHERE id=? AND company_id=?', [$id, $cid]);
+                ap_log($db, $cid, 'quote', 'Quotation for ' . $qc . ' approved by ' . $me['name']);
+            }
             ap_flash('ok', 'Quote approved. It can now be sent.'); return;
         case 'quote_del':
             $id = $int('id'); $db->prepare('DELETE FROM ap_quotes WHERE id=? AND company_id=?')->execute([$id, $cid]); ap_flash('ok', 'Deleted.'); ap_go('quotes');
@@ -445,6 +435,7 @@ function ap_handle_action(PDO $db, array $me, string $a, string $view): void {
             if ((int) ap_val($db, "SELECT COUNT(*) FROM ap_battery WHERE company_id=? AND status='queued' AND updated_at>=?", [$cid, $start]) >= $limit) { ap_flash('err', 'Daily limit reached. Try again tomorrow.'); return; }
             $n = $db->prepare("UPDATE ap_battery SET status='queued', updated_at=? WHERE id=? AND company_id=? AND opted_in=1 AND status='listed'");
             $n->execute([$now, $int('id'), $cid]);
+            if ($n->rowCount()) ap_log($db, $cid, 'bell', 'Queued a battery follow-up message for a customer who agreed to hear from you');
             ap_flash($n->rowCount() ? 'ok' : 'err', $n->rowCount() ? 'Queued. It is held until WhatsApp is connected.' : 'Only customers who agreed can be queued.'); return;
         case 'file_add':
             if ($p('customer', 80) === '') return;
