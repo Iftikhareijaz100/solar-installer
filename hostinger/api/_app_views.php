@@ -45,8 +45,8 @@ function ap_views(): array {
 function ap_v_more(PDO $db, array $me, string $csrf): void {
     echo '<div class="grid">';
     foreach ([['battery', 'Battery follow-up', 'bell'], ['files', 'Net billing files', 'file'], ['aftersales', 'After-sales', 'wrench'], ['reports', 'Reports', 'report'], ['settings', 'Settings', 'gear']] as [$k, $l, $i])
-        echo '<a class="card" style="display:flex;gap:.8rem;align-items:center;text-decoration:none" href="' . ap_url($k) . '">' . ap_icon($i) . '<strong>' . h($l) . '</strong></a>';
-    echo '<a class="card" style="text-decoration:none" href="/app/logout">Log out</a></div>';
+        echo '<a class="card rowlink" href="' . ap_url($k) . '">' . ap_icon($i) . '<strong>' . h($l) . '</strong></a>';
+    echo '<div class="card"><h3>Appearance</h3>' . ap_themebar() . '</div><a class="card" style="text-decoration:none" href="/app/logout">Log out</a></div>';
 }
 
 function ap_clean_due(array $s): string {
@@ -59,7 +59,7 @@ function ap_v_enquiries(PDO $db, array $me, string $csrf): void {
     $rows = ap_all($db, 'SELECT * FROM ap_enquiries WHERE company_id = ? ORDER BY updated_at DESC', [$cid]);
     $by = array_fill_keys(array_keys(AP_STAGES), []);
     foreach ($rows as $r) $by[$r['stage']][] = $r;
-    echo '<details class="card" style="margin-bottom:1rem"' . ($rows ? '' : ' open') . '><summary style="cursor:pointer;font-weight:600">Add an enquiry</summary><div style="margin-top:.8rem">'
+    echo '<details class="card" style="margin-bottom:1rem"' . ($rows ? '' : ' open') . '><summary>Add an enquiry</summary><div style="margin-top:.8rem">'
         . ap_form($csrf, 'enq_add',
             '<div class="formrow"><label class="f">Name<input type="text" name="name" required maxlength="80"></label><label class="f">WhatsApp number<input type="tel" name="phone" maxlength="20" placeholder="0300 1234567"></label><label class="f">City<input type="text" name="city" maxlength="60"></label></div>'
             . '<div class="formrow" style="margin-top:.6rem"><label class="f">DISCO<select name="disco"><option value="">Not known</option>' . ap_opts(AP_DISCOS, null) . '</select></label><label class="f">Monthly bill (Rs)<input type="number" name="monthly_bill" min="0" max="9999999"></label><label class="f">Sanctioned load (kW)<input type="number" step="0.1" name="sanctioned_kw" min="0" max="999"></label></div>'
@@ -71,7 +71,8 @@ function ap_v_enquiries(PDO $db, array $me, string $csrf): void {
         foreach ($by[$k] as $r) {
             $i = array_search($k, $keys, true);
             $next = $keys[$i + 1] ?? null;
-            echo '<div class="ecard"><a class="t" href="' . ap_url('enquiry', ['id' => $r['id']]) . '">' . h($r['name']) . '</a><span class="muted small">' . h(trim(($r['city'] ?: '') . ($r['monthly_bill'] ? ' · Rs ' . number_format((int) $r['monthly_bill']) . '/mo' : ''), ' ·')) . '</span>'
+            $sub = h(trim(($r['city'] ?: '') . ($r['monthly_bill'] ? ' · Rs ' . number_format((int) $r['monthly_bill']) . '/mo' : ''), ' ·'));
+            echo '<div class="ecard' . ($r['needs_you'] ? ' needs' : '') . '"><div class="eh"><span class="av" aria-hidden="true">' . h(strtoupper(mb_substr(trim((string) $r['name']) ?: '?', 0, 1))) . '</span><div><a class="t" href="' . ap_url('enquiry', ['id' => $r['id']]) . '">' . h($r['name']) . '</a><span class="muted small">' . ($sub !== '' ? $sub : 'No details yet') . '</span></div></div>'
                 . ($r['needs_you'] ? '<span class="chip warn">Needs you</span>' : '')
                 . ($next && $k !== 'won' && $k !== 'lost' ? ap_form($csrf, 'enq_stage', '<button class="btn sm ghost" type="submit">Move to ' . h(AP_STAGES[$next]) . '</button>', ['id' => $r['id'], 'stage' => $next]) : '') . '</div>';
         }
@@ -283,7 +284,7 @@ function ap_report_text(PDO $db, int $cid, string $company): string {
 
 function ap_v_reports(PDO $db, array $me, string $csrf): void {
     $cid = (int) $me['company_id'];
-    echo '<div class="grid g2" style="align-items:start"><div class="card"><h2>Evening report</h2><pre style="white-space:pre-wrap;font:inherit;background:var(--day2);padding:.9rem;border-radius:12px">' . h(ap_report_text($db, $cid, $me['company_name'])) . '</pre><p class="muted small" style="margin-top:.6rem">Every number comes from what is logged in the app. Delivery to your WhatsApp starts when WhatsApp is connected. Until then, copy it from here.</p></div>'
+    echo '<div class="grid g2" style="align-items:start"><div class="card"><h2>Evening report</h2><pre class="wa-bub">' . h(ap_report_text($db, $cid, $me['company_name'])) . '</pre><p class="muted small" style="margin-top:.6rem">Every number comes from what is logged in the app. Delivery to your WhatsApp starts when WhatsApp is connected. Until then, copy it from here.</p></div>'
         . '<div class="card"><h2>Your data</h2><p class="muted small" style="margin-bottom:.8rem">Download everything as spreadsheet files whenever you like.</p><div class="rowbtns"><a class="btn ghost" href="' . ap_url('export', ['t' => 'enquiries']) . '">Enquiries (CSV)</a><a class="btn ghost" href="' . ap_url('export', ['t' => 'quotes']) . '">Quotes (CSV)</a><a class="btn ghost" href="' . ap_url('export', ['t' => 'systems']) . '">Warranty register (CSV)</a></div></div></div>';
 }
 

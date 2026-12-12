@@ -70,7 +70,7 @@ function ap_sample_day(): array {
 function ap_assistant(array $d, string $mode, string $csrf = ''): void {
     $sample = $mode === 'sample';
     $needs = $d['needs']; $nNeeds = count($needs);
-    echo '<div class="as"><header class="as-top"><span class="as-av" aria-hidden="true"><i></i></span><div><strong>Your assistant</strong><span class="as-st ' . (!empty($d['online']) ? 'on' : 'off') . '">' . h($d['status'] ?? '') . '</span></div></header><div class="as-thread" id="thread" aria-live="polite">';
+    echo '<div class="as"><header class="as-top"><span class="as-av" aria-hidden="true"><i></i></span><div><strong>Your assistant</strong><span class="as-st ' . (!empty($d['online']) ? 'on' : 'off') . '">' . h($d['status'] ?? '') . '</span></div>' . ($sample ? '' : '<a class="conn ' . (!empty($d['online']) ? 'on' : 'wait') . '" style="margin-left:auto" href="' . h(ap_url('settings')) . '"><i></i>' . (!empty($d['online']) ? 'Working' : 'Getting set up') . '</a>') . '</header><div class="as-thread" id="thread" aria-live="polite">';
     if (!empty($d['setup'])) {
         echo '<div class="bub ai"><p>Before I can start working, I need three things. You do them once.</p><ol class="setup">';
         foreach ($d['setup'] as [$l, $ok, $href, $btn]) echo '<li class="' . ($ok ? 'ok' : '') . '"><span class="dot">' . ($ok ? '✓' : '') . '</span><span>' . h($l) . '</span>' . ($ok ? '<span class="chip ok">Done</span>' : '<a class="btn sm ghost" href="' . h($href) . '"' . (str_starts_with($href, 'http') ? ' target="_blank" rel="noopener"' : '') . '>' . h($btn) . '</a>') . '</li>';
