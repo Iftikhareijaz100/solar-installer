@@ -29,8 +29,8 @@ function ap_views(): array {
     return [
         'today' => ['title' => 'Your day', 'sub' => 'What we did for you, and the few things that need your OK.', 'render' => 'ap_v_today'],
         'chats' => ['title' => 'Conversations', 'sub' => 'Every customer chat in one place.', 'render' => 'ap_v_chats'],
-        'enquiries' => ['title' => 'Enquiries', 'sub' => 'From the first message to a won job.', 'render' => 'ap_v_enquiries'],
-        'enquiry' => ['title' => 'Enquiry', 'sub' => '', 'render' => 'ap_v_enquiry'],
+        'enquiries' => ['title' => 'Customers', 'sub' => 'Everyone who wrote to you. Your assistant keeps this up to date.', 'render' => 'ap_v_enquiries'],
+        'enquiry' => ['title' => 'Customer', 'sub' => '', 'render' => 'ap_v_enquiry'],
         'quotes' => ['title' => 'Quotes', 'sub' => 'Built from your own rates. Nothing goes out until a person approves it.', 'render' => 'ap_v_quotes'],
         'quote' => ['title' => 'Quote', 'sub' => '', 'render' => 'ap_v_quote'],
         'battery' => ['title' => 'Battery follow-up', 'sub' => 'Past customers who agreed to hear from you.', 'render' => 'ap_v_battery'],
@@ -54,32 +54,42 @@ function ap_clean_due(array $s): string {
     return date('Y-m-d', strtotime($base . ' +' . max(1, (int) $s['clean_every']) . ' months'));
 }
 
+function ap_stage_chip(string $stage): string {
+    $c = ['new' => 'blue', 'bill' => 'warn', 'quote' => 'warn', 'survey' => 'warn', 'won' => 'ok', 'lost' => 'bad'][$stage] ?? '';
+    return '<span class="chip ' . $c . '">' . h(AP_STAGES[$stage] ?? $stage) . '</span>';
+}
+
 function ap_v_enquiries(PDO $db, array $me, string $csrf): void {
     $cid = (int) $me['company_id'];
-    $rows = ap_all($db, 'SELECT * FROM ap_enquiries WHERE company_id = ? ORDER BY updated_at DESC', [$cid]);
-    $by = array_fill_keys(array_keys(AP_STAGES), []);
-    foreach ($rows as $r) $by[$r['stage']][] = $r;
-    echo '<details class="card" style="margin-bottom:1rem"' . ($rows ? '' : ' open') . '><summary>Add an enquiry</summary><div style="margin-top:.8rem">'
+    $rows = ap_all($db, 'SELECT * FROM ap_enquiries WHERE company_id = ? ORDER BY needs_you DESC, updated_at DESC', [$cid]);
+    $f = preg_replace('/[^a-z]/', '', (string) ($_GET['f'] ?? 'all'));
+    $groups = ['all' => ['Everyone', fn($r) => true], 'needs' => ['Needs you', fn($r) => $r['needs_you'] && !in_array($r['stage'], ['won', 'lost'], true)],
+        'open' => ['In progress', fn($r) => in_array($r['stage'], ['new', 'bill', 'quote', 'survey'], true)], 'won' => ['Won', fn($r) => $r['stage'] === 'won'], 'lost' => ['Lost', fn($r) => $r['stage'] === 'lost']];
+    if (!isset($groups[$f])) $f = 'all';
+    if ($rows) {
+        echo '<nav class="fchips" aria-label="Filter">';
+        foreach ($groups as $k => [$l, $fn]) echo '<a href="' . ap_url('enquiries', $k === 'all' ? [] : ['f' => $k]) . '"' . ($k === $f ? ' class="on"' : '') . '>' . h($l) . '<span>' . count(array_filter($rows, $fn)) . '</span></a>';
+        echo '</nav>';
+        $show = array_filter($rows, $groups[$f][1]);
+        if (!$show) echo '<p class="empty card">Nobody here right now.</p>';
+        else {
+            echo '<div class="clist">';
+            foreach ($show as $r) {
+                $sub = trim(($r['city'] ?: '') . ($r['monthly_bill'] ? ' · Rs ' . number_format((int) $r['monthly_bill']) . ' a month' : ''), ' ·');
+                echo '<a class="crow' . ($r['needs_you'] ? ' needs' : '') . '" href="' . ap_url('enquiry', ['id' => $r['id']]) . '"><span class="av" aria-hidden="true">' . h(strtoupper(mb_substr(trim((string) $r['name']) ?: '?', 0, 1))) . '</span><span><b>' . h($r['name']) . '</b><span class="muted">' . h($sub !== '' ? $sub : 'Details still to come') . '</span></span><span class="end">'
+                    . ($r['needs_you'] ? '<span class="chip warn">Needs you</span>' : ap_stage_chip($r['stage'])) . '<span class="muted small">' . h(ap_ago($r['updated_at'])) . '</span></span></a>';
+            }
+            echo '</div>';
+        }
+    } else {
+        echo '<div class="card empty"><h2>No customers yet</h2><p class="muted" style="max-width:46ch;margin:.4rem auto 0">When a customer writes to your WhatsApp number, your assistant adds them here, replies, and asks you only when it needs a person.</p></div>';
+    }
+    echo '<details class="card" style="margin-top:1.2rem"' . ($rows ? '' : ' open') . '><summary>Add a customer yourself</summary><div style="margin-top:.8rem"><p class="muted small" style="margin-bottom:.8rem">Only for someone who phoned or walked in. Customers who write to you are added automatically.</p>'
         . ap_form($csrf, 'enq_add',
             '<div class="formrow"><label class="f">Name<input type="text" name="name" required maxlength="80"></label><label class="f">WhatsApp number<input type="tel" name="phone" maxlength="20" placeholder="0300 1234567"></label><label class="f">City<input type="text" name="city" maxlength="60"></label></div>'
             . '<div class="formrow" style="margin-top:.6rem"><label class="f">DISCO<select name="disco"><option value="">Not known</option>' . ap_opts(AP_DISCOS, null) . '</select></label><label class="f">Monthly bill (Rs)<input type="number" name="monthly_bill" min="0" max="9999999"></label><label class="f">Sanctioned load (kW)<input type="number" step="0.1" name="sanctioned_kw" min="0" max="999"></label></div>'
-            . '<label class="f" style="margin-top:.6rem">Note<textarea name="note" maxlength="1000"></textarea></label><div style="margin-top:.7rem"><button class="btn" type="submit">Save enquiry</button></div>')
-        . '</div></details><div class="board">';
-    $keys = array_keys(AP_STAGES);
-    foreach (AP_STAGES as $k => $label) {
-        echo '<section class="col" aria-label="' . h($label) . '"><h3>' . h($label) . '<span class="chip">' . count($by[$k]) . '</span></h3>';
-        foreach ($by[$k] as $r) {
-            $i = array_search($k, $keys, true);
-            $next = $keys[$i + 1] ?? null;
-            $sub = h(trim(($r['city'] ?: '') . ($r['monthly_bill'] ? ' · Rs ' . number_format((int) $r['monthly_bill']) . '/mo' : ''), ' ·'));
-            echo '<div class="ecard' . ($r['needs_you'] ? ' needs' : '') . '"><div class="eh"><span class="av" aria-hidden="true">' . h(strtoupper(mb_substr(trim((string) $r['name']) ?: '?', 0, 1))) . '</span><div><a class="t" href="' . ap_url('enquiry', ['id' => $r['id']]) . '">' . h($r['name']) . '</a><span class="muted small">' . ($sub !== '' ? $sub : 'No details yet') . '</span></div></div>'
-                . ($r['needs_you'] ? '<span class="chip warn">Needs you</span>' : '')
-                . ($next && $k !== 'won' && $k !== 'lost' ? ap_form($csrf, 'enq_stage', '<button class="btn sm ghost" type="submit">Move to ' . h(AP_STAGES[$next]) . '</button>', ['id' => $r['id'], 'stage' => $next]) : '') . '</div>';
-        }
-        if (!$by[$k]) echo '<p class="muted small" style="padding:.4rem">Empty</p>';
-        echo '</section>';
-    }
-    echo '</div>';
+            . '<label class="f" style="margin-top:.6rem">Note<textarea name="note" maxlength="1000"></textarea></label><div style="margin-top:.7rem"><button class="btn" type="submit">Save customer</button></div>')
+        . '</div></details>';
 }
 
 function ap_get_enquiry(PDO $db, int $cid): ?array { return ap_row($db, 'SELECT * FROM ap_enquiries WHERE id = ? AND company_id = ?', [(int) ($_GET['id'] ?? 0), $cid]); }
@@ -87,31 +97,38 @@ function ap_get_enquiry(PDO $db, int $cid): ?array { return ap_row($db, 'SELECT 
 function ap_v_enquiry(PDO $db, array $me, string $csrf): void {
     $cid = (int) $me['company_id'];
     $e = ap_get_enquiry($db, $cid);
-    if (!$e) { echo '<p class="empty">That enquiry was not found. <a href="' . ap_url('enquiries') . '">Back to the board</a></p>'; return; }
+    if (!$e) { echo '<p class="empty">That customer was not found. <a href="' . ap_url('enquiries') . '">Back to customers</a></p>'; return; }
     $id = (int) $e['id'];
-    echo ap_conn_notice() . '<p style="margin-bottom:1rem"><a href="' . ap_url('enquiries') . '">&larr; All enquiries</a></p><div class="grid g2" style="align-items:start"><div class="card"><h2>' . h($e['name']) . '</h2>'
+    $msgs = ap_all($db, 'SELECT * FROM ap_messages WHERE company_id = ? AND enquiry_id = ? ORDER BY ts, id', [$cid, $id]);
+    echo ap_conn_notice() . '<p style="margin-bottom:1rem"><a href="' . ap_url('enquiries') . '">&larr; All customers</a></p>';
+    echo '<div class="chead"><span class="av" aria-hidden="true">' . h(strtoupper(mb_substr(trim((string) $e['name']) ?: '?', 0, 1))) . '</span><div><h2>' . h($e['name']) . '</h2><span class="muted">' . h(trim(($e['city'] ?: '') . ($e['phone'] ? ' · ' . $e['phone'] : ''), ' ·')) . '</span></div><span style="margin-left:auto">' . ($e['needs_you'] ? '<span class="chip warn">Needs you</span> ' : '') . ap_stage_chip($e['stage']) . '</span></div>';
+    echo '<div class="grid g2" style="align-items:start"><div class="card"><h2>Conversation</h2><div class="thread">';
+    if (!$msgs) echo '<p class="empty">Nothing yet. When this customer writes, the chat and your assistant\'s draft reply show up here.</p>';
+    foreach ($msgs as $m) {
+        $cls = $m['who'] === 'customer' ? 'cust' : ($m['state'] === 'draft' ? 'draft' : 'team');
+        echo '<div class="msg ' . $cls . '">' . h($m['body']) . '<small>' . h($m['who'] === 'customer' ? 'Customer' : 'You') . ($m['state'] === 'draft' ? ' · draft, not sent' : '') . ' · ' . ap_ago($m['ts']) . '</small>'
+            . ($m['state'] === 'draft' ? '<div class="rowbtns" style="margin-top:.4rem">' . ($e['phone'] ? '<a class="btn sm wa" target="_blank" rel="noopener" href="' . h(ap_wa_link($e['phone'], $m['body'])) . '">Send from WhatsApp</a>' : '')
+                . ap_form($csrf, 'msg_sent', '<button class="btn sm ghost" type="submit">I sent it</button>', ['id' => $id, 'mid' => $m['id']]) . '</div>' : '') . '</div>';
+    }
+    echo '</div><div class="rowbtns" style="margin-top:1rem">' . ap_form($csrf, 'msg_draft', '<button class="btn" type="submit">Draft a reply</button>', ['id' => $id]) . ($e['phone'] ? '<a class="btn wa" target="_blank" rel="noopener" href="' . h(ap_wa_link($e['phone'])) . '">Open WhatsApp</a>' : '') . '</div>'
+        . '<p class="muted small" style="margin-top:.5rem">The draft uses your wording and rate sheet. Nothing is sent until you approve it.</p>'
+        . '<details style="margin-top:1rem"><summary class="muted small" style="cursor:pointer">Add a message yourself</summary>'
+        . ap_form($csrf, 'msg_add', '<label class="f" style="margin-top:.6rem">Message<textarea name="body" required maxlength="2000" placeholder="Paste what the customer wrote"></textarea></label><div class="rowbtns" style="margin-top:.6rem"><button class="btn ghost sm" name="who" value="customer" type="submit">Save as customer message</button><button class="btn ghost sm" name="who" value="team" type="submit">Save as our reply</button></div>', ['id' => $id])
+        . '</details></div>';
+    $dl = fn($k, $v) => ($v !== null && $v !== '' ? '<dt>' . h($k) . '</dt><dd>' . h($v) . '</dd>' : '');
+    echo '<div class="grid"><div class="card"><h2>Their details</h2><dl class="facts">' . $dl('DISCO', $e['disco']) . $dl('Monthly bill', $e['monthly_bill'] ? 'Rs ' . number_format((int) $e['monthly_bill']) : '') . $dl('Sanctioned load', $e['sanctioned_kw'] ? $e['sanctioned_kw'] . ' kW' : '') . $dl('Note', $e['note'])
+        . '</dl>' . (!$e['disco'] && !$e['monthly_bill'] && !$e['sanctioned_kw'] ? '<p class="muted small">Nothing yet. Your assistant fills this in from the customer\'s bill and chat.</p>' : '')
+        . '<div class="rowbtns" style="margin-top:1rem"><a class="btn ghost" href="' . ap_url('quotes', ['enquiry' => $id]) . '">Make a quote</a></div></div>'
+        . ap_bill_card($db, $csrf, $e)
+        . '<details class="card"><summary>Edit details</summary><div style="margin-top:.8rem">'
         . ap_form($csrf, 'enq_edit',
             '<div class="formrow"><label class="f">Name<input type="text" name="name" value="' . h($e['name']) . '" required maxlength="80"></label><label class="f">WhatsApp<input type="tel" name="phone" value="' . h($e['phone']) . '" maxlength="20"></label></div>'
             . '<div class="formrow" style="margin-top:.6rem"><label class="f">City<input type="text" name="city" value="' . h($e['city']) . '" maxlength="60"></label><label class="f">DISCO<select name="disco"><option value="">Not known</option>' . ap_opts(AP_DISCOS, $e['disco']) . '</select></label></div>'
             . '<div class="formrow" style="margin-top:.6rem"><label class="f">Monthly bill (Rs)<input type="number" name="monthly_bill" value="' . h($e['monthly_bill']) . '" min="0"></label><label class="f">Sanctioned load (kW)<input type="number" step="0.1" name="sanctioned_kw" value="' . h($e['sanctioned_kw']) . '" min="0"></label><label class="f">Stage<select name="stage">' . ap_opts(AP_STAGES, $e['stage'], true) . '</select></label></div>'
             . '<label class="f" style="margin-top:.6rem">Note<textarea name="note" maxlength="1000">' . h($e['note']) . '</textarea></label>'
             . '<label style="display:flex;gap:.5rem;align-items:center;margin-top:.6rem"><input type="checkbox" name="needs_you" value="1"' . ($e['needs_you'] ? ' checked' : '') . '> Needs a person (price, discount, complaint)</label>'
-            . '<div class="rowbtns" style="margin-top:.8rem"><button class="btn" type="submit">Save</button>'
-            . ($e['phone'] ? '<a class="btn wa" target="_blank" rel="noopener" href="' . h(ap_wa_link($e['phone'])) . '">Open WhatsApp</a>' : '')
-            . '<a class="btn ghost" href="' . ap_url('quotes', ['enquiry' => $id]) . '">New quote</a></div>', ['id' => $id])
-        . '</div><div class="card"><h2>Messages</h2><div class="thread">';
-    $msgs = ap_all($db, 'SELECT * FROM ap_messages WHERE company_id = ? AND enquiry_id = ? ORDER BY ts, id', [$cid, $id]);
-    if (!$msgs) echo '<p class="empty">No messages logged yet. Paste what the customer wrote below.</p>';
-    foreach ($msgs as $m) {
-        $cls = $m['who'] === 'customer' ? 'cust' : ($m['state'] === 'draft' ? 'draft' : 'team');
-        echo '<div class="msg ' . $cls . '">' . h($m['body']) . '<small>' . h(ucfirst($m['who'])) . ($m['state'] === 'draft' ? ' · draft, not sent' : '') . ' · ' . ap_ago($m['ts']) . '</small>'
-            . ($m['state'] === 'draft' ? '<div class="rowbtns" style="margin-top:.4rem">' . ($e['phone'] ? '<a class="btn sm wa" target="_blank" rel="noopener" href="' . h(ap_wa_link($e['phone'], $m['body'])) . '">Send from WhatsApp</a>' : '')
-                . ap_form($csrf, 'msg_sent', '<button class="btn sm ghost" type="submit">I sent it</button>', ['id' => $id, 'mid' => $m['id']]) . '</div>' : '') . '</div>';
-    }
-    echo '</div><hr style="border:0;border-top:1px solid var(--line);margin:1rem 0">'
-        . ap_form($csrf, 'msg_add', '<label class="f">Log a message<textarea name="body" required maxlength="2000" placeholder="Paste what the customer wrote"></textarea></label><div class="rowbtns" style="margin-top:.6rem"><button class="btn ghost" name="who" value="customer" type="submit">Save as customer message</button><button class="btn ghost" name="who" value="team" type="submit">Save as our reply</button></div>', ['id' => $id])
-        . ap_form($csrf, 'msg_draft', '<button class="btn ink" type="submit" style="margin-top:.8rem">Draft a reply</button> <span class="muted small">Uses your wording and rate sheet. You approve before anything is sent.</span>', ['id' => $id])
-        . '</div></div>' . ap_bill_card($db, $csrf, $e);
+            . '<div style="margin-top:.8rem"><button class="btn" type="submit">Save</button></div>', ['id' => $id])
+        . '</div></details></div></div>';
 }
 
 function ap_v_chats(PDO $db, array $me, string $csrf): void {

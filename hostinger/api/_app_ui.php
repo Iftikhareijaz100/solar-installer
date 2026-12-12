@@ -100,7 +100,7 @@ hr{border:0;border-top:1px solid var(--line)}
 @media(max-width:860px){
  .shell{grid-template-columns:1fr}.side{display:none}
  .main{padding-top:1.1rem}
- .tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:.6rem;right:.6rem;bottom:calc(.6rem + env(safe-area-inset-bottom));z-index:20;background:var(--sidebg);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:.3rem;box-shadow:var(--shadow)}
+ .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:.6rem;right:.6rem;bottom:calc(.6rem + env(safe-area-inset-bottom));z-index:20;background:var(--sidebg);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:.3rem;box-shadow:var(--shadow)}
  .tabs a{display:grid;justify-items:center;gap:.1rem;padding:.4rem 0;font-size:.7rem;color:var(--ink3);border-radius:16px}
  .tabs a.on{color:var(--sunText);font-weight:700;background:var(--warnBg)}
  .g2,.g3,.g4{grid-template-columns:1fr}.g4.keep,.g2.keep{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -195,6 +195,25 @@ body.demo .main{padding-bottom:1rem}
 .gate h1{font-size:1.75rem;margin:.9rem 0 .3rem}.gate form{display:grid;gap:.9rem;margin-top:1.1rem}
 .gate .help{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:1.2rem;font-size:.85rem}.gate .help a{color:var(--ink2)}.gate .help a:hover{color:var(--sunText)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.toast{opacity:1;transform:translate(-50%,0)}}
+.subtabs{display:flex;gap:.4rem;overflow-x:auto;margin:-.4rem 0 1.2rem;padding-bottom:.2rem;scrollbar-width:none}.subtabs::-webkit-scrollbar{display:none}
+.subtabs a{flex:none;padding:.4rem .9rem;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:.88rem;color:var(--ink2);text-decoration:none;transition:border-color .2s,color .2s,transform .25s var(--ease)}
+.subtabs a:hover{border-color:var(--sun);color:var(--sunText);transform:translateY(-1px)}
+.subtabs a.on{background:var(--warnBg);border-color:rgba(255,178,30,.55);color:var(--sunText);font-weight:600}
+.helper{display:flex;gap:.7rem;align-items:flex-start;padding:.8rem 1rem;border-radius:16px;background:var(--inset);border:1px solid var(--line);color:var(--ink2);font-size:.9rem;margin-bottom:1rem}
+.helper svg{width:18px;height:18px;flex:none;color:var(--sunText);margin-top:.15rem}
+.clist{display:grid;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+.crow{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:.9rem;align-items:center;padding:.85rem 1.1rem;border-bottom:1px solid var(--line);text-decoration:none;position:relative;transition:background .2s}
+.crow:last-child{border-bottom:0}.crow:hover{background:var(--hover)}
+.crow.needs:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--sun)}
+.crow .av{width:42px;height:42px;font-size:1rem}
+.crow b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crow .muted{font-size:.85rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow .end{display:grid;justify-items:end;gap:.25rem}
+.fchips{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.fchips a{padding:.38rem .85rem;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:.86rem;text-decoration:none;color:var(--ink2)}
+.fchips a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.fchips a span{opacity:.65;margin-left:.3rem}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:.55rem 1rem;font-size:.92rem}.facts dt{color:var(--ink3)}.facts dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.chead{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.1rem}.chead .av{width:56px;height:56px;font-size:1.3rem}.chead h2{font-size:1.5rem;margin:0}
+@media(max-width:560px){.crow{grid-template-columns:38px minmax(0,1fr);}.crow .end{grid-column:2;justify-items:start;display:flex;gap:.4rem;flex-wrap:wrap}}
 .mbar{display:none}
 @media(max-width:860px){.mbar{display:flex;align-items:center;gap:.6rem;margin-bottom:.9rem}.mbar .brand{padding:0}.mbar .chip{margin-left:auto}}
 CSS;
@@ -233,14 +252,20 @@ function ap_shell_paused(array $me): void {
     echo ap_head('Paused') . '<body><main class="gate"><div class="box"><div class="sun" aria-hidden="true"></div><h1>Your account is paused</h1><p class="muted" style="margin:.6rem 0 1.2rem">Nothing is being handled for ' . h($me['company_name']) . ' right now. Message us and we will switch it back on.</p><div class="rowbtns"><a class="btn wa" href="https://wa.me/923152552692">Message us on WhatsApp</a> <a class="btn ghost" href="/app/logout">Log out</a></div></div></main></body></html>';
 }
 
-function ap_nav_groups(): array {
-    return [
-        'Work' => [['today', 'Your day', 'today'], ['chats', 'Conversations', 'chat'], ['enquiries', 'Enquiries', 'board'], ['quotes', 'Quotes', 'quote']],
-        'After the sale' => [['battery', 'Battery follow-up', 'bell'], ['files', 'Net billing files', 'file'], ['aftersales', 'After-sales', 'wrench']],
-        'Business' => [['reports', 'Reports', 'report'], ['settings', 'Settings', 'gear']],
-    ];
+function ap_nav_items(): array {
+    return [['today', 'Your day', 'today'], ['enquiries', 'Customers', 'board'], ['reports', 'Reports', 'report'], ['settings', 'Settings', 'gear']];
 }
-function ap_nav_items(): array { return array_merge(...array_values(ap_nav_groups())); }
+function ap_family(string $view): string {
+    if (in_array($view, ['enquiries', 'enquiry', 'chats', 'quotes', 'quote', 'battery', 'files', 'aftersales'], true)) return 'enquiries';
+    return $view === 'more' ? 'today' : $view;
+}
+function ap_subtabs(string $view): string {
+    if (ap_family($view) !== 'enquiries') return '';
+    $t = [['enquiries', 'Customers', ['enquiries', 'enquiry']], ['chats', 'Conversations', ['chats']], ['quotes', 'Quotes', ['quotes', 'quote']], ['battery', 'Battery follow-up', ['battery']], ['files', 'Net billing files', ['files']], ['aftersales', 'After-sales', ['aftersales']]];
+    $o = '<nav class="subtabs" aria-label="Sections">';
+    foreach ($t as [$k, $l, $in]) $o .= '<a href="' . ap_url($k) . '"' . (in_array($view, $in, true) ? ' class="on" aria-current="page"' : '') . '>' . h($l) . '</a>';
+    return $o . '</nav>';
+}
 
 function ap_page(array $me, string $view, array $v, PDO $db, string $csrf): void {
     $cid = (int) $me['company_id'];
@@ -249,11 +274,9 @@ function ap_page(array $me, string $view, array $v, PDO $db, string $csrf): void
     $ready = ai_connected() && wa_connected();
     $ini = strtoupper(mb_substr(trim((string) $me['company_name']) ?: 'S', 0, 1));
     echo ap_head($v['title']) . '<body><div class="shell"><aside class="side"><a class="brand" href="/app/today"><span class="sun" aria-hidden="true"></span>SolarRequests</a><nav class="nav" aria-label="App">';
-    foreach (ap_nav_groups() as $group => $items) {
-        echo '<div class="navgrp">' . h($group) . '</div>';
-        foreach ($items as [$k, $label, $ic]) {
-            echo '<a href="' . ap_url($k) . '"' . ($k === $view ? ' class="on" aria-current="page"' : '') . '>' . ap_icon($ic) . h($label) . ($k === 'enquiries' && $needs ? '<span class="pill">' . $needs . '</span>' : '') . '</a>';
-        }
+    $fam = ap_family($view);
+    foreach (ap_nav_items() as [$k, $label, $ic]) {
+        echo '<a href="' . ap_url($k) . '"' . ($k === $fam ? ' class="on" aria-current="page"' : '') . '>' . ap_icon($ic) . h($label) . ($k === 'enquiries' && $needs ? '<span class="pill">' . $needs . '</span>' : '') . '</a>';
     }
     echo '</nav><div class="foot">' . ap_themebar() . '<div class="who"><span class="av">' . h($ini) . '</span><div><b>' . h($me['company_name']) . '</b><span>' . h($me['name']) . '</span></div><a href="/app/logout">Log out</a></div></div></aside><main class="main" id="main">';
     echo '<div class="mbar"><a class="brand" href="/app/today"><span class="sun" aria-hidden="true"></span>SolarRequests</a><span class="chip">' . h($me['company_name']) . '</span></div>';
@@ -264,11 +287,11 @@ function ap_page(array $me, string $view, array $v, PDO $db, string $csrf): void
     if ($me['must_change']) echo '<div class="notice" style="margin-bottom:1rem">Choose your own password to continue. The one we gave you was temporary.</div>';
     echo '<header class="top"><div><h1>' . h($v['title']) . '</h1>' . (!empty($v['sub']) ? '<p>' . h($v['sub']) . '</p>' : '') . '</div>'
         . '<a class="conn ' . ($ready ? 'on' : 'wait') . '" href="' . ap_url('settings') . '"><i></i>' . ($ready ? 'Assistant is working' : 'Getting set up') . '</a></header>';
+    echo ap_subtabs($view);
     ($v['render'])($db, $me, $csrf);
     echo '</main></div><nav class="tabs" aria-label="App">';
-    foreach ([['today', 'Your day', 'today'], ['chats', 'Chats', 'chat'], ['enquiries', 'Enquiries', 'board'], ['quotes', 'Quotes', 'quote'], ['reports', 'More', 'more']] as [$k, $label, $ic]) {
-        $on = $k === $view || ($k === 'reports' && in_array($view, ['battery', 'files', 'aftersales', 'reports', 'settings', 'more'], true));
-        echo '<a href="' . ap_url($k === 'reports' ? 'more' : $k) . '"' . ($on ? ' class="on"' : '') . '>' . ap_icon($ic) . $label . '</a>';
+    foreach (ap_nav_items() as [$k, $label, $ic]) {
+        echo '<a href="' . ap_url($k) . '"' . ($k === $fam ? ' class="on"' : '') . '>' . ap_icon($ic) . ($k === 'enquiries' ? 'Customers' : h($label)) . '</a>';
     }
     echo '</nav></body></html>';
 }
