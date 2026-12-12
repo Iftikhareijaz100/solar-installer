@@ -5,16 +5,57 @@
 // in the private config file outside public_html (or config.local.php). Until then every call returns not_connected.
 if (!defined('SR_DB_LOADED') && !function_exists('sr_config')) { http_response_code(404); exit; }
 
+// The key can come from the private settings file (preferred) or from the box in /admin (stored encrypted in the database).
+const AI_DEFAULT_BASE = 'https://api.haimaker.ai/v1';
+const AI_DEFAULT_MODEL = 'anthropic/claude-haiku-5-5';
+function ai_box_key(): string {
+    $raw = (string) sr_setting('ai_key_enc', '');
+    if ($raw === '' || !function_exists('openssl_decrypt')) return '';
+    $bin = base64_decode($raw, true);
+    if ($bin === false || strlen($bin) < 29) return '';
+    $k = hash('sha256', 'ai-key|' . sr_secret(), true);
+    $plain = openssl_decrypt(substr($bin, 28), 'aes-256-gcm', $k, OPENSSL_RAW_DATA, substr($bin, 0, 12), substr($bin, 12, 16));
+    return is_string($plain) ? $plain : '';
+}
+function ai_box_save_key(string $plain): bool {
+    if (!function_exists('openssl_encrypt')) return false;
+    $k = hash('sha256', 'ai-key|' . sr_secret(), true);
+    $iv = random_bytes(12); $tag = '';
+    $ct = openssl_encrypt($plain, 'aes-256-gcm', $k, OPENSSL_RAW_DATA, $iv, $tag);
+    if ($ct === false) return false;
+    sr_set('ai_key_enc', base64_encode($iv . $tag . $ct));
+    return true;
+}
 function ai_cfg(): array {
     $c = sr_config();
-    return [
-        'base' => rtrim((string) ($c['AI_BASE_URL'] ?? ''), '/'),
-        'key' => (string) ($c['AI_API_KEY'] ?? ''),
-        'model' => (string) ($c['AI_MODEL'] ?? ''),
-        'timeout' => (int) ($c['AI_TIMEOUT'] ?? 25),
-    ];
+    $key = (string) ($c['AI_API_KEY'] ?? '');
+    if ($key === '') $key = ai_box_key();
+    $base = rtrim((string) ($c['AI_BASE_URL'] ?? ''), '/');
+    if ($base === '' && $key !== '') $base = AI_DEFAULT_BASE;
+    $model = (string) ($c['AI_MODEL'] ?? '');
+    if ($model === '') $model = (string) sr_setting('ai_model', '');
+    if ($model === '' && $key !== '') $model = AI_DEFAULT_MODEL;
+    return ['base' => $base, 'key' => $key, 'model' => $model, 'timeout' => (int) ($c['AI_TIMEOUT'] ?? 25)];
 }
 function ai_connected(): bool { $c = ai_cfg(); return $c['base'] !== '' && $c['key'] !== '' && $c['model'] !== ''; }
+// One tiny request so the owner sees at once whether the key works. Never returns the key.
+function ai_test(): array {
+    if (!ai_connected()) return ['ok' => false, 'msg' => 'No key saved yet.'];
+    $c = ai_cfg();
+    $ch = curl_init($c['base'] . '/chat/completions');
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 25, CURLOPT_CONNECTTIMEOUT => 6,
+        CURLOPT_POSTFIELDS => json_encode(['model' => $c['model'], 'messages' => [['role' => 'user', 'content' => 'Reply with the single word: ready']], 'max_tokens' => 10]),
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $c['key']]]);
+    $res = curl_exec($ch); $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); $err = curl_error($ch); curl_close($ch);
+    if ($res === false) return ['ok' => false, 'msg' => 'Could not reach the provider (' . substr($err, 0, 100) . ').'];
+    $j = json_decode((string) $res, true);
+    if ($code >= 200 && $code < 300 && is_string($j['choices'][0]['message']['content'] ?? null)) {
+        $u = $j['usage'] ?? [];
+        return ['ok' => true, 'msg' => 'Working. Model ' . $c['model'] . ' answered (' . (int) ($u['prompt_tokens'] ?? 0) . ' tokens in, ' . (int) ($u['completion_tokens'] ?? 0) . ' out).'];
+    }
+    $why = is_array($j) ? (string) ($j['error']['message'] ?? $j['message'] ?? '') : '';
+    return ['ok' => false, 'msg' => 'The provider answered HTTP ' . $code . ($why !== '' ? ': ' . substr(preg_replace('/\s+/', ' ', $why), 0, 160) : '') . '. Check the key and the model name.'];
+}
 function wa_connected(): bool { $c = sr_config(); return !empty($c['WA_TOKEN']) && !empty($c['WA_PHONE_ID']); }
 
 function ai_usage(?PDO $db, int $companyId, string $kind, bool $ok, ?int $in = null, ?int $out = null, string $note = ''): void {

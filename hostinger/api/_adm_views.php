@@ -454,7 +454,21 @@ function adm_view_companies(PDO $db, array $ctx): void {
     require_once __DIR__ . '/_ai.php';
     $csrf = '<input type="hidden" name="csrf" value="' . h($ctx['csrf']) . '">';
     adm_topbar('Companies', 'Installer companies using the app at /app. You create each login here.');
-    echo '<div class="card" style="margin-bottom:1rem"><h3>Connections</h3><p>AI provider: <b>' . (ai_connected() ? 'connected' : 'not connected') . '</b> &nbsp; WhatsApp Cloud API: <b>' . (wa_connected() ? 'connected' : 'not connected') . '</b></p><p class="note">Keys are never typed here. They go in the private settings file on the host (names: AI_BASE_URL, AI_API_KEY, AI_MODEL, WA_TOKEN, WA_PHONE_ID).</p></div>';
+    $aiC = ai_cfg(); $fromFile = !empty(sr_config()['AI_API_KEY']);
+    $hint = $aiC['key'] !== '' ? ('ends in ' . h(substr($aiC['key'], -4))) : '';
+    echo '<div class="card" style="margin-bottom:1rem"><h3>Connections</h3><p>AI provider: <b>' . (ai_connected() ? 'connected' : 'not connected') . '</b>' . ($hint !== '' ? ' (key ' . $hint . ($fromFile ? ', from the settings file' : ', saved here') . ', model ' . h($aiC['model']) . ')' : '') . ' &nbsp; WhatsApp Cloud API: <b>' . (wa_connected() ? 'connected' : 'not connected') . '</b></p>';
+    if (!$fromFile) {
+        echo '<form method="post" style="display:grid;gap:.6rem;margin-top:.8rem;max-width:520px">' . $csrf . '<input type="hidden" name="action" value="ai_save"><input type="hidden" name="back" value="companies">'
+            . '<label class="f">AI key<input type="password" name="ai_key" autocomplete="off" placeholder="' . ($hint !== '' ? 'Saved. Paste a new key only to replace it' : 'Paste the key from app.haimaker.ai') . '" maxlength="300"></label>'
+            . '<label class="f">Model<input type="text" name="ai_model" value="' . h($aiC['model'] !== '' ? $aiC['model'] : AI_DEFAULT_MODEL) . '" maxlength="80"></label>'
+            . '<div style="display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn sm" type="submit">Save</button></div></form>';
+        echo '<div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem"><form method="post">' . $csrf . '<input type="hidden" name="action" value="ai_test"><input type="hidden" name="back" value="companies"><button class="btn ghost sm" type="submit">Test the connection</button></form>'
+            . ($hint !== '' ? '<form method="post" data-confirm>' . $csrf . '<input type="hidden" name="action" value="ai_clear"><input type="hidden" name="back" value="companies"><button class="btn danger sm" type="submit">Remove saved key</button></form>' : '') . '</div>';
+        echo '<p class="note" style="margin-top:.7rem">The key is stored encrypted and is never shown again. Calls go to ' . h(AI_DEFAULT_BASE) . '. WhatsApp keys still go in the private settings file.</p>';
+    } else {
+        echo '<div style="margin-top:.6rem"><form method="post">' . $csrf . '<input type="hidden" name="action" value="ai_test"><input type="hidden" name="back" value="companies"><button class="btn ghost sm" type="submit">Test the connection</button></form></div><p class="note">The AI key comes from the private settings file on the host.</p>';
+    }
+    echo '</div>';
     if (!empty($_SESSION['new_company_pw'])) {
         [$em, $pw] = $_SESSION['new_company_pw']; unset($_SESSION['new_company_pw']);
         echo '<div class="msg ok" style="margin-bottom:1rem">Login for <b>' . h($em) . '</b>. Temporary password: <b class="mono">' . h($pw) . '</b>. Send it to them on WhatsApp now. It is shown once, and they must change it at first login.</div>';

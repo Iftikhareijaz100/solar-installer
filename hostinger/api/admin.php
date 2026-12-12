@@ -324,6 +324,29 @@ if ($method === 'POST') {
                 $_SESSION['new_company_pw'] = [$ow['email'], $tmp];
             }
             adm_redirect($back);
+        case 'ai_save':
+            require_once __DIR__ . '/_ai.php';
+            $k = trim((string) ($_POST['ai_key'] ?? ''));
+            $m = trim((string) ($_POST['ai_model'] ?? ''));
+            if ($m !== '' && !preg_match('#^[A-Za-z0-9._:/\-]{3,80}$#', $m)) { adm_fail_msg('That model name has odd characters.'); adm_redirect($back); }
+            if ($k !== '' && !preg_match('/^[\x21-\x7e]{16,300}$/', $k)) { adm_fail_msg('That does not look like a key. Paste only the key, with no spaces.'); adm_redirect($back); }
+            if ($k !== '' && !ai_box_save_key($k)) { adm_fail_msg('The server could not store the key safely. Put it in the private settings file instead.'); adm_redirect($back); }
+            if ($m !== '') sr_set('ai_model', $m);
+            adm_log($db, 'ai_save', true, ($k !== '' ? 'key+' : '') . 'model');
+            $_SESSION['flash_ok'] = $k !== '' ? 'Key saved. Press "Test the connection" next.' : 'Model saved.';
+            adm_redirect($back);
+        case 'ai_test':
+            require_once __DIR__ . '/_ai.php';
+            $t = ai_test();
+            adm_log($db, 'ai_test', $t['ok'], '');
+            if ($t['ok']) $_SESSION['flash_ok'] = $t['msg']; else adm_fail_msg($t['msg']);
+            adm_redirect($back);
+        case 'ai_clear':
+            require_once __DIR__ . '/_ai.php';
+            sr_set('ai_key_enc', '');
+            adm_log($db, 'ai_clear', true, '');
+            $_SESSION['flash_ok'] = 'The saved key was removed.';
+            adm_redirect($back);
         case 'test_mail':
             $ok = sr_notify('SolarRequests test email', "This is a test from your admin page. If you can read it, alerts reach you.\nTime: " . sr_local_time(sr_now()) . " (Pakistan)\n");
             if ($ok) $_SESSION['flash_ok'] = 'Test email sent to ' . adm_mask(sr_alert_email()) . '. Check your inbox and spam.'; else adm_fail_msg('The server could not send the email.');

@@ -376,7 +376,22 @@ function ap_handle_action(PDO $db, array $me, string $a, string $view): void {
             ap_flash('ok', 'Draft ready. Read it, then send it yourself.'); return;
         case 'ask':
             $q = $p('q', 300);
-            $_SESSION['ask_out'] = [$q, 'I cannot follow typed instructions yet, because the AI connection is not switched on for your account. Everything above works with the buttons, and we switch this on with you during setup.'];
+            require_once __DIR__ . '/_ai.php';
+            if ($q === '') return;
+            if (!ai_connected()) {
+                $_SESSION['ask_out'] = [$q, 'I cannot follow typed questions yet, because the AI connection is not switched on for your account. Everything above works with the buttons.'];
+                return;
+            }
+            // Answers come only from this company's own rows. The assistant here cannot send, approve or change anything.
+            $enq = ap_all($db, 'SELECT name, city, disco, monthly_bill, stage, needs_you, updated_at FROM ap_enquiries WHERE company_id = ? ORDER BY updated_at DESC LIMIT 25', [$cid]);
+            $qts = ap_all($db, 'SELECT customer, kw, battery_kwh, total, status, created_at FROM ap_quotes WHERE company_id = ? ORDER BY created_at DESC LIMIT 15', [$cid]);
+            $act = ap_all($db, 'SELECT ts, text FROM ap_activity WHERE company_id = ? ORDER BY ts DESC LIMIT 15', [$cid]);
+            $ctx = json_encode(['enquiries' => $enq, 'quotes' => $qts, 'recent_activity' => $act], JSON_UNESCAPED_UNICODE);
+            $sys = 'You are the assistant of a solar installation company in Pakistan, speaking to its owner. Answer only from the data below. '
+                . 'If the answer is not in the data, say you cannot tell from what you have. You cannot send messages, approve quotes or change anything: if asked to, say the owner uses the buttons for that. '
+                . 'Never invent customers, prices or numbers. Plain English, under 80 words. Data: ' . $ctx;
+            $r = ai_chat($db, $cid, 'ask', [['role' => 'system', 'content' => $sys], ['role' => 'user', 'content' => $q]], 300);
+            $_SESSION['ask_out'] = [$q, $r['ok'] ? $r['text'] : 'I could not reach the AI service just now. Please try again in a minute.'];
             return;
         case 'test_chat':
             ap_kv_set($db, $cid, 'test_done', '1');
