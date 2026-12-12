@@ -110,7 +110,7 @@ function ap_v_enquiry(PDO $db, array $me, string $csrf): void {
     echo '</div><hr style="border:0;border-top:1px solid var(--line);margin:1rem 0">'
         . ap_form($csrf, 'msg_add', '<label class="f">Log a message<textarea name="body" required maxlength="2000" placeholder="Paste what the customer wrote"></textarea></label><div class="rowbtns" style="margin-top:.6rem"><button class="btn ghost" name="who" value="customer" type="submit">Save as customer message</button><button class="btn ghost" name="who" value="team" type="submit">Save as our reply</button></div>', ['id' => $id])
         . ap_form($csrf, 'msg_draft', '<button class="btn ink" type="submit" style="margin-top:.8rem">Draft a reply</button> <span class="muted small">Uses your wording and rate sheet. You approve before anything is sent.</span>', ['id' => $id])
-        . '</div></div>';
+        . '</div></div>' . ap_bill_card($db, $csrf, $e);
 }
 
 function ap_v_chats(PDO $db, array $me, string $csrf): void {
@@ -340,6 +340,21 @@ function ap_handle_action(PDO $db, array $me, string $a, string $view): void {
             $db->prepare('UPDATE ap_enquiries SET name=?, phone=?, city=?, disco=?, monthly_bill=?, sanctioned_kw=?, stage=?, note=?, needs_you=?, updated_at=? WHERE id=? AND company_id=?')
                 ->execute([$p('name', 80), $p('phone', 20) ?: null, $p('city', 60) ?: null, $disco, $num('monthly_bill'), $num('sanctioned_kw'), $stage, $p('note', 1000) ?: null, isset($_POST['needs_you']) ? 1 : 0, $now, $id, $cid]);
             ap_flash('ok', 'Saved.'); return;
+        case 'bill_read':
+            $id = $int('id'); if (!$owns('ap_enquiries', $id)) return;
+            $r = ap_bill_read($db, $cid, $_FILES['bill'] ?? []);
+            if (!$r['ok']) { ap_flash('err', $r['error']); return; }
+            $_SESSION['bill_out'][$id] = $r['data'];
+            return;
+        case 'bill_apply':
+            $id = $int('id'); if (!$owns('ap_enquiries', $id)) return;
+            $disco = in_array($p('disco', 12), AP_DISCOS, true) ? $p('disco', 12) : null;
+            $units = $num('units'); $month = $p('month', 24);
+            $line = 'Bill read from photo' . ($month !== '' ? ' (' . $month . ')' : '') . ($units !== null ? ', ' . (int) $units . ' units' : '') . '.';
+            $db->prepare('UPDATE ap_enquiries SET disco = COALESCE(?, disco), monthly_bill = COALESCE(?, monthly_bill), sanctioned_kw = COALESCE(?, sanctioned_kw), note = ?, updated_at = ? WHERE id = ? AND company_id = ?')
+                ->execute([$disco, $num('monthly_bill'), $num('sanctioned_kw'), trim($line . ' ' . (string) ap_val($db, 'SELECT note FROM ap_enquiries WHERE id = ? AND company_id = ?', [$id, $cid])), $now, $id, $cid]);
+            ap_log($db, $cid, 'bill', 'Read a bill photo for ' . (string) ap_val($db, 'SELECT name FROM ap_enquiries WHERE id = ? AND company_id = ?', [$id, $cid]));
+            ap_flash('ok', 'Saved to the enquiry.'); return;
         case 'enq_stage':
             $id = $int('id'); $stage = $p('stage', 12);
             if ($owns('ap_enquiries', $id) && $stageOk($stage)) $db->prepare('UPDATE ap_enquiries SET stage=?, updated_at=? WHERE id=? AND company_id=?')->execute([$stage, $now, $id, $cid]);

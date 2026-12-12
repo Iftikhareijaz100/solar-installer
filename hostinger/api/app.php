@@ -7,6 +7,7 @@ require __DIR__ . '/_ai.php';
 require __DIR__ . '/_app_ui.php';
 require __DIR__ . '/_app_views.php';
 require __DIR__ . '/_app_today.php';
+require __DIR__ . '/_app_bill.php';
 
 header('X-Robots-Tag: noindex, nofollow, noarchive');
 header('Cache-Control: no-store, private');
@@ -87,7 +88,8 @@ if ($me['company_status'] === 'paused') { ap_shell_paused($me); exit; }
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!hash_equals($csrf, (string) ($_POST['csrf'] ?? ''))) { http_response_code(400); ap_flash('err', 'That page was too old. Try again.'); ap_go($view); }
     ap_handle_action($db, $me, (string) ($_POST['a'] ?? ''), $view);
-    ap_go($view);
+    // Pages that show one record (enquiry, quote) must come back to that same record, not to an empty page.
+    ap_go($view, (in_array($view, ['enquiry', 'quote'], true) && (int) ($_POST['id'] ?? 0) > 0) ? ['id' => (int) $_POST['id']] : []);
 }
 
 if ($view === 'logout') { $_SESSION = []; session_destroy(); header('Location: /app', true, 303); exit; }
