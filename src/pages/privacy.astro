@@ -1,33 +1,60 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE, wa } from '../site.js';
+import PageHero from '../components/PageHero.astro';
+import { wa, SITE } from '../site.js';
 ---
-<Base title="Privacy policy" description="What SolarRequests collects, what happens to photos you give the free tools, how long data is kept and how to have it deleted." path="/privacy">
-  <article class="wrap sec prose">
-    <h1>Privacy policy</h1>
-    <p class="muted">Last updated {SITE.updated}.</p>
-    <h2>Using the free tools</h2>
-    <ul>
-      <li>When you ask a tool to read something, the photos or text you gave are sent through our website to an AI service that produces the answer. We do not save the photos or your text in our database.</li>
-      <li>The AI service is run by other companies, currently reached through haimaker.ai using an Anthropic model. They process the data under their own terms and may keep it for a limited time, outside Pakistan.</li>
-      <li>Do not send CNIC numbers, bank details or passwords. Cover them before you take a photo.</li>
-      <li>We keep a count of how often each tool is used, whether it worked, and how much AI processing it took. To enforce the daily limit we keep a scrambled version of your connection address for about a day.</li>
-      <li>Your company name, phone, address, rate list, warranty periods and terms are kept in your own browser so you do not type them again. Clearing your browser data removes them.</li>
-      <li>Results you print or download stay with you.</li>
-    </ul>
-    <h2>When you send the contact form</h2>
-    <p>We save your name, company, WhatsApp number, city, chosen topic, message and the date, with your IP address, device, browser, country (when available) and the page you came from. We use this to reply to you and to stop spam. A copy is emailed to us.</p>
-    <h2>When you visit a page</h2>
-    <p>We record the page, the website you came from, device type, browser and system, screen width, language, timezone, country, time on the page, how far you scrolled and taps on WhatsApp or the forms. We do not store your IP address for browsing, and we use no advertising trackers or tracking cookies.</p>
-    <h2>Who holds the data</h2>
-    <p>Hostinger hosts the website and its database. WhatsApp chats are handled by WhatsApp under its own policy. We do not sell or rent your information.</p>
-    <h2>If we automate work for your company</h2>
-    <p>How your customers’ data is handled is set out in the written agreement we make with you, including the providers used and when data is deleted.</p>
-    <h2>How long we keep it</h2>
-    <p>Contact messages are kept for up to 24 months after our last conversation, unless you become a customer.</p>
-    <h2>Your choices</h2>
-    <p>Ask us to show, correct or delete what you sent us on <a href={wa('Hi SolarRequests, I have a request about my data.')} target="_blank" rel="noopener">WhatsApp {SITE.phoneDisplay}</a>. We will do it within 30 days, and may ask you to confirm from the number you used.</p>
-    <h2>Changes</h2>
-    <p>If we change how we handle information, we will update this page and its date.</p>
-  </article>
+<Base title="Privacy policy" description="What SolarRequests collects on this website, why it is collected, how long it is kept, and how to ask us to delete it." path="/privacy">
+  <PageHero kicker={`Last updated ${SITE.rulesChecked}`} title="Privacy on this website" crumbs={[{ href: '/', label: 'Home' }, { label: 'Privacy' }]} />
+  <section class="band p-page">
+    <div class="wrap">
+      <div class="prose">
+        <p>This page explains what information the SolarRequests website collects, why we collect it, and what you can ask us to do with it. It covers this website only. If we work for your company, how your customers’ data is handled is set out in the agreement we make with you.</p>
+
+        <h2>What we collect</h2>
+        <h3>When you send the contact form or the free trial form</h3>
+        <p>Your name, company name, WhatsApp number, city, team size, the problem or job you chose, how many inquiries you get in a week (trial form), your message, and the date and time you sent it. We also save your IP address, device, browser, the country (when available) and the page you came from, so we can spot spam and see which pages bring requests. We use this to reply to you and to protect the form.</p>
+        <h3>When you visit a page</h3>
+        <p>We record what you do on the site so we can fix what does not work: the page you viewed, the website you came from, your device type, browser and system, screen width, language, timezone, the country (when our host provides it), how long you stayed, how far you scrolled, and whether you tapped WhatsApp, call or the form. We do not store your IP address, name or phone number for browsing, and we use no cookies or advertising trackers. A scrambled code that changes every day links the pages you opened on one day, and cannot be turned back into your address. We keep these records for up to 90 days. If you are the site owner on a trusted device, your visits are skipped.</p>
+        <h3>The live demo</h3>
+        <p>Text you type into the demo stays in your browser. It isn’t sent to us or saved anywhere. If we later offer a version of the demo that reads bill photos, we will say so next to the demo and say what is sent where before you use it.</p>
+        <h3>If we work for your company</h3>
+        <p>Your customers’ messages, the bill photos they send and the details we need to do the work are kept for your company only. Some of our work uses AI services to read a bill photo or draft a reply. The text or image is sent to those services only for that job, and your team approves anything that commits your company. We never sell this data or use it for another company. When you stop, you can ask us to delete it, and we do so within 30 days. We name the AI and WhatsApp providers in the agreement we make with you.</p>
+        <h3>When you message us on WhatsApp</h3>
+        <p>Chats on WhatsApp are handled by WhatsApp (Meta) under its own privacy policy. We see your number, your name as shown on WhatsApp, and the messages you send us.</p>
+
+        <h2>Who processes it</h2>
+        <ul>
+          <li><strong>Hostinger</strong> hosts this website and keeps contact form messages and visit records in a database on its servers that only we can access. Like any web host, it processes technical data such as IP addresses to deliver pages and protect against abuse.</li>
+          <li><strong>Our email inbox.</strong> Each new contact form message is also emailed to us, so we can reply quickly.</li>
+        </ul>
+        <p>These providers may store data outside Pakistan. To stop spam, the form also keeps a scrambled version of your connection address for up to a day.</p>
+
+        <h2>What we don’t do</h2>
+        <ul>
+          <li>We don’t sell or rent your information.</li>
+          <li>We don’t add you to marketing lists or send bulk messages.</li>
+          <li>We don’t use advertising trackers on this website.</li>
+        </ul>
+
+        <h2>How long we keep it</h2>
+        <p>We keep contact form messages for up to 24 months after our last conversation, then delete them, unless you become a customer, in which case our agreement applies. Visit counts contain no personal information and are kept as totals.</p>
+
+        <h2>Your choices</h2>
+        <p>You can ask us to show you, correct or delete what you have sent us. Message us on <a href={wa('Hi SolarRequests, I have a privacy request.')} target="_blank" rel="noopener">WhatsApp {SITE.phoneDisplay}</a> and we’ll do it within 30 days. We may need to confirm the request comes from the number you used.</p>
+
+        <h2>The law</h2>
+        <p>Pakistan does not yet have a general personal data protection law in force. The Prevention of Electronic Crimes Act 2016 and other laws still apply. We follow the practices on this page whatever the law requires, and we will update this page if the law changes.</p>
+
+        <h2>Changes</h2>
+        <p>If we change how we handle information, we’ll update this page and the date at the top.</p>
+      </div>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .p-page { background: var(--day); }
+  .prose { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: clamp(1.4rem, 1rem + 3vw, 3.2rem); max-width: 820px; }
+  .prose h2:first-of-type { margin-top: 2rem; }
+  .prose a { font-weight: 600; }
+</style>

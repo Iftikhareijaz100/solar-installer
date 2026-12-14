@@ -1,26 +1,36 @@
 # SolarRequests website
 
-Free tools for solar installers in Pakistan, plus a page selling AI automation work. Live at https://solarrequests.com on Hostinger.
+Marketing site for SolarRequests: AI tools and automation for solar installation companies in Pakistan.
 
-- Static site built with Astro (`npm run build` → `dist/`). Fonts are self-hosted. No third-party scripts.
-- Calculation logic is in `src/lib/`, checked with `node --test tests/*.test.mjs`.
-- Each tool is a page in `src/pages/` plus a script in `src/scripts/tools/`. The tool list, contact number and rules date are in `src/site.js`.
+- Static site built with Astro (`npm run build` → `dist/`). Live at https://solarrequests.com on Hostinger.
+- Fonts are self-hosted in `public/fonts`. No third-party scripts.
 
-## Backend (Hostinger, PHP + MySQL)
+## Backend (Hostinger, MySQL + PHP)
 
-- `hostinger/api/tool.php` sends tool photos or text to the AI provider and returns structured data. Prompts are fixed on the server (`_tasks.php`). Photos are not saved. Daily limits per visitor and for the whole site; with no database or no AI key it refuses.
-- `hostinger/api/_ai.php` holds the AI connection (any OpenAI-compatible endpoint). The key is stored encrypted and set in the admin panel.
-- `hostinger/api/contact.php` saves the contact form and emails the owner. `visit.php` keeps anonymous page counts.
-- `hostinger/api/admin.php` is the owner panel at `/admin`: password plus an emailed code for new devices. "Tools and AI" has the AI key, the on/off switch, daily limits and the last 7 days of use.
-- `hostinger/api/cron.php` runs daily from a Hostinger cron job and deletes old records.
-- `.github/workflows/hostinger.yml` builds on every push to `main` and publishes to the `hostinger` branch, which Hostinger deploys.
+Everything runs on the Hostinger plan. No outside services.
 
-Private settings are not in Git. They live in `public_html/api/config.local.php` on the server (blocked by `.htaccess`), or in `solarrequests-config.php` one level above `public_html`.
+- `hostinger/api/contact.php` saves the contact form to MySQL, limits floods (5 per hour per visitor), skips duplicates, and emails the owner.
+- `hostinger/api/visit.php` keeps anonymous page counts (path + day only).
+- `hostinger/api/admin.php` (+ `_adm_layout.php`, `_adm_views.php`) is the private owner dashboard at `/admin`: password plus an emailed 6-digit code for any new device or address, trusted-device list, analytics, requests, settings. Admin password, alert email and switches live in the database (`sr_settings`), never in Git. `visit.php` stores page views, time, scroll and clicks (no IP); `contact.php` also stores IP/device with a request.
+- `hostinger/api/cron.php` runs daily from a Hostinger cron job: deletes requests 24 months after their last update (unless Customer), clears old rate-limit rows, emails a short summary.
+- `hostinger/api/_db.php` holds the shared code and creates the tables on first use.
+- `.github/workflows/hostinger.yml` builds the site and copies `hostinger/` into the `hostinger` branch, which Hostinger deploys.
 
-## Keep the rules page honest
+Private settings are not in Git. They live in `public_html/api/config.local.php` on the server (blocked from the web by `.htaccess`), or in `solarrequests-config.php` one level above `public_html`:
 
-Review `src/pages/rules.astro` and `rulesChecked` in `src/site.js` whenever NEPRA or a DISCO changes the net billing rules.
+```php
+<?php return [
+  'DB_HOST' => '127.0.0.1', 'DB_NAME' => '...', 'DB_USER' => '...', 'DB_PASS' => '...',
+  'ADMIN_HASH' => '<output of password_hash()>',
+  'HASH_SECRET' => '<random string>',
+  'NOTIFY_EMAIL' => 'you@example.com',
+];
+```
 
-## Old version
+## Vercel copy
 
-The previous site and installer app are on the branch `backup-before-tools-rebuild`. Their database tables were not deleted.
+`api/contact.js` and `api/visit.js` are the older Supabase versions used only by the Vercel preview. They are not configured, so the form there shows the WhatsApp fallback. The live site does not use them.
+
+## Keeping the rules section honest
+
+The 2026 rules summary on the home page and the `rulesChecked` date in `src/site.js` must be reviewed whenever NEPRA or a DISCO changes the net billing rules.

@@ -2,6 +2,9 @@
 // Contact form for Hostinger: saves the request to our own MySQL database and emails the owner.
 require __DIR__ . '/_db.php';
 
+// api/trial.php sets SR_TRIAL and loads this file: same checks and storage, a trial label and the weekly volume.
+$isTrial = defined('SR_TRIAL');
+
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
@@ -13,7 +16,7 @@ function sr_reply(int $status, array $data): void {
         echo json_encode($data);
     } else {
         // Form posted without JavaScript: send the visitor back to a page
-        header('Location: /contact' . (!empty($data['ok']) ? '?sent=1' : '?error=1'), true, 303);
+        header('Location: ' . (($GLOBALS['isTrial'] ?? false) ? '/trial' : '/contact') . (!empty($data['ok']) ? '?sent=1' : '?error=1'), true, 303);
     }
     exit;
 }
@@ -47,8 +50,13 @@ $row = [
     'team_size' => sr_clean($body['team_size'] ?? '', 40) ?: null,
     'interest' => sr_clean($body['interest'] ?? '', 60) ?: null,
     'message' => sr_clean($body['message'] ?? '', 2000) ?: null,
+    'volume' => sr_clean($body['volume'] ?? '', 30),
     'consent' => ($body['consent'] ?? '') === 'yes' || ($body['consent'] ?? null) === true,
 ];
+if ($isTrial) {
+    $row['interest'] = 'Free trial: ' . ($row['interest'] ?: 'not sure yet');
+    $row['message'] = trim('Inquiries per week: ' . ($row['volume'] ?: 'not said') . "\n" . ($row['message'] ?? ''));
+}
 $digits = preg_replace('/\D/', '', $row['phone']);
 if ($row['name'] === '' || $row['company'] === '' || $row['city'] === '' || strlen($digits) < 10 || strlen($digits) > 15 || !$row['consent']) {
     sr_reply(422, ['ok' => false, 'error' => 'missing fields']);
@@ -96,7 +104,7 @@ try {
 
 // Tell the owner right away. A mail problem must never make the visitor's request fail.
 $lines = [
-    'A new request came in on solarrequests.com',
+    ($isTrial ? 'A free trial request came in on solarrequests.com' : 'A new request came in on solarrequests.com'),
     '',
     'Name: ' . $row['name'],
     'Company: ' . $row['company'],
@@ -114,6 +122,6 @@ $lines = [
     '',
     'All requests: https://solarrequests.com/admin',
 ];
-if (sr_setting('mail_instant', '1') === '1') sr_notify('New request: ' . $row['company'] . ' (' . $row['city'] . ')', implode("\n", $lines));
+if (sr_setting('mail_instant', '1') === '1') sr_notify(($isTrial ? 'New FREE TRIAL request: ' : 'New request: ') . $row['company'] . ' (' . $row['city'] . ')', implode("\n", $lines));
 
 sr_reply(200, ['ok' => true]);

@@ -105,7 +105,7 @@ function adm_render(PDO $db, string $page, array $ctx): void {
     match ($page) {
         'leads' => adm_view_leads($db, $ctx),
         'visitors' => adm_view_visitors($db),
-        'tools' => adm_view_tools($db, $ctx),
+        'companies' => adm_view_companies($db, $ctx),
         'security' => adm_view_security($db, $ctx),
         'settings' => adm_view_settings($db, $ctx),
         default => adm_view_overview($db),
@@ -449,38 +449,40 @@ function adm_export(PDO $db, string $what): void {
 }
 
 
-// ---------------------------------------------------------------- Free tools and the AI connection
-function adm_view_tools(PDO $db, array $ctx): void {
+// ---------------------------------------------------------------- Companies (installer app logins)
+function adm_view_companies(PDO $db, array $ctx): void {
     require_once __DIR__ . '/_ai.php';
     $csrf = '<input type="hidden" name="csrf" value="' . h($ctx['csrf']) . '">';
-    adm_topbar('Tools and AI', 'The free tools on the website, their AI connection and their daily limits.');
+    adm_topbar('Companies', 'Installer companies using the app at /app. You create each login here.');
     $aiC = ai_cfg(); $fromFile = !empty(sr_config()['AI_API_KEY']);
     $hint = $aiC['key'] !== '' ? ('ends in ' . h(substr($aiC['key'], -4))) : '';
-    $btn = fn($action, $label, $cls = 'btn ghost sm') => '<form method="post">' . $csrf . '<input type="hidden" name="action" value="' . $action . '"><input type="hidden" name="back" value="tools"><button class="' . $cls . '" type="submit">' . $label . '</button></form>';
-    echo '<div class="card" style="margin-bottom:1rem"><h3>AI connection</h3><p>AI provider: <b>' . (ai_connected() ? 'connected' : 'not connected') . '</b>' . ($hint !== '' ? ' (key ' . $hint . ($fromFile ? ', from the settings file' : ', saved here') . ', model ' . h($aiC['model']) . ')' : '') . '</p>';
+    echo '<div class="card" style="margin-bottom:1rem"><h3>Connections</h3><p>AI provider: <b>' . (ai_connected() ? 'connected' : 'not connected') . '</b>' . ($hint !== '' ? ' (key ' . $hint . ($fromFile ? ', from the settings file' : ', saved here') . ', model ' . h($aiC['model']) . ')' : '') . ' &nbsp; WhatsApp Cloud API: <b>' . (wa_connected() ? 'connected' : 'not connected') . '</b></p>';
     if (!$fromFile) {
-        echo '<form method="post" style="display:grid;gap:.6rem;margin-top:.8rem;max-width:520px">' . $csrf . '<input type="hidden" name="action" value="ai_save"><input type="hidden" name="back" value="tools">'
+        echo '<form method="post" style="display:grid;gap:.6rem;margin-top:.8rem;max-width:520px">' . $csrf . '<input type="hidden" name="action" value="ai_save"><input type="hidden" name="back" value="companies">'
             . '<label class="f">AI key<input type="password" name="ai_key" autocomplete="off" placeholder="' . ($hint !== '' ? 'Saved. Paste a new key only to replace it' : 'Paste the key from app.haimaker.ai') . '" maxlength="300"></label>'
-            . '<label class="f">Model (must be able to read photos)<input type="text" name="ai_model" value="' . h($aiC['model'] !== '' ? $aiC['model'] : AI_DEFAULT_MODEL) . '" maxlength="80"></label>'
-            . '<div><button class="btn sm" type="submit">Save</button></div></form>';
+            . '<label class="f">Model<input type="text" name="ai_model" value="' . h($aiC['model'] !== '' ? $aiC['model'] : AI_DEFAULT_MODEL) . '" maxlength="80"></label>'
+            . '<div style="display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn sm" type="submit">Save</button></div></form>';
+        echo '<div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem"><form method="post">' . $csrf . '<input type="hidden" name="action" value="ai_test"><input type="hidden" name="back" value="companies"><button class="btn ghost sm" type="submit">Test the connection</button></form>'
+            . ($hint !== '' ? '<form method="post" data-confirm>' . $csrf . '<input type="hidden" name="action" value="ai_clear"><input type="hidden" name="back" value="companies"><button class="btn danger sm" type="submit">Remove saved key</button></form>' : '') . '</div>';
+        echo '<p class="note" style="margin-top:.7rem">The key is stored encrypted and is never shown again. Calls go to ' . h(AI_DEFAULT_BASE) . '. WhatsApp keys still go in the private settings file.</p>';
+    } else {
+        echo '<div style="margin-top:.6rem"><form method="post">' . $csrf . '<input type="hidden" name="action" value="ai_test"><input type="hidden" name="back" value="companies"><button class="btn ghost sm" type="submit">Test the connection</button></form></div><p class="note">The AI key comes from the private settings file on the host.</p>';
     }
-    echo '<div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">' . $btn('ai_test', 'Test the connection') . (!$fromFile && $hint !== '' ? $btn('ai_clear', 'Remove saved key', 'btn danger sm') : '') . '</div></div>';
-
-    echo '<div class="card" style="margin-bottom:1rem"><h3>Daily limits</h3><form method="post" style="display:grid;gap:.6rem;max-width:520px;margin-top:.6rem">' . $csrf . '<input type="hidden" name="action" value="tools_settings">'
-        . '<label><input type="checkbox" name="tools_on" value="1"' . (sr_setting('tools_on', '1') === '1' ? ' checked' : '') . '> Photo reading is on</label>'
-        . '<label class="f">Reads per day, all visitors together<input type="number" name="tools_day_cap" min="1" max="5000" value="' . h(sr_setting('tools_day_cap', '200')) . '"></label>'
-        . '<label class="f">Reads per day, one visitor<input type="number" name="tools_ip_cap" min="1" max="200" value="' . h(sr_setting('tools_ip_cap', '25')) . '"></label>'
-        . '<div><button class="btn sm" type="submit">Save limits</button></div></form></div>';
-
-    $since = gmdate('Y-m-d H:i:s', time() - 7 * 86400);
-    $st = $db->prepare('SELECT kind, COUNT(*) AS n, SUM(CASE WHEN ok = 1 THEN 0 ELSE 1 END) AS bad, SUM(COALESCE(tokens_in,0)) AS tin, SUM(COALESCE(tokens_out,0)) AS tout FROM ap_usage WHERE company_id = 0 AND ts > ? GROUP BY kind ORDER BY n DESC');
-    $st->execute([$since]);
-    $rows = $st->fetchAll();
-    echo '<div class="card" style="margin-bottom:1rem"><h3>AI reads, last 7 days</h3><div class="scroll"><table><thead><tr><th>Tool</th><th>Reads</th><th>Failed</th><th>Tokens in / out</th></tr></thead><tbody>';
-    if (!$rows) echo '<tr><td colspan="4" class="note">No reads yet.</td></tr>';
-    foreach ($rows as $r) echo '<tr><td>' . h($r['kind']) . '</td><td class="mono">' . (int) $r['n'] . '</td><td class="mono">' . (int) $r['bad'] . '</td><td class="mono">' . (int) $r['tin'] . ' / ' . (int) $r['tout'] . '</td></tr>';
-    echo '</tbody></table></div>';
-    $err = $db->query('SELECT ts, kind, note FROM ap_usage WHERE company_id = 0 AND ok = 0 ORDER BY id DESC LIMIT 1')->fetch();
-    if ($err) echo '<p class="note" style="margin-top:.6rem">Latest failure: ' . h($err['kind']) . ', ' . h(sr_local_time($err['ts'])) . ', ' . h($err['note']) . '</p>';
     echo '</div>';
+    if (!empty($_SESSION['new_company_pw'])) {
+        [$em, $pw] = $_SESSION['new_company_pw']; unset($_SESSION['new_company_pw']);
+        echo '<div class="msg ok" style="margin-bottom:1rem">Login for <b>' . h($em) . '</b>. Temporary password: <b class="mono">' . h($pw) . '</b>. Send it to them on WhatsApp now. It is shown once, and they must change it at first login.</div>';
+    }
+    echo '<details class="card add" style="animation:none;margin-bottom:1rem" open><summary><span class="btn sm">+ New company</span></summary><form method="post">' . $csrf . '<input type="hidden" name="action" value="company_add"><input type="hidden" name="back" value="companies"><div class="formgrid">'
+        . '<label class="f">Company name<input type="text" name="name" required maxlength="120"></label><label class="f">City<input type="text" name="city" maxlength="60"></label>'
+        . '<label class="f">Owner name<input type="text" name="owner" required maxlength="80"></label><label class="f">Owner email<input type="email" name="email" required maxlength="120"></label></div><button class="btn sm" type="submit" style="margin-top:.7rem">Create company and login</button></form></details>';
+    $rows = $db->query('SELECT c.*, (SELECT COUNT(*) FROM ap_users u WHERE u.company_id = c.id) AS users, (SELECT COUNT(*) FROM ap_enquiries e WHERE e.company_id = c.id) AS enq, (SELECT COUNT(*) FROM ap_quotes q WHERE q.company_id = c.id) AS quotes, (SELECT COUNT(*) FROM ap_usage a WHERE a.company_id = c.id) AS ai FROM ap_companies c ORDER BY c.id DESC')->fetchAll();
+    echo '<div class="card"><div class="scroll"><table><thead><tr><th>Company</th><th>Status</th><th>Trial ends</th><th>Use</th><th></th></tr></thead><tbody>';
+    if (!$rows) echo '<tr><td colspan="5" class="note">No companies yet.</td></tr>';
+    foreach ($rows as $c) {
+        $f = fn($a, $label, $extra = '', $cls = 'btn ghost sm') => '<form method="post" style="display:inline">' . $csrf . '<input type="hidden" name="action" value="' . $a . '"><input type="hidden" name="back" value="companies"><input type="hidden" name="id" value="' . (int) $c['id'] . '">' . $extra . '<button class="' . $cls . '" type="submit">' . $label . '</button></form> ';
+        echo '<tr><td><b>' . h($c['name']) . '</b><br><span class="note">' . h($c['city']) . ' · ' . h(sr_local_time($c['created_at'], 'd M Y')) . '</span></td><td>' . h($c['status']) . '</td><td class="mono">' . h($c['trial_ends'] ?: '–') . '</td><td class="note">' . (int) $c['users'] . ' users · ' . (int) $c['enq'] . ' enquiries · ' . (int) $c['quotes'] . ' quotes · ' . (int) $c['ai'] . ' AI calls</td><td>'
+            . $f('company_extend', '+7 days trial') . ($c['status'] === 'paused' ? $f('company_status', 'Resume', '<input type="hidden" name="to" value="active">') : $f('company_status', 'Pause', '<input type="hidden" name="to" value="paused">')) . $f('company_reset', 'Reset owner password') . '</td></tr>';
+    }
+    echo '</tbody></table></div></div>';
 }

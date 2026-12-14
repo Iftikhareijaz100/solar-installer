@@ -1,0 +1,45 @@
+---
+const { kicker, title, lede, crumbs = [] } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+<section class="ph dark">
+  <div class="ph-glow" aria-hidden="true"></div>
+  <div class="ph-grid-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    {crumbs.length > 0 && (
+      <nav class="crumbs" aria-label="Breadcrumb">
+        {crumbs.map((c, i) => (
+          <>
+            {c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+            {i < crumbs.length - 1 && <span class="sep" aria-hidden="true">/</span>}
+          </>
+        ))}
+      </nav>
+    )}
+    <div class={`ph-inner${hasAside ? ' two' : ''}`}>
+      <div class="ph-copy">
+        {kicker && <p class="kicker">{kicker}</p>}
+        <h1>{title}</h1>
+        {lede && <p class="lede">{lede}</p>}
+        <slot />
+      </div>
+      {hasAside && <div class="ph-aside"><slot name="aside" /></div>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .ph { position: relative; overflow: hidden; padding: clamp(7rem, 5.5rem + 4vw, 9rem) 0 clamp(3.5rem, 2.5rem + 4vw, 6rem); }
+  .ph-glow { position: absolute; right: -10%; top: -50%; width: 1000px; height: 900px; background: radial-gradient(closest-side, rgba(255,176,0,0.34), rgba(255,176,0,0.12) 38%, transparent 72%); pointer-events: none; }
+  .ph-grid-bg { position: absolute; inset: 0; background-image: linear-gradient(rgba(143,169,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(143,169,255,0.06) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(ellipse at 70% 20%, #000, transparent 70%); -webkit-mask-image: radial-gradient(ellipse at 70% 20%, #000, transparent 70%); pointer-events: none; }
+  .wrap { position: relative; }
+  .crumbs { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.86rem; color: var(--t-d3); margin-bottom: clamp(1.6rem, 1rem + 2vw, 2.8rem); }
+  .crumbs a { text-decoration: none; color: var(--t-d2); }
+  .crumbs a:hover { color: #fff; text-decoration: underline; }
+  .ph-inner { display: grid; gap: 2rem; }
+  .ph-inner.two { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: end; }
+  .ph-copy { display: grid; gap: 1.4rem; justify-items: start; }
+  .ph h1 { font-size: var(--s5); letter-spacing: -0.045em; line-height: 1; max-width: 16ch; }
+  .ph .lede { max-width: 52ch; }
+  @media (max-width: 900px) { .ph-inner.two { grid-template-columns: 1fr; align-items: start; } }
+</style>

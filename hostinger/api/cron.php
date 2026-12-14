@@ -19,7 +19,6 @@ $cut = gmdate('Y-m-d H:i:s', time() - $keep * 86400);
 foreach (['pageviews', 'events'] as $t) $db->prepare("DELETE FROM $t WHERE ts < ?")->execute([$cut]);
 $db->prepare('DELETE FROM admin_log WHERE ts < ?')->execute([gmdate('Y-m-d H:i:s', time() - 180 * 86400)]);
 $db->prepare('DELETE FROM admin_codes WHERE ts < ?')->execute([gmdate('Y-m-d H:i:s', time() - 86400)]);
-$db->prepare('DELETE FROM ap_usage WHERE ts < ?')->execute([gmdate('Y-m-d H:i:s', time() - 180 * 86400)]);
 sr_set('last_cron', sr_now());
 
 $yesterday = (new DateTime('yesterday', sr_tz()))->format('Y-m-d');
