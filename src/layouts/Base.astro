@@ -1,100 +1,46 @@
 ---
 import '../styles/global.css';
-import Icon from '../components/Icons.astro';
-import { SITE, wa, TOOLS, GROUPS, APP_URL, TRIAL_URL } from '../site.js';
+import { SITE, wa, TOOLS, STAGES } from '../site.js';
 
-const {
-  title,
-  description,
-  path = Astro.url.pathname,
-  waText,
-  schema = [],
-  noindex = false,
-} = Astro.props;
-
-const canonical = path === '/' ? SITE.url + '/' : SITE.url + path;
-const fullTitle = path === '/' ? title : `${title} | ${SITE.name}`;
+const { title, description, path = '/', waText, schema = [], noindex = false } = Astro.props;
+const canonical = path === '/' ? `${SITE.url}/` : SITE.url + path;
+const fullTitle = path === '/' || title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
 const og = `${SITE.url}/og.png`;
-
-const org = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: SITE.name,
-  url: SITE.url,
-  logo: `${SITE.url}/icon-512.png`,
-  description: 'We run the repeat work of solar installation companies in Pakistan: WhatsApp replies, quotations, net billing paperwork and after-sales. Set up once.',
-  areaServed: { '@type': 'Country', name: 'Pakistan' },
-  contactPoint: { '@type': 'ContactPoint', telephone: '+92-315-2552692', contactType: 'sales', availableLanguage: ['English'] },
-};
-const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, inLanguage: 'en-PK' };
-const ld = [org, site, ...schema];
+const ld = [
+  {
+    '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url, logo: `${SITE.url}/icon-512.png`,
+    description: 'Free AI tools for solar installers in Pakistan, and automation done for their businesses.',
+    areaServed: { '@type': 'Country', name: 'Pakistan' },
+    contactPoint: { '@type': 'ContactPoint', telephone: '+92-315-2552692', contactType: 'customer support', availableLanguage: ['English', 'Urdu'] },
+  },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, inLanguage: 'en-PK' },
+  ...schema,
+];
 const nav = [
-  { href: '/tools', label: 'What we do' },
-  { href: '/how-it-works', label: 'How it works' },
-  { href: '/pricing', label: 'Pricing' },
+  { href: '/tools', label: 'Free tools' },
+  { href: '/services', label: 'Automation' },
   { href: '/rules', label: '2026 rules' },
   { href: '/contact', label: 'Contact' },
 ];
-const year = new Date().getFullYear();
 ---
 <!doctype html>
 <html lang="en-PK">
   <head>
     <meta charset="utf-8" />
-    <script is:inline>
-      /* Where a page opens. This is the ONLY code that positions a freshly opened page:
-         - a normal link opens at the top;
-         - a link to a section (/#demo) opens on that section, placed once, without animation;
-         - back, forward and reload keep the browser's own position.
-         The moment the visitor scrolls, taps or presses a key, nothing here moves the page again. */
-      (function () {
-        try {
-          var n = performance.getEntriesByType('navigation')[0];
-          if (!n || n.type !== 'navigate') return;
-          history.scrollRestoration = 'manual';
-          addEventListener('pagehide', function () { history.scrollRestoration = 'auto'; });
-          var user = false;
-          ['wheel', 'touchstart', 'keydown', 'pointerdown', 'mousedown'].forEach(function (t) {
-            addEventListener(t, function () { user = true; }, { passive: true, once: true, capture: true });
-          });
-          var hash = location.hash.length > 1 ? location.hash : '';
-          var place = function () {
-            if (user) return;
-            var y = 0;
-            if (hash) {
-              var el = null;
-              try { el = document.querySelector(decodeURIComponent(hash)); } catch (e) {}
-              if (!el) return;
-              y = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - 84));
-            }
-            if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, left: 0, behavior: 'instant' });
-          };
-          window.__placePage = place;
-          if (!hash) place();
-          addEventListener('DOMContentLoaded', place);
-          // Fonts and images can change the height above a section; keep it in place until the visitor takes over
-          if (hash) {
-            addEventListener('load', place);
-            if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
-          }
-        } catch (e) {}
-      })();
-    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex ? <meta name="robots" content="noindex" /> : <meta name="robots" content="index,follow,max-image-preview:large" />}
-    <meta name="theme-color" content="#fffdf8" />
+    <meta name="robots" content={noindex ? 'noindex' : 'index,follow,max-image-preview:large'} />
+    <meta name="theme-color" content="#0b1c42" />
     <meta name="facebook-domain-verification" content="6gmqb7kjlndkcw34bpv30odv0qbnmd" />
     <meta name="facebook-domain-verification" content="f8ii2p9dzqdflja9ucq7i46msi9wis" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
-
+    <link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/barlow-semi-condensed-700.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content="en_PK" />
@@ -104,183 +50,101 @@ const year = new Date().getFullYear();
     <meta property="og:image" content={og} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="SolarRequests: the repeat work of your solar company, done for you" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={og} />
-    <script type="application/ld+json" set:html={JSON.stringify(ld.length === 1 ? ld[0] : ld)} />
-    <script is:inline>document.documentElement.classList.add('js')</script>
+    {ld.map((x) => <script type="application/ld+json" set:html={JSON.stringify(x).replace(/</g, '\\u003c')} />)}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-head" data-head>
-      <div class="wrap head-inner">
-        <a class="brand" href="/" aria-label="SolarRequests home">
-          <Icon name="logo" width="32" height="32" />
+    <div class="notice" data-notice></div>
+    <header class="head">
+      <div class="wrap head-in">
+        <a class="brand" href="/">
+          <img src="/favicon.svg" width="34" height="34" alt="" />
           <span>SolarRequests</span>
         </a>
-        <nav class="nav-desktop" aria-label="Main">
-          {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+        <nav class="nav" aria-label="Main">
+          {nav.map((n) => <a href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a>)}
         </nav>
-        <div class="head-actions">
-          <a class="login" href={APP_URL}>Owner login</a>
-          <a class="btn btn-sun btn-sm" href={TRIAL_URL}>Start free trial</a>
-          <a class="btn btn-wa btn-sm head-chat" data-magnetic href={wa(waText)} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
-            <Icon name="chat" /><span>Chat</span>
-          </a>
-        </div>
-        <details class="nav-mobile">
-          <summary aria-label="Menu"><span></span><span></span></summary>
-          <div class="nav-sheet">
+        <a class="btn sm head-wa" href={wa(waText)} target="_blank" rel="noopener">WhatsApp us</a>
+        <details class="menu">
+          <summary>Menu</summary>
+          <div class="sheet">
             <nav aria-label="Mobile">
               {nav.map((n) => <a href={n.href}>{n.label}</a>)}
-              <p class="sheet-label">What we do</p>
-              {TOOLS.map((t) => <a class="sub" href={`/${t.slug}`}>{t.title}</a>)}
+              {TOOLS.map((t) => <a class="sub" href={`/${t.slug}`}>{t.name}</a>)}
             </nav>
-            <div class="sheet-btns">
-              <a class="btn btn-sun" href={TRIAL_URL}>Start free trial</a>
-              <a class="btn btn-ghost" href={APP_URL}>Owner login</a>
-              <a class="btn btn-wa" href={wa(waText)} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
-            </div>
+            <a class="btn" href={wa(waText)} target="_blank" rel="noopener">WhatsApp {SITE.phoneDisplay}</a>
           </div>
         </details>
       </div>
-      <i class="sunprog" data-sunprog aria-hidden="true"></i>
     </header>
 
-    <main id="main">
-      <slot />
-    </main>
+    <main id="main"><slot /></main>
 
-    <footer class="site-foot dark">
-      <div class="foot-glow" aria-hidden="true"></div>
+    <footer class="foot">
       <div class="wrap">
-        <div class="foot-cta">
-          <p class="foot-big">Try it on your own inquiries. Free for 14 days.</p>
-          <div class="foot-actions">
-            <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
-            <a class="btn btn-wa" href={wa(waText || 'Hi SolarRequests, I would like to see what you would do with a few of our real inquiries.')} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
-            <span class="foot-phone">WhatsApp <a class="num" href={wa(waText)} target="_blank" rel="noopener">{SITE.phoneDisplay}</a></span>
-          </div>
-          <p class="foot-note">Remove your customers’ names and numbers before sharing anything.</p>
-        </div>
         <div class="foot-grid">
-          <div class="foot-brand">
-            <a class="brand" href="/"><Icon name="logo" width="30" height="30" /><span>SolarRequests</span></a>
-            <p>We run the repeat work of solar installation companies in Pakistan. Set up once, with you. Your team decides what matters.</p>
+          <div class="foot-about">
+            <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt="" /><span>SolarRequests</span></a>
+            <p>Free tools for solar installers in Pakistan, and automation we set up and run for your business.</p>
+            <a class="btn sm" href={wa(waText)} target="_blank" rel="noopener">WhatsApp {SITE.phoneDisplay}</a>
           </div>
-          <div>
-            <p class="foot-h">What we do</p>
-            <ul>{TOOLS.map((t) => <li><a href={`/${t.slug}`}>{t.title}</a></li>)}</ul>
-          </div>
-          <div>
-            <p class="foot-h">Learn</p>
-            <ul>
-              <li><a href="/how-it-works">How it works</a></li>
-              <li><a href="/pricing">Pricing and free trial</a></li>
-              <li><a href="/rules">2026 net billing rules</a></li>
-              <li><a href="/limits">What it can’t do</a></li>
-            </ul>
-          </div>
-          <div>
-            <p class="foot-h">Company</p>
-            <ul>
-              <li><a href={APP_URL}>Owner login</a></li>
-              <li><a href={TRIAL_URL}>Start free trial</a></li>
-              <li><a href="/contact">Contact</a></li>
-              <li><a href="/privacy">Privacy</a></li>
-              <li><a href="/terms">Terms</a></li>
-            </ul>
-          </div>
+          {STAGES.map((s) => (
+            <div>
+              <h2>{s.title}</h2>
+              <ul>{TOOLS.filter((t) => t.stage === s.id).map((t) => <li><a href={`/${t.slug}`}>{t.name}</a></li>)}</ul>
+            </div>
+          ))}
         </div>
-        <div class="foot-base">
-          <p>© {year} SolarRequests</p>
-          <p>Not affiliated with NEPRA, PPIB, any DISCO, K-Electric or Meta. Rules on this site last checked {SITE.rulesChecked}.</p>
-        </div>
+        <ul class="foot-links">
+          <li><a href="/services">Automation</a></li>
+          <li><a href="/rules">2026 net billing rules</a></li>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/terms">Terms</a></li>
+        </ul>
+        <p class="foot-note">SolarRequests is not part of NEPRA, any DISCO or K-Electric. The tools help you check your work; they do not replace the maker’s datasheet or a qualified engineer.</p>
       </div>
     </footer>
-
-    <a class="mobile-cta btn btn-wa" href={wa(waText)} target="_blank" rel="noopener" data-mcta aria-hidden="true" tabindex="-1">
-      <Icon name="chat" />Chat with us on WhatsApp
-    </a>
-
-    <script>import '../scripts/motion.js';</script>
+    <script>import '../scripts/base.js';</script>
   </body>
 </html>
 
 <style is:global>
-  .site-head {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 60; color: var(--ink);
-    background: rgba(255, 253, 248, 0.97);
-    backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5);
-    box-shadow: 0 1px 0 var(--line); transition: box-shadow 0.4s;
-  }
-  .site-head.solid { box-shadow: 0 1px 0 var(--line), 0 14px 30px -24px rgba(10, 19, 48, 0.5); }
-  .sunprog { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, #ffd45e, #ffb000); box-shadow: 0 0 14px rgba(255, 176, 0, 0.9); }
-  .head-inner { display: flex; align-items: center; gap: 1.5rem; height: 72px; }
-  .brand { display: inline-flex; align-items: center; gap: 0.6rem; font: 700 1.3rem/1 var(--fd); letter-spacing: -0.04em; text-decoration: none; }
-  .nav-desktop { display: flex; gap: 0.2rem; margin-left: auto; }
-  .nav-desktop a { text-decoration: none; color: var(--ink-2); font-weight: 560; font-size: 0.94rem; padding: 0.5rem 0.85rem; border-radius: 99px; transition: color 0.2s, background-color 0.2s; }
-  .nav-desktop a:hover { color: var(--ink); background: rgba(10, 19, 48, 0.07); }
-  .head-actions { display: flex; align-items: center; gap: 0.5rem; }
-  .login { text-decoration: none; font-weight: 600; font-size: 0.94rem; color: var(--ink); padding: 0.5rem 0.8rem; border-radius: 99px; }
-  .login:hover { background: rgba(10, 19, 48, 0.07); }
-  .sheet-btns { display: grid; gap: 0.7rem; }
-  .nav-mobile { display: none; }
+  .notice p { padding-block: 0.6rem; max-width: 1200px; font-weight: 600; }
+  .notice { background: var(--amber); color: var(--amber-ink); }
+  .notice:empty { display: none; }
+  .notice a { color: inherit; }
+  .head { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, 0.97); border-bottom: 1px solid var(--line); }
+  .head-in { display: flex; align-items: center; gap: 1rem; min-height: 68px; }
+  .brand { display: inline-flex; align-items: center; gap: 0.55rem; font: 700 1.45rem/1 var(--fd); color: inherit; text-decoration: none; }
+  .nav { display: flex; gap: 0.25rem; margin-left: auto; }
+  .nav a { color: var(--ink); text-decoration: none; font-weight: 500; padding: 0.55rem 0.8rem; border-radius: var(--r); }
+  .nav a:hover { background: var(--paper); }
+  .nav a[aria-current] { box-shadow: inset 0 -3px 0 var(--amber); border-radius: 0; }
+  .menu { display: none; margin-left: auto; }
+  .menu summary { list-style: none; cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; padding: 0 0.9rem; border-radius: var(--r); box-shadow: inset 0 0 0 1.5px var(--line-2); }
+  .menu summary::-webkit-details-marker { display: none; }
+  .sheet { position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100dvh - 68px); overflow: auto; background: var(--white); border-bottom: 2px solid var(--night); padding: 0.5rem var(--gutter) 1.25rem; display: grid; gap: 1rem; }
+  .sheet nav { display: grid; }
+  .sheet nav a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 1.15rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+  .sheet nav a.sub { font-weight: 400; font-size: 1.05rem; border: 0; padding: 0.55rem 0 0.55rem 1rem; }
+  @media (max-width: 820px) { .nav, .head-wa { display: none; } .menu { display: block; } }
 
-  @media (max-width: 1180px) { .head-chat span { display: none; } .head-chat { padding-inline: 0.8rem; } }
-  @media (max-width: 960px) {
-    .nav-desktop, .head-actions { display: none; }
-    .nav-mobile { display: block; margin-left: auto; }
-    .nav-mobile summary {
-      list-style: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-content: center; gap: 6px; cursor: pointer;
-      box-shadow: inset 0 0 0 1.5px var(--line-2);
-    }
-    .nav-mobile summary::-webkit-details-marker { display: none; }
-    .nav-mobile summary span { width: 18px; height: 2px; background: var(--ink); border-radius: 2px; transition: transform 0.3s var(--ease); }
-    .nav-mobile[open] summary span:first-child { transform: translateY(4px) rotate(45deg); }
-    .nav-mobile[open] summary span:last-child { transform: translateY(-4px) rotate(-45deg); }
-    .nav-sheet {
-      position: fixed; left: 0; right: 0; top: 72px; height: calc(100dvh - 72px);
-      background: var(--day); padding: 1.2rem var(--gutter) 2rem; display: flex; flex-direction: column; gap: 1.5rem;
-      overflow-y: auto; border-top: 1px solid var(--line); animation: sheet-in 0.35s var(--ease);
-    }
-    .nav-sheet nav { display: grid; }
-    .nav-sheet nav a { font: 650 var(--s2)/1.2 var(--fd); letter-spacing: -0.03em; text-decoration: none; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
-    .nav-sheet nav a.sub { font: 500 var(--s0)/1.4 var(--f); color: var(--ink-2); border: 0; padding: 0.45rem 0; letter-spacing: 0; }
-    .sheet-label { margin-top: 1.4rem; font-size: var(--s-1); color: var(--ink-3); }
-  }
-  @keyframes sheet-in { from { opacity: 0; transform: translateY(-8px); } }
-
-  .site-foot { position: relative; overflow: hidden; padding: clamp(4.5rem, 3rem + 6vw, 8rem) 0 2rem; }
-  .foot-glow {
-    position: absolute; left: 50%; top: -40%; width: 1200px; height: 800px; margin-left: -600px;
-    background: radial-gradient(closest-side, rgba(255, 176, 0, 0.32), rgba(255, 176, 0, 0.06) 55%, transparent);
-    pointer-events: none;
-  }
-  .foot-cta { position: relative; display: grid; gap: 1.6rem; justify-items: center; text-align: center; padding-bottom: clamp(3.5rem, 2rem + 5vw, 6rem); border-bottom: 1px solid var(--line-d); }
-  .foot-big { font: 700 var(--s5)/0.98 var(--fd); letter-spacing: -0.045em; max-width: 16ch; text-wrap: balance; }
-  .foot-actions { display: flex; flex-wrap: wrap; gap: 1rem 1.6rem; align-items: center; justify-content: center; }
-  .foot-phone { color: var(--t-d2); }
-  .foot-phone a { color: var(--t-d1); }
-  .foot-note { color: var(--t-d3); font-size: var(--s-1); }
-  .foot-grid { position: relative; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 2.5rem; padding: 3rem 0; }
-  .foot-brand { display: grid; gap: 1rem; align-content: start; }
-  .foot-brand p { color: var(--t-d2); max-width: 32ch; }
-  .foot-h { font-size: var(--s-1); color: var(--t-d3); margin-bottom: 0.9rem; }
-  .foot-grid ul { list-style: none; display: grid; gap: 0.6rem; }
-  .foot-grid ul a { text-decoration: none; color: var(--t-d1); }
-  .foot-grid ul a:hover { text-decoration: underline; }
-  .foot-base { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line-d); font-size: var(--s-1); color: var(--t-d3); }
-  @media (max-width: 900px) { .foot-grid { grid-template-columns: 1fr 1fr; } .foot-brand { grid-column: 1 / -1; } }
-
-  /* Floating WhatsApp button: a pill bottom-right on large screens, a full-width bar on phones */
-  .mobile-cta {
-    display: flex; position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 55;
-    box-shadow: 0 18px 40px -12px rgba(4, 34, 15, 0.55);
-    transform: translateY(160%); transition: transform 0.5s var(--ease);
-  }
-  .mobile-cta.show { transform: none; }
-  @media (max-width: 760px) { .mobile-cta { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); } }
+  .foot { background: var(--night); color: #d7def0; padding-block: var(--sec) 2rem; margin-top: var(--sec); }
+  .foot a { color: #fff; }
+  .foot a.btn { color: var(--amber-ink); }
+  .foot-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+  .foot-about { display: grid; gap: 0.9rem; align-content: start; justify-items: start; }
+  .foot h2 { font-size: 1.1rem; margin-bottom: 0.7rem; color: #fff; }
+  .foot ul { list-style: none; display: grid; gap: 0.5rem; }
+  .foot-grid ul a, .foot-links a { text-decoration: none; }
+  .foot-grid ul a:hover, .foot-links a:hover { text-decoration: underline; }
+  .foot-links { display: flex !important; flex-wrap: wrap; gap: 0.5rem 1.5rem !important; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #2b3d6b; }
+  .foot-note { margin-top: 1rem; font-size: 0.875rem; color: #a9b5d3; max-width: 90ch; }
+  @media (max-width: 960px) { .foot-grid { grid-template-columns: 1fr 1fr; } .foot-about { grid-column: 1 / -1; } }
+  @media (max-width: 460px) { .foot-grid { grid-template-columns: 1fr; } }
 </style>

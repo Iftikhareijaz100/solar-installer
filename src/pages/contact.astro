@@ -1,40 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHero from '../components/PageHero.astro';
 import ContactForm from '../components/ContactForm.astro';
-import Icon from '../components/Icons.astro';
-import { wa, SITE } from '../site.js';
+import { SITE, wa } from '../site.js';
 ---
-<Base title="Contact us on WhatsApp" description="Message SolarRequests on WhatsApp 0315 2552692 or send a short form. We reply with questions about your solar company, not a sales script." path="/contact">
-  <PageHero kicker="Contact" title="Talk to us." lede="WhatsApp is quickest. Or send the form and we will message you." crumbs={[{ href: '/', label: 'Home' }, { label: 'Contact' }]}>
-    <a class="wa-card" href={wa()} target="_blank" rel="noopener">
-      <span class="wa-ico"><Icon name="chat" width="26" height="26" /></span>
-      <span><strong>Chat with us</strong><span class="num">{SITE.phoneDisplay}</span></span>
-      <Icon name="arrow" width="22" height="22" />
-    </a>
-  </PageHero>
-  <section class="band c-band">
-    <div class="wrap c-grid">
-      <ul class="c-notes">
-        <li><strong>Tell us your city.</strong> And roughly how many inquiries you get each week.</li>
-        <li><strong>Send real examples.</strong> Remove customer names and numbers first.</li>
-        <li><strong>We never ask for passwords.</strong> Not for WhatsApp, Meta or DISCO portals.</li>
-      </ul>
-      <div class="c-form"><ContactForm id="contact-page-form" /></div>
+<Base title="Contact us on WhatsApp" description="Message SolarRequests on WhatsApp 0315 2552692 or send a short form about our free solar tools or automation for your business." path="/contact">
+  <div class="wrap sec split">
+    <div class="intro">
+      <h1>Contact us</h1>
+      <p class="lede">WhatsApp is quickest. Tell us your city and what takes your time, or report a tool that gave a wrong answer.</p>
+      <div class="row"><a class="btn" href={wa()} target="_blank" rel="noopener">WhatsApp {SITE.phoneDisplay}</a></div>
+      <p class="muted">We never ask for your WhatsApp, bank or electricity portal passwords.</p>
     </div>
-  </section>
+    <ContactForm />
+  </div>
 </Base>
-
 <style>
-  .wa-card { display: inline-grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; padding: 1rem 1.3rem; min-width: min(100%, 360px); background: var(--wa); color: var(--wa-ink); border-radius: var(--r); text-decoration: none; transition: transform 0.3s var(--ease), box-shadow 0.3s; }
-  .wa-card:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -16px rgba(37,211,102,0.8); }
-  .wa-card strong { display: block; font-size: var(--s1); }
-  .wa-ico { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.35); display: grid; place-items: center; }
-  .c-band { background: var(--day); }
-  .c-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; }
-  .c-notes { list-style: none; display: grid; gap: 1rem; }
-  .c-notes li { padding: 1.2rem 1.3rem; border-radius: 16px; background: #fff; border: 1px solid var(--line); color: var(--ink-2); }
-  .c-notes strong { display: block; color: var(--ink); margin-bottom: 0.2rem; }
-  .c-form { box-shadow: 0 40px 80px -50px rgba(11,15,23,0.5); border-radius: 22px; }
-  @media (max-width: 860px) { .c-grid { grid-template-columns: 1fr; } .c-form { order: -1; } }
+  .split { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(2rem, 1rem + 4vw, 4rem); align-items: start; }
+  .intro { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } }
 </style>

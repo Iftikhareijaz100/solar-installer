@@ -1,38 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHero from '../components/PageHero.astro';
-import RulesBlock from '../components/RulesBlock.astro';
-import Icon from '../components/Icons.astro';
-import { wa, SITE } from '../site.js';
+import { SITE, wa } from '../site.js';
+const PDF = 'https://nepra.org.pk/Legislation/3-Reg/3.35%20NEPRA%20%20Prosumer%20Regulations%202026/NEPRA%20Prosumer%20Regulations%20(SRO%20251(I)2026)%2009-02-26.PDF';
 ---
-<Base title="2026 net billing rules for solar installers in Pakistan" description="What changed on 9 February 2026 and how what we do is built around it: net billing, size capped at sanctioned load, five-year agreements and the document checklist." path="/rules">
-  <PageHero kicker="The 2026 rules" title="The rules changed. So did what we do." lede={`A plain summary of what changed under the NEPRA Prosumer Regulations 2026, and what we do does about it. Last checked ${SITE.rulesChecked}.`} crumbs={[{ href: '/', label: 'Home' }, { label: '2026 rules' }]} />
-  <RulesBlock />
-  <section class="band after">
-    <div class="wrap a-in">
-      <div class="head">
-        <p class="kicker">Where this shows up</p>
-        <h2>Four of our jobs follow these rules.</h2>
-      </div>
-      <ul class="a-list">
-        <li><a href="/whatsapp-replies">Answering inquiries</a><span>We explain net billing in approved, dated wording.</span></li>
-        <li><a href="/quotes">Quotations</a><span>We warn when the size is above the sanctioned load.</span></li>
-        <li><a href="/net-billing-files">Net billing paperwork</a><span>We keep a checklist per DISCO, and the agreement end date.</span></li>
-        <li><a href="/battery-follow-up">Battery follow-up</a><span>We open the conversation about stored power with past customers who agreed.</span></li>
-      </ul>
-      <p class="a-note">Rules change. We review this page and update the date when we do. If you spot something out of date, tell us on <a href={wa('Hi SolarRequests, I think something on your rules page is out of date.')} target="_blank" rel="noopener">WhatsApp</a>.</p>
-    </div>
-  </section>
+<Base title="Solar net billing rules in Pakistan (2026)" description="Plain summary of NEPRA’s Prosumer Regulations 2026 for installers: net billing, load limit, three phase rule, five year agreement and export credit." path="/rules">
+  <article class="wrap sec prose">
+    <h1>Solar net billing rules in Pakistan</h1>
+    <p class="lede">A plain summary of the NEPRA Prosumer Regulations 2026, notified on 9 February 2026. Last checked {SITE.rulesChecked}.</p>
+    <p class="msg warn">NEPRA has amended these regulations since February. Reported changes affect existing net metering customers and the approval steps for systems up to 25 kW. Check the current text with NEPRA or your electricity company before advising a customer.</p>
+    <h2>Net billing in place of net metering</h2>
+    <p>Units you send to the grid are no longer swapped one for one with units you take. Exported units are credited at the national average energy purchase price, which is lower than the rate you buy at.</p>
+    <h2>System size and sanctioned load</h2>
+    <p>The capacity of a new system cannot be bigger than the sanctioned load of the premises. If the load is too low, apply to <a href="/load-extension-application">extend it first</a>.</p>
+    <h2>Who can apply</h2>
+    <p>The regulations define a new applicant as a three phase (400 V) or 11 kV consumer, among other bulk supply cases. A single phase home would need a three phase connection first.</p>
+    <h2>Agreement term</h2>
+    <p>The agreement runs for five years from the date the system is commissioned. It can be renewed for another five years if both sides agree.</p>
+    <h2>What this means on site</h2>
+    <ul>
+      <li>Check the sanctioned load and phase on the bill before you quote.</li>
+      <li>Do not promise a payback period based on one for one units.</li>
+      <li>Explain that power used in the daytime, or stored in a battery, is worth more than power exported.</li>
+    </ul>
+    <p>Source: <a href={PDF} target="_blank" rel="noopener">NEPRA Prosumer Regulations 2026, S.R.O. 251(I)/2026 (PDF)</a>. This page is a summary and not legal advice.</p>
+    <p>Seen something out of date? <a href={wa('Hi SolarRequests, something on your rules page may be out of date.')} target="_blank" rel="noopener">Tell us on WhatsApp</a>.</p>
+    <div class="row"><a class="btn" href="/electricity-bill-checker">Check an electricity bill</a><a class="btn line" href="/tools">All free tools</a></div>
+  </article>
 </Base>
-
-<style>
-  .after { background: var(--day-2); }
-  .a-list { list-style: none; display: grid; gap: 0.7rem; }
-  .a-list li { display: grid; grid-template-columns: minmax(180px, 0.5fr) 1fr; gap: 1rem; padding: 1.1rem 1.3rem; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); align-items: center; }
-  .a-list a { font: 700 var(--s1)/1.2 var(--fd); text-decoration: none; letter-spacing: -0.02em; }
-  .a-list a:hover { text-decoration: underline; }
-  .a-list span { color: var(--ink-2); }
-  .a-note { margin-top: 1.4rem; color: var(--ink-3); max-width: 70ch; }
-  .a-note a { text-decoration: underline; font-weight: 600; }
-  @media (max-width: 700px) { .a-list li { grid-template-columns: 1fr; gap: 0.3rem; } }
-</style>

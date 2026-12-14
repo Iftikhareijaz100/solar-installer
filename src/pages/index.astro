@@ -1,111 +1,81 @@
 ---
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
-import Pains from '../components/Pains.astro';
-import Demo from '../components/Demo.astro';
-import ToolGrid from '../components/ToolGrid.astro';
-import Use from '../components/Use.astro';
+import StringMeter from '../components/StringMeter.astro';
+import ToolList from '../components/ToolList.astro';
 import Faq from '../components/Faq.astro';
-import Icon from '../components/Icons.astro';
-import { wa, SITE, TRIAL_URL } from '../site.js';
-import { HOME_FAQ } from '../faq.js';
+import { SITE, wa, TOOLS } from '../site.js';
 
-const nots = [
-  'Promise savings, payback or a zero bill',
-  'Promise DISCO approvals or meter dates',
-  'Design a system or diagnose a fault',
-  'Send a quote your team has not approved',
-  'Message people who never contacted you',
-  'Pretend to be a person',
+const faqs = [
+  ['Are the tools really free?', 'Yes. There is no account and no card. Photo reading has a daily limit so that it can stay free for everyone.'],
+  ['Who are they for?', 'Solar installation and equipment businesses in Pakistan. Owners of a solar system can use the bill checker and error helper too.'],
+  ['Do they work on a phone?', 'Yes. They are made for phones first, and also work on computers.'],
+  ['What happens to my photos?', 'They are read by an AI service to give you the answer and are not saved by us. Cover any CNIC number before you take the photo.'],
+  ['How do you make money if the tools are free?', 'Some businesses ask us to automate their own work, such as customer replies, quotations and follow-ups. That is the paid service.'],
 ];
-
 const schema = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Service',
-    name: 'Done-for-you back office for solar installation companies',
-    provider: { '@type': 'Organization', name: SITE.name, url: SITE.url },
-    areaServed: { '@type': 'Country', name: 'Pakistan' },
-    serviceType: 'Back-office work for solar installers',
-    audience: { '@type': 'BusinessAudience', audienceType: 'Solar installation companies' },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: HOME_FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-  },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Free solar tools', itemListElement: TOOLS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${SITE.url}/${t.slug}` })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
 ];
 ---
-<Base
-  title="Back Office for Solar Installers in Pakistan | SolarRequests"
-  description="We run the repeat work of your solar installation company in Pakistan: WhatsApp replies, quotations, battery follow-up, net billing paperwork, after-sales and a daily report. Set up once. Your team decides what matters."
-  path="/"
-  schema={schema}
->
-  <Hero />
-  <Demo />
-  <Pains />
-
-  <section class="band tools" id="product" aria-labelledby="tools-h">
-    <div class="wrap">
-      <div class="head">
-        <p class="kicker">What we do for you</p>
-        <h2 id="tools-h">Six jobs we take over for you.</h2>
-        <p>You do not buy software, learn a system or hire anyone to run it. We do the repeat work and keep one record of every customer, so nothing is typed twice. Start with the job that costs you the most time.</p>
+<Base title="Free solar tools for installers in Pakistan | SolarRequests" description="Free AI tools for solar installers in Pakistan: string calculator, quotation maker, bill checker, warranty cards, inverter error codes. No sign-up." path="/" schema={schema}>
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <h1>Free tools that do the fiddly part of solar work</h1>
+        <p class="lede">Check a design before it burns an inverter. Make a quotation, a warranty card or a bill complaint from a photo or a few lines. For installers in Pakistan, on any phone, with no sign-up.</p>
+        <div class="row">
+          <a class="btn" href="/solar-setup-checker">Check a solar design</a>
+          <a class="btn line" href="#tools">See all seven tools</a>
+        </div>
       </div>
-      <ToolGrid />
-      <p class="more-row"><a class="btn btn-ghost" href="/tools">See each job in detail <Icon name="arrow" /></a></p>
+      <StringMeter />
     </div>
   </section>
 
-  <Use compact />
-
-  <section class="band nots dark" aria-labelledby="nots-h">
-    <div class="wrap ngrid">
-      <div class="head">
-        <p class="kicker">Our limits</p>
-        <h2 id="nots-h">What we will never do for you.</h2>
-        <a class="btn btn-light" href="/limits">Read every limit <Icon name="arrow" /></a>
+  <section class="sec white" id="tools">
+    <div class="wrap">
+      <div class="head-block">
+        <h2>Pick the job in front of you</h2>
+        <p class="lede">Each tool does one thing and gives you something you can print, send or act on.</p>
       </div>
-      <ul class="nlist">
-        {nots.map((n, i) => <li data-reveal style={`--d:${i}`}><span class="x" aria-hidden="true"><Icon name="cross" width="18" height="18" /></span>{n}</li>)}
+      <ToolList />
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap auto">
+      <div>
+        <h2>When a tool is not enough, we automate the work</h2>
+        <p class="lede">A tool still needs you to open it. We can set up AI agents and automation that answer, prepare and remind by themselves, while your team approves what matters.</p>
+        <div class="row"><a class="btn dark" href="/services">See what we automate</a><a class="btn line" href={wa()} target="_blank" rel="noopener">Ask on WhatsApp</a></div>
+      </div>
+      <ul class="auto-list">
+        <li>Replying to new customers, day and night</li>
+        <li>Preparing quotations from your rates</li>
+        <li>Following up people who went quiet</li>
+        <li>Keeping net billing paperwork moving</li>
+        <li>Service reminders and fault reports</li>
       </ul>
     </div>
   </section>
 
-  <section class="band trial" aria-labelledby="trial-h">
-    <div class="wrap t-in">
-      <div class="head">
-        <p class="kicker">Pricing</p>
-        <h2 id="trial-h">Free for 14 days on your own inquiries. Then the price in writing.</h2>
-        <p>No card to start. You see the price in rupees, in writing, before you pay anything. Meta’s WhatsApp fees are separate, and we show them upfront.</p>
-      </div>
-      <div class="t-btns">
-        <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
-        <a class="btn btn-ghost" href="/pricing">See what is included</a>
-      </div>
+  <section class="sec white">
+    <div class="wrap">
+      <h2 style="margin-bottom:1.25rem">Questions</h2>
+      <Faq items={faqs} />
     </div>
   </section>
-
-  <Faq items={HOME_FAQ} id="faq" />
 </Base>
 
 <style>
-  .tools { background: var(--day); }
-  .more-row { margin-top: 1.6rem; }
-  .nots { overflow: hidden; }
-  .ngrid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 1rem + 5vw, 6rem); align-items: start; }
-  .nots .head { margin-bottom: 0; justify-items: start; }
-  .nlist { list-style: none; display: grid; }
-  .nlist li { display: grid; grid-template-columns: 38px 1fr; gap: 1rem; align-items: center; padding: 1.15rem 0; border-bottom: 1px solid var(--line-d); font: 600 var(--s1)/1.3 var(--fd); letter-spacing: -0.015em; }
-  .nlist li:first-child { border-top: 1px solid var(--line-d); }
-  .x { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--sun); box-shadow: inset 0 0 0 1.5px rgba(255, 176, 0, 0.55); }
-  @media (max-width: 900px) { .ngrid { grid-template-columns: 1fr; } }
-
-
-  .trial { background: var(--day-2); }
-  .t-in { display: grid; grid-template-columns: minmax(0, 1.3fr) auto; gap: clamp(1.5rem, 1rem + 3vw, 4rem); align-items: center; }
-  .trial .head { margin-bottom: 0; }
-  .t-btns { display: grid; gap: 0.8rem; justify-items: stretch; }
-  @media (max-width: 860px) { .t-in { grid-template-columns: 1fr; } }
+  .hero { padding-block: clamp(1.75rem, 1rem + 4vw, 4.5rem); }
+  .hero-in { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(2rem, 1rem + 4vw, 4rem); align-items: center; }
+  .hero-copy { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+  .hero h1 { font-size: clamp(2.5rem, 1.5rem + 4.2vw, 4.75rem); }
+  .head-block { display: grid; gap: 0.6rem; margin-bottom: 2rem; }
+  .auto { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(2rem, 1rem + 4vw, 4rem); align-items: center; }
+  .auto > div { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  .auto-list { list-style: none; border-top: 2px solid var(--night); }
+  .auto-list li { padding: 0.8rem 0; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 1.15rem; }
+  @media (max-width: 920px) { .hero-in, .auto { grid-template-columns: minmax(0, 1fr); } }
 </style>

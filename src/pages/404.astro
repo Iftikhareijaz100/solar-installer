@@ -1,16 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHero from '../components/PageHero.astro';
-import Icon from '../components/Icons.astro';
+import ToolList from '../components/ToolList.astro';
 ---
-<Base title="Page not found" description="This page doesn’t exist." path="/404" noindex>
-  <PageHero kicker="Error 404" title="This page is in the shade." lede="The address may be wrong, or the page may have moved.">
-    <div class="nf-cta">
-      <a class="btn btn-light" href="/">Go to the home page <Icon name="arrow" /></a>
-      <a class="btn btn-ghost" href="/contact">Contact us</a>
-    </div>
-  </PageHero>
+<Base title="Page not found" description="This page does not exist." path="/404" noindex>
+  <div class="wrap sec">
+    <h1>This page is not here</h1>
+    <p class="lede" style="margin:0.75rem 0 2rem">The address may be wrong or the page has moved. Here are the free tools.</p>
+    <ToolList />
+  </div>
 </Base>
-<style>
-  .nf-cta { display: flex; flex-wrap: wrap; gap: 0.8rem; }
-</style>

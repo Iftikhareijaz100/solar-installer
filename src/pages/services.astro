@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Faq from '../components/Faq.astro';
+import { SITE } from '../site.js';
+
+const jobs = [
+  ['Answering new customers', 'Replies at any hour, collects the bill photo, load and city, and hands your team a tidy summary.'],
+  ['Preparing quotations', 'Drafts each quotation from your own rates. Nothing is sent until your team approves it.'],
+  ['Following up', 'Reminds you, or writes to people who asked and then went quiet, if they agreed to hear from you.'],
+  ['Net billing paperwork', 'Keeps a checklist for each customer, shows what is missing and where each file stands.'],
+  ['After-sales care', 'Keeps warranty records, sends cleaning reminders and takes fault reports with the details a technician needs.'],
+  ['Owner’s daily summary', 'One message each evening: what came in, what was done and who needs your call.'],
+];
+const faqs = [
+  ['What does it cost?', 'It depends on the job and how much of it you have. You get the price in rupees, in writing, before you pay anything.'],
+  ['Will it replace my staff?', 'It takes over the repeated typing and reminding. Your team still approves prices and promises and deals with anything unusual.'],
+  ['Do I need special software or a developer?', 'No. We set it up and look after it. We tell you first about any outside fees, such as message charges.'],
+  ['Do you promise more sales?', 'No. We promise the work described in writing. Results depend on your prices, service and market.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'Service', name: 'AI automation for solar installers', url: `${SITE.url}/services`, areaServed: { '@type': 'Country', name: 'Pakistan' }, provider: { '@type': 'Organization', name: SITE.name, url: SITE.url }, serviceType: 'AI agents and business process automation' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="AI automation for solar companies in Pakistan" description="AI agents and automation for solar installers: customer replies, quotations, follow-ups, net billing paperwork and after-sales. Written price first." path="/services" schema={schema}>
+  <div class="wrap sec">
+    <h1>Your repeat work, done without you chasing it</h1>
+    <p class="lede" style="margin-top:0.9rem">You keep selling and installing. We set up AI agents and automation for the typing, reminding and tracking around it.</p>
+  </div>
+  <section class="sec white">
+    <div class="wrap">
+      <h2 style="margin-bottom:1.5rem">Work we can take over</h2>
+      <ul class="jobs">{jobs.map(([h, p]) => <li><h3>{h}</h3><p>{p}</p></li>)}</ul>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="wrap split">
+      <div>
+        <h2>How we start</h2>
+        <ol class="steps">
+          <li><h3>Tell us one job that takes your time</h3><p>A call or a WhatsApp chat. No technical words needed.</p></li>
+          <li><h3>We build it and test it with your examples</h3><p>Remove customer names and numbers before sharing anything.</p></li>
+          <li><h3>You approve it, then it runs</h3><p>We check it is working and change it when your prices or process change.</p></li>
+        </ol>
+        <h2 style="margin:2.5rem 0 1.25rem">Questions</h2>
+        <Faq items={faqs} />
+      </div>
+      <ContactForm />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .jobs { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 0 2.5rem; }
+  .jobs li { border-top: 2px solid var(--night); padding-block: 1rem 1.75rem; }
+  .jobs p { color: var(--ink-2); margin-top: 0.4rem; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 1rem + 4vw, 4rem); align-items: start; }
+  .split h2 { margin-bottom: 1.25rem; }
+  .steps { list-style: none; counter-reset: s; display: grid; gap: 1.25rem; }
+  .steps li { counter-increment: s; position: relative; padding-left: 3.2rem; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; background: var(--night); color: #fff; font: 700 1.15rem/1 var(--fd); }
+  .steps p { color: var(--ink-2); }
+  @media (max-width: 920px) { .split { grid-template-columns: minmax(0, 1fr); } }
+</style>

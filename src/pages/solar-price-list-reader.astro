@@ -1,0 +1,35 @@
+---
+import ToolPage from '../components/ToolPage.astro';
+import PhotoPicker from '../components/PhotoPicker.astro';
+
+const steps = [
+  ['Photograph the list', 'A supplier’s rate list, printed or a screenshot from WhatsApp.'],
+  ['Get a table', 'Items, brands, watts and prices, with rupees per watt worked out for panels.'],
+  ['Sort and save', 'Tap a column to sort, then download it for Excel.'],
+];
+const faqs = [
+  ['Where do these prices come from?', 'Only from your own photo. This tool does not collect or publish market prices.'],
+  ['Can it compare two suppliers?', 'Yes. Read one list, then the other. New rows are added to the same table so you can sort them together. Name each supplier before reading.'],
+  ['Is the table always right?', 'Check it against the list before you buy. Small or blurred figures can be read wrongly.'],
+];
+---
+<ToolPage slug="solar-price-list-reader" title="Price list reader" metaTitle="Solar price list to Excel, with Rs per watt" description="Photograph a solar panel or inverter price list and get a sortable table with rupees per watt. Compare suppliers and download the result for Excel." lede="Turn a photo of a rate list into a table you can sort and compare." steps={steps} faqs={faqs}>
+  <div class="work stack" data-app>
+    <form class="panel" novalidate>
+      <PhotoPicker id="rates" label="Photos of a price list" max={3} hint="Up to 3 photos" />
+      <label class="field"><span>Supplier name</span><input name="supplier" maxlength="60" placeholder="Optional" /></label>
+      <div class="row"><button type="submit" class="btn dark">Read the list</button></div>
+      <p class="msg" data-status aria-live="polite"></p>
+      <p class="privacy-note">Photos are read by an AI service and are not saved by us.</p>
+    </form>
+    <div class="panel" data-result hidden>
+      <h2>Prices</h2>
+      <div class="tablewrap"><table>
+        <thead><tr data-head></tr></thead>
+        <tbody data-rows></tbody>
+      </table></div>
+      <div class="row"><button type="button" class="btn" data-csv>Download for Excel</button><button type="button" class="btn line" data-clear>Clear the table</button></div>
+    </div>
+  </div>
+</ToolPage>
+<script>import '../scripts/tools/rates.js';</script>

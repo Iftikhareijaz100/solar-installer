@@ -1,0 +1,57 @@
+---
+import ToolPage from '../components/ToolPage.astro';
+import PhotoPicker from '../components/PhotoPicker.astro';
+import CompanyFields from '../components/CompanyFields.astro';
+
+const steps = [
+  ['Photograph the serial labels', 'Panels, inverter and battery. The serial numbers are copied into a list you can check.'],
+  ['Add the customer and warranty periods', 'Type the years you and the makers actually give.'],
+  ['Print the card', 'Give the customer a copy and keep one. When a fault comes, the serial numbers are already written down.'],
+];
+const faqs = [
+  ['Is this the manufacturer’s warranty?', 'No. It is your company’s record of what was installed and what you promise. The maker’s warranty follows the maker’s own terms.'],
+  ['Why record serial numbers at handover?', 'Makers ask for the serial number on a claim. Having it written down saves a visit to the roof.'],
+  ['Can I type serial numbers myself?', 'Yes. Add a line and type it. Always compare a read serial number with the label, because letters such as O and 0 look alike.'],
+];
+---
+<ToolPage slug="warranty-card-maker" title="Warranty card maker" metaTitle="Solar warranty card maker (free PDF)" description="Photograph panel, inverter and battery serial labels, add the warranty periods and print a handover card with your company name. Free for installers." lede="A handover card with every serial number on it, made from photos of the labels." steps={steps} faqs={faqs}>
+  <div class="work stack" data-app>
+    <form class="panel" novalidate>
+      <CompanyFields />
+      <div class="group">
+        <h2>Customer</h2>
+        <div class="grid wide">
+          <label class="field"><span>Name</span><input name="customer" maxlength="80" /></label>
+          <label class="field"><span>Phone</span><input name="phone" type="tel" maxlength="30" /></label>
+          <label class="field"><span>Address</span><input name="address" maxlength="160" /></label>
+          <label class="field"><span>Installed on</span><input name="date" type="date" /></label>
+        </div>
+      </div>
+      <div class="group">
+        <h2>Equipment</h2>
+        <PhotoPicker id="serials" label="Photos of serial labels" max={6} hint="Up to 6 photos at a time" />
+        <div class="row"><button type="button" class="btn dark" data-read>Read serial numbers</button><button type="button" class="textbtn" data-add>Add a line by hand</button></div>
+        <p class="msg" data-status aria-live="polite"></p>
+        <div class="tablewrap" data-table hidden><table class="stackable">
+          <thead><tr><th>Item</th><th>Brand</th><th>Model</th><th>Serial number</th><th><span class="sr">Remove</span></th></tr></thead>
+          <tbody data-lines></tbody>
+        </table></div>
+      </div>
+      <fieldset class="group"><legend>Warranty periods</legend>
+        <div class="grid">
+          <label class="field"><span>Installation work (years)</span><input name="w_work" data-keep inputmode="decimal" /></label>
+          <label class="field"><span>Panels (years)</span><input name="w_panel" data-keep inputmode="decimal" /></label>
+          <label class="field"><span>Inverter (years)</span><input name="w_inverter" data-keep inputmode="decimal" /></label>
+          <label class="field"><span>Battery (years)</span><input name="w_battery" data-keep inputmode="decimal" /></label>
+        </div>
+        <label class="field"><span>Conditions</span><textarea name="conditions" data-keep maxlength="900">Keep this card. Call us before anyone else opens or changes the system.
+Damage from water, fire, lightning, grid faults or work by others is not covered.
+Clean the panels regularly.</textarea></label>
+      </fieldset>
+      <div class="row"><button type="button" class="btn" data-print>Print or save warranty card</button></div>
+      <p class="msg" data-print-status aria-live="polite"></p>
+      <p class="privacy-note">Customer details stay in this page. Only the label photos are sent to be read.</p>
+    </form>
+  </div>
+</ToolPage>
+<script>import '../scripts/tools/warranty.js';</script>
