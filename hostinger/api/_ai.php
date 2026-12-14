@@ -56,6 +56,7 @@ function ai_test(): array {
     $why = is_array($j) ? (string) ($j['error']['message'] ?? $j['message'] ?? '') : '';
     return ['ok' => false, 'msg' => 'The provider answered HTTP ' . $code . ($why !== '' ? ': ' . substr(preg_replace('/\s+/', ' ', $why), 0, 160) : '') . '. Check the key and the model name.'];
 }
+function wa_connected(): bool { $c = sr_config(); return !empty($c['WA_TOKEN']) && !empty($c['WA_PHONE_ID']); }
 
 function ai_usage(?PDO $db, int $companyId, string $kind, bool $ok, ?int $in = null, ?int $out = null, string $note = ''): void {
     if (!$db) return;

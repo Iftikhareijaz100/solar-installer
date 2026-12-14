@@ -456,7 +456,7 @@ function adm_view_companies(PDO $db, array $ctx): void {
     adm_topbar('Companies', 'Installer companies using the app at /app. You create each login here.');
     $aiC = ai_cfg(); $fromFile = !empty(sr_config()['AI_API_KEY']);
     $hint = $aiC['key'] !== '' ? ('ends in ' . h(substr($aiC['key'], -4))) : '';
-    echo '<div class="card" style="margin-bottom:1rem"><h3>Connections</h3><p>AI provider: <b>' . (ai_connected() ? 'connected' : 'not connected') . '</b>' . ($hint !== '' ? ' (key ' . $hint . ($fromFile ? ', from the settings file' : ', saved here') . ', model ' . h($aiC['model']) . ')' : '') . '</p>';
+    echo '<div class="card" style="margin-bottom:1rem"><h3>Connections</h3><p>AI provider: <b>' . (ai_connected() ? 'connected' : 'not connected') . '</b>' . ($hint !== '' ? ' (key ' . $hint . ($fromFile ? ', from the settings file' : ', saved here') . ', model ' . h($aiC['model']) . ')' : '') . ' &nbsp; WhatsApp Cloud API: <b>' . (wa_connected() ? 'connected' : 'not connected') . '</b></p>';
     if (!$fromFile) {
         echo '<form method="post" style="display:grid;gap:.6rem;margin-top:.8rem;max-width:520px">' . $csrf . '<input type="hidden" name="action" value="ai_save"><input type="hidden" name="back" value="companies">'
             . '<label class="f">AI key<input type="password" name="ai_key" autocomplete="off" placeholder="' . ($hint !== '' ? 'Saved. Paste a new key only to replace it' : 'Paste the key from app.haimaker.ai') . '" maxlength="300"></label>'
@@ -485,29 +485,4 @@ function adm_view_companies(PDO $db, array $ctx): void {
             . $f('company_extend', '+7 days trial') . ($c['status'] === 'paused' ? $f('company_status', 'Resume', '<input type="hidden" name="to" value="active">') : $f('company_status', 'Pause', '<input type="hidden" name="to" value="paused">')) . $f('company_reset', 'Reset owner password') . '</td></tr>';
     }
     echo '</tbody></table></div></div>';
-    adm_wa_cards($db, $ctx, $csrf);
-}
-
-// WhatsApp link per company (pilot route through a Whapi.Cloud channel). The token is stored encrypted and never shown again.
-function adm_wa_cards(PDO $db, array $ctx, string $csrf): void {
-    require_once __DIR__ . '/_wa.php';
-    $cos = $db->query('SELECT id, name FROM ap_companies ORDER BY id DESC')->fetchAll();
-    if (!$cos) return;
-    echo '<h3 style="margin:1.4rem 0 .5rem">WhatsApp link for each company</h3><p class="note" style="margin-bottom:.8rem">Pilot route, not the official Meta service. In Whapi.Cloud make one channel per company, scan the code with that company\'s spare number, copy the channel token here, then paste the address shown below into the channel\'s webhook settings (event: messages, mode: post). WhatsApp can ban a number linked this way, so the owner must accept that in writing first.</p>';
-    foreach ($cos as $c) {
-        $cid = (int) $c['id'];
-        $has = wa_token($db, $cid) !== ''; $ack = wa_kv_get($db, $cid, 'wa_ack') === '1'; $on = wa_kv_get($db, $cid, 'wa_on') === '1';
-        $hid = '<input type="hidden" name="back" value="companies"><input type="hidden" name="id" value="' . $cid . '">';
-        echo '<div class="card" style="margin-bottom:1rem"><h3>' . h($c['name']) . ' <span class="note">· ' . (wa_ready($db, $cid) ? 'connected' : 'not connected') . ' · token ' . ($has ? 'saved' : 'not saved') . '</span></h3>';
-        echo '<form method="post" style="display:grid;gap:.6rem;max-width:560px;margin-top:.6rem">' . $csrf . '<input type="hidden" name="action" value="wa_save">' . $hid
-            . '<label class="f">Whapi channel token<input type="password" name="wa_token" autocomplete="off" maxlength="200" placeholder="' . ($has ? 'Saved. Paste a new token only to replace it' : 'Paste the channel token') . '"></label>'
-            . '<label class="sw"><input type="checkbox" name="wa_ack" value="1"' . ($ack ? ' checked' : '') . '><span>The owner accepted in writing that WhatsApp can block this number.</span></label>'
-            . '<label class="sw"><input type="checkbox" name="wa_on" value="1"' . ($on ? ' checked' : '') . '><span>Switch WhatsApp on for this company.</span></label>'
-            . '<div><button class="btn sm" type="submit">Save</button></div></form>';
-        if ($has) {
-            echo '<p class="note" style="margin-top:.8rem">Webhook address for this company (keep it private):</p><p class="mono" style="word-break:break-all;user-select:all">' . h(wa_webhook_url($db, $cid)) . '</p>';
-            echo '<form method="post" style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">' . $csrf . '<input type="hidden" name="action" value="wa_test">' . $hid . '<input type="text" name="to" inputmode="tel" placeholder="Your own number, 0300 1234567" maxlength="20" style="max-width:240px"><button class="btn ghost sm" type="submit">Send a test message</button></form>';
-        }
-        echo '</div>';
-    }
 }

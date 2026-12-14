@@ -347,25 +347,6 @@ if ($method === 'POST') {
             adm_log($db, 'ai_clear', true, '');
             $_SESSION['flash_ok'] = 'The saved key was removed.';
             adm_redirect($back);
-        case 'wa_save':
-            require_once __DIR__ . '/_wa.php';
-            if ($id <= 0 || !$db->query('SELECT 1 FROM ap_companies WHERE id = ' . (int) $id)->fetchColumn()) { adm_fail_msg('Unknown company.'); adm_redirect($back); }
-            $t = trim((string) ($_POST['wa_token'] ?? ''));
-            if ($t !== '' && !preg_match('/^[\x21-\x7e]{16,200}$/', $t)) { adm_fail_msg('That does not look like a token. Paste only the token, with no spaces.'); adm_redirect($back); }
-            if ($t !== '' && !wa_token_save($db, $id, $t)) { adm_fail_msg('The server could not store the token safely.'); adm_redirect($back); }
-            wa_kv_put($db, $id, 'wa_ack', !empty($_POST['wa_ack']) ? '1' : '0');
-            wa_kv_put($db, $id, 'wa_on', !empty($_POST['wa_on']) ? '1' : '0');
-            wa_secret($db, $id);
-            adm_log($db, 'wa_save', true, 'company ' . $id . ($t !== '' ? ' token+' : ' '));
-            $_SESSION['flash_ok'] = wa_ready($db, $id) ? 'Saved. WhatsApp is on for this company.' : 'Saved. It stays off until a token is saved, the written acceptance is ticked and it is switched on.';
-            adm_redirect($back);
-        case 'wa_test':
-            require_once __DIR__ . '/_wa.php';
-            if (!wa_ready($db, $id)) { adm_fail_msg('Turn WhatsApp on for this company first.'); adm_redirect($back); }
-            $r = wa_send($db, $id, sr_clean($_POST['to'] ?? '', 20), 'Test message from SolarRequests. If you can read this, sending works.');
-            adm_log($db, 'wa_test', $r['ok'], 'company ' . $id);
-            if ($r['ok']) $_SESSION['flash_ok'] = 'Test message sent.'; else adm_fail_msg('The test message was not sent (' . $r['error'] . '). Check the token and the number.');
-            adm_redirect($back);
         case 'test_mail':
             $ok = sr_notify('SolarRequests test email', "This is a test from your admin page. If you can read it, alerts reach you.\nTime: " . sr_local_time(sr_now()) . " (Pakistan)\n");
             if ($ok) $_SESSION['flash_ok'] = 'Test email sent to ' . adm_mask(sr_alert_email()) . '. Check your inbox and spam.'; else adm_fail_msg('The server could not send the email.');

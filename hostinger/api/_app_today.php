@@ -21,8 +21,7 @@ function ap_needs_ok(PDO $db, int $cid, string $csrf): array {
         $wa = $r['phone'] ? ap_wa_link($r['phone'], (string) $r['body']) : '';
         $send = ap_form($csrf, 'msg_sent', '<button class="btn sm" type="submit">' . ($wa ? 'Send on WhatsApp' : 'Mark as sent') . '</button>', ['id' => $r['eid'], 'mid' => $r['id']], 'inl')
             ;
-        if ($r['phone'] && wa_connected()) $send = ap_form($csrf, 'msg_send_wa', '<button class="btn sm" type="submit">Send</button>', ['id' => $r['eid'], 'mid' => $r['id']], 'inl');
-        elseif ($wa) $send = str_replace('<form method="post" class="inl">', '<form method="post" class="inl" onsubmit="window.open(' . h(json_encode($wa)) . ',\'_blank\',\'noopener\')">', $send);
+        if ($wa) $send = str_replace('<form method="post" class="inl">', '<form method="post" class="inl" onsubmit="window.open(' . h(json_encode($wa)) . ',\'_blank\',\'noopener\')">', $send);
         $out[] = ['type' => 'Reply', 'who' => $r['name'], 'meta' => ap_ago($r['ts']), 'text' => $r['body'], 'lead' => $r['name'] . ' wrote in. I drafted this reply. Shall I send it?',
             'actions' => $send . '<a class="btn sm ghost" href="' . ap_url('enquiry', ['id' => $r['eid']]) . '">Edit</a>' . ap_form($csrf, 'msg_skip', '<button class="btn sm ghost" type="submit">Skip</button>', ['id' => $r['eid'], 'mid' => $r['id']], 'inl')];
     }
