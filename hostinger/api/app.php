@@ -8,6 +8,7 @@ require __DIR__ . '/_app_ui.php';
 require __DIR__ . '/_app_views.php';
 require __DIR__ . '/_app_today.php';
 require __DIR__ . '/_app_bill.php';
+require __DIR__ . '/_wa.php';
 
 header('X-Robots-Tag: noindex, nofollow, noarchive');
 header('Cache-Control: no-store, private');
@@ -80,6 +81,7 @@ if (!$me) {
 }
 
 $cid = (int) $me['company_id'];
+$GLOBALS['sr_cid'] = $cid;
 if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(24));
 $csrf = (string) $_SESSION['csrf'];
 

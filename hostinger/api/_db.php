@@ -11,7 +11,7 @@
 
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === '_db.php') { http_response_code(404); exit; }
 
-const SR_SCHEMA_VERSION = 5;
+const SR_SCHEMA_VERSION = 6;
 const SR_STATUSES = ['new' => 'New', 'contacted' => 'Contacted', 'in_talks' => 'In talks', 'customer' => 'Customer', 'not_now' => 'Not now'];
 
 function sr_config(): array {
@@ -187,6 +187,11 @@ function sr_migrations(bool $mysql): array {
                 id $id, company_id INTEGER NOT NULL, ts DATETIME NOT NULL, kind VARCHAR(12) NOT NULL, text VARCHAR(200) NOT NULL
             )$tail", false],
             ['CREATE INDEX idx_apact_co ON ap_activity (company_id, ts)', true],
+        ],
+        6 => [
+            // WhatsApp: the provider's message id, so a retried webhook never stores a message twice
+            ['ALTER TABLE ap_messages ADD COLUMN ext_id VARCHAR(80) NULL', true],
+            ['CREATE INDEX idx_apm_ext ON ap_messages (company_id, ext_id)', true],
         ],
     ];
 }

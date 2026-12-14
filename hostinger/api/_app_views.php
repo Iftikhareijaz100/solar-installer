@@ -107,7 +107,7 @@ function ap_v_enquiry(PDO $db, array $me, string $csrf): void {
     foreach ($msgs as $m) {
         $cls = $m['who'] === 'customer' ? 'cust' : ($m['state'] === 'draft' ? 'draft' : 'team');
         echo '<div class="msg ' . $cls . '">' . h($m['body']) . '<small>' . h($m['who'] === 'customer' ? 'Customer' : 'You') . ($m['state'] === 'draft' ? ' · draft, not sent' : '') . ' · ' . ap_ago($m['ts']) . '</small>'
-            . ($m['state'] === 'draft' ? '<div class="rowbtns" style="margin-top:.4rem">' . ($e['phone'] ? '<a class="btn sm wa" target="_blank" rel="noopener" href="' . h(ap_wa_link($e['phone'], $m['body'])) . '">Send from WhatsApp</a>' : '')
+            . ($m['state'] === 'draft' ? '<div class="rowbtns" style="margin-top:.4rem">' . (($e['phone'] && wa_connected()) ? ap_form($csrf, 'msg_send_wa', '<button class="btn sm wa" type="submit">Send now</button>', ['id' => $id, 'mid' => $m['id']], 'inl') : ($e['phone'] ? '<a class="btn sm wa" target="_blank" rel="noopener" href="' . h(ap_wa_link($e['phone'], $m['body'])) . '">Send from WhatsApp</a>' : ''))
                 . ap_form($csrf, 'msg_sent', '<button class="btn sm ghost" type="submit">I sent it</button>', ['id' => $id, 'mid' => $m['id']]) . '</div>' : '') . '</div>';
     }
     echo '</div><div class="rowbtns" style="margin-top:1rem">' . ap_form($csrf, 'msg_draft', '<button class="btn" type="submit">Draft a reply</button>', ['id' => $id]) . ($e['phone'] ? '<a class="btn wa" target="_blank" rel="noopener" href="' . h(ap_wa_link($e['phone'])) . '">Open WhatsApp</a>' : '') . '</div>'
@@ -311,7 +311,7 @@ function ap_v_settings(PDO $db, array $me, string $csrf): void {
     $f = fn($k, $label, $step = '1') => '<label class="f">' . h($label) . '<input type="number" step="' . $step . '" min="0" name="' . $k . '" value="' . h($r[$k] ?? '') . '"></label>';
     echo '<div class="grid g2" style="align-items:start"><div class="card" id="password"><h2>Password</h2>' . ap_form($csrf, 'pw_change', '<label class="f">Current password<input type="password" name="current" required autocomplete="current-password"></label><label class="f" style="margin-top:.6rem">New password (at least 10 characters)<input type="password" name="new" required minlength="10" autocomplete="new-password"></label><div style="margin-top:.7rem"><button class="btn" type="submit">Change password</button></div>') . '</div>';
     if ($me['must_change']) { echo '</div>'; return; }
-    echo '<div class="card"><h2>Connections</h2><p style="padding:.4rem 0"><span class="chip ' . (ai_connected() ? 'ok' : 'warn') . '">' . (ai_connected() ? 'Connected' : 'Not connected yet') . '</span> AI reading and drafting</p><p style="padding:.4rem 0"><span class="chip ' . (wa_connected() ? 'ok' : 'warn') . '">' . (wa_connected() ? 'Connected' : 'Not connected yet') . '</span> WhatsApp sending and receiving</p><p class="muted small">We set these up with you. You never type a key or password into this page.</p></div>'
+    echo '<div class="card"><h2>Connections</h2><p style="padding:.4rem 0"><span class="chip ' . (ai_connected() ? 'ok' : 'warn') . '">' . (ai_connected() ? 'Connected' : 'Not connected yet') . '</span> AI reading and drafting</p><p style="padding:.4rem 0"><span class="chip ' . (wa_connected() ? 'ok' : 'warn') . '">' . (wa_connected() ? 'Connected' : 'Not connected yet') . '</span> WhatsApp sending and receiving</p><p class="muted small">We set these up with you. You never type a key or password into this page.</p><p class="muted small" style="margin-top:.5rem">During the pilot your WhatsApp is linked by scanning a code, which is not the official WhatsApp business service. WhatsApp can block a number linked this way, so use a spare number, not your main business number. Replies are never sent without a person on your team pressing Send.</p></div>'
         . '<div class="card" id="rates"><h2>Rate sheet</h2><p class="muted small" style="margin-bottom:.6rem">Your prices in rupees. Quotes use only these. Leave a line empty to leave it out.</p>' . ap_form($csrf, 'rates_save',
             '<div class="formrow">' . $f('panel_per_w', 'Panels, Rs per watt', '0.01') . $f('inverter_per_kw', 'Inverter, Rs per kW') . '</div><div class="formrow" style="margin-top:.6rem">' . $f('structure_per_kw', 'Structure, Rs per kW') . $f('wiring_per_kw', 'Wiring, Rs per kW') . '</div><div class="formrow" style="margin-top:.6rem">' . $f('labour_per_kw', 'Labour, Rs per kW') . $f('battery_per_kwh', 'Battery, Rs per kWh') . '</div><div class="formrow" style="margin-top:.6rem">' . $f('file_fee', 'DISCO file fee, Rs') . $f('margin_pct', 'Margin, percent', '0.1') . $f('valid_days', 'Quote valid, days') . '</div><div style="margin-top:.7rem"><button class="btn" type="submit">Save rates</button></div>') . '</div>'
         . '<div class="card"><h2>Wording and limits</h2>' . ap_form($csrf, 'wording_save',
@@ -392,6 +392,20 @@ function ap_handle_action(PDO $db, array $me, string $a, string $view): void {
                 ap_flash('ok', 'Done.');
             }
             return;
+        case 'msg_send_wa':
+            $id = $int('id'); $mid = $int('mid');
+            if (!$owns('ap_enquiries', $id)) return;
+            if (!wa_ready($db, $cid)) { ap_flash('err', 'WhatsApp is not connected yet.'); return; }
+            $en = ap_row($db, 'SELECT name, phone FROM ap_enquiries WHERE id=? AND company_id=?', [$id, $cid]);
+            $dr = ap_row($db, "SELECT body FROM ap_messages WHERE id=? AND company_id=? AND enquiry_id=? AND state='draft'", [$mid, $cid, $id]);
+            if (!$en || !$dr) { ap_flash('err', 'That draft is no longer there.'); return; }
+            if (empty($en['phone'])) { ap_flash('err', 'This customer has no WhatsApp number saved.'); return; }
+            $sent = wa_send($db, $cid, (string) $en['phone'], (string) $dr['body']);
+            if (!$sent['ok']) { ap_flash('err', 'WhatsApp did not send it (' . $sent['error'] . '). It is still saved as a draft. Try again, or send it yourself.'); return; }
+            $db->prepare("UPDATE ap_messages SET state='logged' WHERE id=? AND company_id=? AND enquiry_id=? AND state='draft'")->execute([$mid, $cid, $id]);
+            $db->prepare('UPDATE ap_enquiries SET needs_you=0, updated_at=? WHERE id=? AND company_id=?')->execute([$now, $id, $cid]);
+            ap_log($db, $cid, 'reply', 'Reply to ' . $en['name'] . ' approved by ' . $me['name'] . ' and sent on WhatsApp');
+            ap_flash('ok', 'Sent on WhatsApp.'); return;
         case 'msg_skip':
             $id = $int('id'); $mid = $int('mid');
             if ($owns('ap_enquiries', $id)) $db->prepare("DELETE FROM ap_messages WHERE id=? AND company_id=? AND enquiry_id=? AND state='draft'")->execute([$mid, $cid, $id]);
