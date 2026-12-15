@@ -105,7 +105,7 @@ function adm_render(PDO $db, string $page, array $ctx): void {
     match ($page) {
         'leads' => adm_view_leads($db, $ctx),
         'visitors' => adm_view_visitors($db),
-        'companies' => adm_view_companies($db, $ctx),
+        'ai' => adm_view_ai($db, $ctx),
         'security' => adm_view_security($db, $ctx),
         'settings' => adm_view_settings($db, $ctx),
         default => adm_view_overview($db),
@@ -450,39 +450,23 @@ function adm_export(PDO $db, string $what): void {
 
 
 // ---------------------------------------------------------------- Companies (installer app logins)
-function adm_view_companies(PDO $db, array $ctx): void {
+function adm_view_ai(PDO $db, array $ctx): void {
     require_once __DIR__ . '/_ai.php';
     $csrf = '<input type="hidden" name="csrf" value="' . h($ctx['csrf']) . '">';
-    adm_topbar('Companies', 'Installer companies using the app at /app. You create each login here.');
+    adm_topbar('AI', 'The AI connection our tools use. Only you can see this page.');
     $aiC = ai_cfg(); $fromFile = !empty(sr_config()['AI_API_KEY']);
     $hint = $aiC['key'] !== '' ? ('ends in ' . h(substr($aiC['key'], -4))) : '';
-    echo '<div class="card" style="margin-bottom:1rem"><h3>Connections</h3><p>AI provider: <b>' . (ai_connected() ? 'connected' : 'not connected') . '</b>' . ($hint !== '' ? ' (key ' . $hint . ($fromFile ? ', from the settings file' : ', saved here') . ', model ' . h($aiC['model']) . ')' : '') . ' &nbsp; WhatsApp Cloud API: <b>' . (wa_connected() ? 'connected' : 'not connected') . '</b></p>';
+    echo '<div class="card" style="margin-bottom:1rem"><h3>AI connection</h3><p>AI provider: <b>' . (ai_connected() ? 'connected' : 'not connected') . '</b>' . ($hint !== '' ? ' (key ' . $hint . ($fromFile ? ', from the settings file' : ', saved here') . ', model ' . h($aiC['model']) . ')' : '') . '</p>';
     if (!$fromFile) {
-        echo '<form method="post" style="display:grid;gap:.6rem;margin-top:.8rem;max-width:520px">' . $csrf . '<input type="hidden" name="action" value="ai_save"><input type="hidden" name="back" value="companies">'
+        echo '<form method="post" style="display:grid;gap:.6rem;margin-top:.8rem;max-width:520px">' . $csrf . '<input type="hidden" name="action" value="ai_save"><input type="hidden" name="back" value="ai">'
             . '<label class="f">AI key<input type="password" name="ai_key" autocomplete="off" placeholder="' . ($hint !== '' ? 'Saved. Paste a new key only to replace it' : 'Paste the key from app.haimaker.ai') . '" maxlength="300"></label>'
             . '<label class="f">Model<input type="text" name="ai_model" value="' . h($aiC['model'] !== '' ? $aiC['model'] : AI_DEFAULT_MODEL) . '" maxlength="80"></label>'
             . '<div style="display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn sm" type="submit">Save</button></div></form>';
-        echo '<div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem"><form method="post">' . $csrf . '<input type="hidden" name="action" value="ai_test"><input type="hidden" name="back" value="companies"><button class="btn ghost sm" type="submit">Test the connection</button></form>'
-            . ($hint !== '' ? '<form method="post" data-confirm>' . $csrf . '<input type="hidden" name="action" value="ai_clear"><input type="hidden" name="back" value="companies"><button class="btn danger sm" type="submit">Remove saved key</button></form>' : '') . '</div>';
-        echo '<p class="note" style="margin-top:.7rem">The key is stored encrypted and is never shown again. Calls go to ' . h(AI_DEFAULT_BASE) . '. WhatsApp keys still go in the private settings file.</p>';
+        echo '<div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem"><form method="post">' . $csrf . '<input type="hidden" name="action" value="ai_test"><input type="hidden" name="back" value="ai"><button class="btn ghost sm" type="submit">Test the connection</button></form>'
+            . ($hint !== '' ? '<form method="post" data-confirm>' . $csrf . '<input type="hidden" name="action" value="ai_clear"><input type="hidden" name="back" value="ai"><button class="btn danger sm" type="submit">Remove saved key</button></form>' : '') . '</div>';
+        echo '<p class="note" style="margin-top:.7rem">The key is stored encrypted and is never shown again. Calls go to ' . h(AI_DEFAULT_BASE) . '.</p>';
     } else {
-        echo '<div style="margin-top:.6rem"><form method="post">' . $csrf . '<input type="hidden" name="action" value="ai_test"><input type="hidden" name="back" value="companies"><button class="btn ghost sm" type="submit">Test the connection</button></form></div><p class="note">The AI key comes from the private settings file on the host.</p>';
+        echo '<div style="margin-top:.6rem"><form method="post">' . $csrf . '<input type="hidden" name="action" value="ai_test"><input type="hidden" name="back" value="ai"><button class="btn ghost sm" type="submit">Test the connection</button></form></div><p class="note">The AI key comes from the private settings file on the host.</p>';
     }
     echo '</div>';
-    if (!empty($_SESSION['new_company_pw'])) {
-        [$em, $pw] = $_SESSION['new_company_pw']; unset($_SESSION['new_company_pw']);
-        echo '<div class="msg ok" style="margin-bottom:1rem">Login for <b>' . h($em) . '</b>. Temporary password: <b class="mono">' . h($pw) . '</b>. Send it to them on WhatsApp now. It is shown once, and they must change it at first login.</div>';
-    }
-    echo '<details class="card add" style="animation:none;margin-bottom:1rem" open><summary><span class="btn sm">+ New company</span></summary><form method="post">' . $csrf . '<input type="hidden" name="action" value="company_add"><input type="hidden" name="back" value="companies"><div class="formgrid">'
-        . '<label class="f">Company name<input type="text" name="name" required maxlength="120"></label><label class="f">City<input type="text" name="city" maxlength="60"></label>'
-        . '<label class="f">Owner name<input type="text" name="owner" required maxlength="80"></label><label class="f">Owner email<input type="email" name="email" required maxlength="120"></label></div><button class="btn sm" type="submit" style="margin-top:.7rem">Create company and login</button></form></details>';
-    $rows = $db->query('SELECT c.*, (SELECT COUNT(*) FROM ap_users u WHERE u.company_id = c.id) AS users, (SELECT COUNT(*) FROM ap_enquiries e WHERE e.company_id = c.id) AS enq, (SELECT COUNT(*) FROM ap_quotes q WHERE q.company_id = c.id) AS quotes, (SELECT COUNT(*) FROM ap_usage a WHERE a.company_id = c.id) AS ai FROM ap_companies c ORDER BY c.id DESC')->fetchAll();
-    echo '<div class="card"><div class="scroll"><table><thead><tr><th>Company</th><th>Status</th><th>Trial ends</th><th>Use</th><th></th></tr></thead><tbody>';
-    if (!$rows) echo '<tr><td colspan="5" class="note">No companies yet.</td></tr>';
-    foreach ($rows as $c) {
-        $f = fn($a, $label, $extra = '', $cls = 'btn ghost sm') => '<form method="post" style="display:inline">' . $csrf . '<input type="hidden" name="action" value="' . $a . '"><input type="hidden" name="back" value="companies"><input type="hidden" name="id" value="' . (int) $c['id'] . '">' . $extra . '<button class="' . $cls . '" type="submit">' . $label . '</button></form> ';
-        echo '<tr><td><b>' . h($c['name']) . '</b><br><span class="note">' . h($c['city']) . ' · ' . h(sr_local_time($c['created_at'], 'd M Y')) . '</span></td><td>' . h($c['status']) . '</td><td class="mono">' . h($c['trial_ends'] ?: '–') . '</td><td class="note">' . (int) $c['users'] . ' users · ' . (int) $c['enq'] . ' enquiries · ' . (int) $c['quotes'] . ' quotes · ' . (int) $c['ai'] . ' AI calls</td><td>'
-            . $f('company_extend', '+7 days trial') . ($c['status'] === 'paused' ? $f('company_status', 'Resume', '<input type="hidden" name="to" value="active">') : $f('company_status', 'Pause', '<input type="hidden" name="to" value="paused">')) . $f('company_reset', 'Reset owner password') . '</td></tr>';
-    }
-    echo '</tbody></table></div></div>';
 }
