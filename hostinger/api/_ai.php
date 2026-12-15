@@ -1,5 +1,5 @@
 <?php
-// AI provider layer: the saved key, the connection test and one chat call. The tools we build on top of it come later.
+// AI provider layer for the installer app and the demo.
 // Talks to any OpenAI-compatible endpoint. Nothing is configured until the owner adds the settings:
 //   AI_BASE_URL (e.g. https://api.example.com/v1), AI_API_KEY, AI_MODEL
 // in the private config file outside public_html (or config.local.php). Until then every call returns not_connected.
@@ -56,6 +56,7 @@ function ai_test(): array {
     $why = is_array($j) ? (string) ($j['error']['message'] ?? $j['message'] ?? '') : '';
     return ['ok' => false, 'msg' => 'The provider answered HTTP ' . $code . ($why !== '' ? ': ' . substr(preg_replace('/\s+/', ' ', $why), 0, 160) : '') . '. Check the key and the model name.'];
 }
+function wa_connected(): bool { $c = sr_config(); return !empty($c['WA_TOKEN']) && !empty($c['WA_PHONE_ID']); }
 
 function ai_usage(?PDO $db, int $companyId, string $kind, bool $ok, ?int $in = null, ?int $out = null, string $note = ''): void {
     if (!$db) return;
@@ -88,4 +89,14 @@ function ai_chat(?PDO $db, int $companyId, string $kind, array $messages, int $m
     if (!is_string($text) || $text === '') { ai_usage($db, $companyId, $kind, false, null, null, 'empty'); return ['ok' => false, 'text' => '', 'error' => 'bad_reply']; }
     ai_usage($db, $companyId, $kind, true, $j['usage']['prompt_tokens'] ?? null, $j['usage']['completion_tokens'] ?? null);
     return ['ok' => true, 'text' => trim($text), 'error' => ''];
+}
+
+// The house rules that every drafted message must follow. Prices come only from the company's own rate sheet.
+function ai_house_rules(): string {
+    return "You draft WhatsApp replies for a solar installation company in Pakistan. Rules you must follow: "
+        . "Say you are an automatic assistant in the first message. Never promise savings, payback, a zero bill, or DISCO approval or dates. "
+        . "Never state a price unless it was given to you in the company rate sheet below. Never invent facts. "
+        . "If the customer is angry, asks for a final price, a discount, a legal or technical decision, reply that a person from the team will call, and set needs_person to true. "
+        . "Reply in the customer's language (Urdu in Roman script, or English). Keep it under 70 words. "
+        . "Return JSON only: {\"reply\": string, \"needs_person\": boolean, \"fields\": {\"city\": string|null, \"disco\": string|null, \"monthly_bill\": number|null, \"sanctioned_kw\": number|null}}.";
 }
