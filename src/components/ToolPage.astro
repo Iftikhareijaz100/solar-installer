@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHero from './PageHero.astro';
 import '../styles/tools.css';
 import { SITE, wa } from '../site.js';
 import { FREE_TOOLS, FREE_STAGES, freeToolBySlug } from '../free-tools.js';
@@ -24,18 +25,7 @@ const others = [...FREE_TOOLS.filter((t) => t.slug !== slug && t.stage === tool.
 ---
 <Base title={metaTitle} description={description} path={`/${slug}`} schema={schema} waText={lead}>
   <div class="tp">
-  <div class="tool-hero"><div class="wrap tool-top">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/free-tools">Free tools</a> <span aria-hidden="true">/</span> <span aria-current="page">{tool.name}</span></nav>
-    <div class="hero-row">
-      <span class="hero-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={ICONS[HERO_ICON[slug] || 'doc']}/></svg></span>
-      <div class="hero-text">
-        <span class="chip">{stageName}</span>
-        <h1>{title}</h1>
-        <p class="lede">{lede}</p>
-      </div>
-    </div>
-    <ol class="hero-steps" aria-label="How it works">{steps.map(([h]) => <li>{h}</li>)}</ol>
-  </div></div>
+  <PageHero kicker={stageName} title={title} lede={lede} crumbs={[{ label: 'Free tools', href: '/free-tools' }, { label: tool.name }]} />
   <div class="wrap">
     <noscript><p class="msg warn">This tool needs JavaScript. Turn it on in your browser and reload the page.</p></noscript>
     <slot />
