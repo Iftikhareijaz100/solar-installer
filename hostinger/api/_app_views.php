@@ -25,6 +25,21 @@ function ap_wa_link(?string $phone, string $text = ''): string {
     return 'https://wa.me/' . $n . ($text !== '' ? '?text=' . rawurlencode($text) : '');
 }
 
+function ap_v_tools(PDO $db, array $me, string $csrf): void {
+    $t = [
+        ['/solar-setup-checker', 'Solar setup checker', 'Photograph the panel, inverter and battery labels. It checks voltage and current are safe before you connect.'],
+        ['/electricity-bill-checker', 'Electricity bill checker', 'Photograph a customer bill. It reads units and charges and checks the sums.'],
+        ['/solar-quotation-maker', 'Quotation maker', 'Describe the job in your own words. Get a clean quotation with your company name to print or send.'],
+        ['/warranty-card-maker', 'Warranty card maker', 'Photograph the serial numbers. Hand the customer a proper warranty card.'],
+        ['/load-extension-application', 'Load extension application', 'Fill the details once and print the application for the DISCO.'],
+        ['/inverter-error-codes', 'Inverter error helper', 'Photograph the error on the screen. Get what it means and what to check first.'],
+        ['/solar-price-list-reader', 'Price list reader', 'Photograph a supplier rate list. It becomes a table in rupees per watt.'],
+    ];
+    echo '<div class="grid g3">';
+    foreach ($t as [$u, $n, $d]) echo '<a class="card" href="' . h($u) . '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><h3>' . h($n) . '</h3><p class="muted">' . h($d) . '</p></a>';
+    echo '</div><p class="muted" style="margin-top:1rem">Each tool opens in a new tab. Photos are read by an AI service and are not saved. Fixed formulas decide every pass, fail and total.</p>';
+}
+
 function ap_views(): array {
     return [
         'today' => ['title' => 'Your day', 'sub' => 'What we did for you, and the few things that need your OK.', 'render' => 'ap_v_today'],
@@ -36,6 +51,7 @@ function ap_views(): array {
         'battery' => ['title' => 'Battery follow-up', 'sub' => 'Past customers who agreed to hear from you.', 'render' => 'ap_v_battery'],
         'files' => ['title' => 'Net billing files', 'sub' => 'Where each DISCO file stands.', 'render' => 'ap_v_files'],
         'aftersales' => ['title' => 'After-sales', 'sub' => 'Warranty register, care reminders and faults.', 'render' => 'ap_v_after'],
+        'tools' => ['title' => 'AI tools', 'sub' => 'Seven jobs your team does by hand, done from a photo or a few words.', 'render' => 'ap_v_tools'],
         'reports' => ['title' => 'Reports', 'sub' => 'The evening report, and your data as files.', 'render' => 'ap_v_reports'],
         'settings' => ['title' => 'Settings', 'sub' => 'Your rates, wording, team and connections.', 'render' => 'ap_v_settings'],
         'more' => ['title' => 'More', 'sub' => '', 'render' => 'ap_v_more'],

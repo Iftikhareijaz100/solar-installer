@@ -253,7 +253,7 @@ function ap_shell_paused(array $me): void {
 }
 
 function ap_nav_items(): array {
-    return [['today', 'Your day', 'today'], ['enquiries', 'Customers', 'board'], ['reports', 'Reports', 'report'], ['settings', 'Settings', 'gear']];
+    return [['today', 'Your day', 'today'], ['enquiries', 'Customers', 'board'], ['tools', 'AI tools', 'wrench'], ['reports', 'Reports', 'report'], ['settings', 'Settings', 'gear']];
 }
 function ap_family(string $view): string {
     if (in_array($view, ['enquiries', 'enquiry', 'chats', 'quotes', 'quote', 'battery', 'files', 'aftersales'], true)) return 'enquiries';
