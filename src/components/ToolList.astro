@@ -1,29 +1,47 @@
 ---
 import { FREE_TOOLS, FREE_STAGES } from '../free-tools.js';
+const stage = Object.fromEntries(FREE_STAGES.map((s) => [s.id, s.title]));
+const icons = {
+  'solar-setup-checker': '<path d="M3 17l3-9h12l3 9zM9 8l-1 9M15 8l1 9M4.5 12.5h15"/>',
+  'solar-price-list-reader': '<path d="M5 4h11l3 3v13H5zM8 11h8M8 15h5"/>',
+  'solar-quotation-maker': '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>',
+  'warranty-card-maker': '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4"/>',
+  'load-extension-application': '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  'electricity-bill-checker': '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM8 8h8M8 12h8M8 16h4"/>',
+  'inverter-error-codes': '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10l2 2-2 2M12 15h4"/>',
+};
 ---
-<div class="jobs">
-  {FREE_STAGES.map((s) => (
-    <section class="job">
-      <h3>{s.title}</h3>
-      <ul>
-        {FREE_TOOLS.filter((t) => t.stage === s.id).map((t) => (
-          <li><a href={`/${t.slug}`}><span><b>{t.name}</b><span>{t.line}</span></span><i>Open</i></a></li>
-        ))}
-      </ul>
-    </section>
+<ul class="cards">
+  {FREE_TOOLS.map((t) => (
+    <li>
+      <a href={`/${t.slug}`}>
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[t.slug]}></svg></span>
+        <small>{stage[t.stage]}</small>
+        <b>{t.name}</b>
+        <span class="ln">{t.line}</span>
+        <i>Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i>
+      </a>
+    </li>
   ))}
-</div>
+</ul>
 
 <style>
-  .jobs { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .job { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 0.5rem 2rem; border-top: 2px solid var(--night); padding-block: 1.25rem 1.5rem; }
-  h3 { font-size: 1.45rem; padding-top: 0.6rem; }
-  ul { list-style: none; display: grid; }
-  li + li { border-top: 1px solid var(--line); }
-  a { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.85rem 0.75rem; border-radius: var(--r); color: var(--ink); text-decoration: none; }
-  a:hover { background: var(--set-bg); }
-  b { display: block; font: 700 1.3rem/1.2 var(--fd); color: var(--link); }
-  a span span { display: block; color: var(--ink-2); max-width: 62ch; }
-  i { font-style: normal; font-weight: 600; flex: none; padding: 0.35rem 0.9rem; border-radius: var(--r); background: var(--amber); color: var(--amber-ink); }
-  @media (max-width: 720px) { .job { grid-template-columns: minmax(0, 1fr); } h3 { padding-top: 0; } a { padding-inline: 0; } a:hover { background: none; } }
+  .cards { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+  a { position: relative; display: grid; align-content: start; gap: 0.35rem; height: 100%; padding: 1.5rem 1.5rem 1.35rem; border-radius: 18px; background: #fff; border: 1px solid var(--line); color: var(--ink); text-decoration: none;
+    box-shadow: 0 1px 2px rgba(11, 28, 66, 0.05), 0 12px 28px -18px rgba(11, 28, 66, 0.25); transition: transform 0.25s cubic-bezier(.2,.7,.2,1), box-shadow 0.25s, border-color 0.25s; }
+  a::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; border-radius: 18px 18px 0 0; background: linear-gradient(90deg, var(--amber), #ffd36b); opacity: 0; transition: opacity 0.25s; }
+  a:hover { transform: translateY(-3px); border-color: #b9c6de; box-shadow: 0 2px 4px rgba(11, 28, 66, 0.06), 0 22px 40px -20px rgba(11, 28, 66, 0.35); }
+  a:hover::before { opacity: 1; }
+  a:focus-visible { outline: 3px solid rgba(23, 67, 168, 0.4); outline-offset: 3px; }
+  .ico { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: linear-gradient(145deg, #12295f, #0b1c42); color: var(--amber-2); margin-bottom: 0.7rem; }
+  .ico svg { width: 24px; height: 24px; }
+  small { color: var(--ink-3); font-size: 0.8125rem; letter-spacing: 0.01em; }
+  b { font: 700 1.3rem/1.2 var(--fd); color: var(--ink); }
+  .ln { color: var(--ink-2); font-size: 1rem; line-height: 1.5; margin-bottom: 0.7rem; }
+  i { font-style: normal; font-weight: 600; font-size: 0.95rem; color: var(--link); display: inline-flex; align-items: center; gap: 0.4rem; margin-top: auto; }
+  i svg { width: 16px; height: 16px; transition: transform 0.25s; }
+  a:hover i svg { transform: translateX(4px); }
+  @media (max-width: 980px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .cards { grid-template-columns: minmax(0, 1fr); } a { padding: 1.25rem; } }
+  @media (prefers-reduced-motion: reduce) { a, i svg { transition: none; } a:hover { transform: none; } }
 </style>

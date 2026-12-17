@@ -6,10 +6,11 @@ import { wa } from '../site.js';
 ---
 <Base title="Free tools for solar installers in Pakistan" description="Seven free tools for solar installers: string calculator and setup checker, quotation maker, warranty cards, electricity bill checker, load extension letter, inverter error helper and price list reader." path="/free-tools">
   <div class="tp">
-    <div class="wrap hub-top">
-      <h1>Free tools for solar installers</h1>
-      <p class="lede">Each tool does one fiddly job from a photo or a few lines and gives you something you can print. No sign-up. AI only reads photos and text. Fixed formulas decide every pass, fail and total.</p>
-    </div>
+    <div class="hub-hero"><div class="wrap hub-top">
+      <h1>Seven jobs your team does by hand. Done in a minute.</h1>
+      <p class="lede">Photograph a label, a bill or a rate list, or type a few lines. You get a result you can print or send. Fixed formulas decide every pass, fail and total. The AI only reads the photo.</p>
+      <p class="fine">Free. No sign-up. Photos are read by an AI service and are not saved.</p>
+    </div></div>
     <div class="wrap hub-list"><ToolList /></div>
     <div class="wrap">
       <aside class="hub-lead">
@@ -20,8 +21,12 @@ import { wa } from '../site.js';
   </div>
 </Base>
 <style>
-  .hub-top { padding-block: clamp(2rem, 1rem + 3vw, 4rem) 1.5rem; display: grid; gap: 0.9rem; }
-  .hub-list { padding-bottom: 2rem; }
+  .hub-hero { background: radial-gradient(900px 340px at 78% -10%, rgba(247,168,0,0.22), transparent 70%), linear-gradient(180deg, #0b1c42, #102a63); margin-top: -72px; padding-top: 72px; }
+  .hub-top { padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) clamp(3rem, 2rem + 4vw, 5.5rem); display: grid; gap: 1rem; }
+  .hub-top h1 { color: #fff; max-width: 20ch; }
+  .hub-top .lede { color: #d3dcf1; max-width: 60ch; }
+  .hub-top .fine { color: #9fb0d4; font-size: 0.95rem; }
+  .hub-list { margin-top: -2.2rem; padding-bottom: 1rem; position: relative; }
   .hub-lead { margin-block: 1rem clamp(2.5rem, 2rem + 3vw, 5rem); display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; justify-content: space-between; align-items: center; background: var(--night); border-radius: var(--r2); padding: clamp(1.25rem, 1rem + 2vw, 2rem); }
   .hub-lead h2, .hub-lead p { color: #fff; }
   .hub-lead p { color: #d7def0; margin-top: 0.3rem; }
