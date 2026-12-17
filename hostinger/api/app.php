@@ -6,6 +6,7 @@ require __DIR__ . '/_db.php';
 require __DIR__ . '/_ai.php';
 require __DIR__ . '/_app_ui.php';
 require __DIR__ . '/_app_views.php';
+require __DIR__ . '/_wb_js.php';
 require __DIR__ . '/_app_today.php';
 require __DIR__ . '/_app_bill.php';
 

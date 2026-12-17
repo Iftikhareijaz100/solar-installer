@@ -28,23 +28,33 @@ function ap_wa_link(?string $phone, string $text = ''): string {
 function ap_v_tools(PDO $db, array $me, string $csrf): void {
     $list = ap_tools_list();
     $cur = (string) ($_GET['t'] ?? '');
+    echo '<style>' . ap_wb_css() . '</style>';
     if (isset($list[$cur])) {
-        echo '<iframe id="wb" src="/' . h($cur) . '?embed=1" title="' . h($list[$cur]) . '" style="width:100%;height:900px;border:0;display:block;background:transparent" loading="eager"></iframe>'
-            . '<script>addEventListener("message",function(e){if(e.origin!==location.origin||!e.data||!e.data.srEmbed)return;var f=document.getElementById("wb");if(f&&e.data.h>200)f.style.height=(e.data.h+8)+"px";});</script>';
+        $cid = (int) $me['company_id'];
+        $r = ap_rates($db, $cid);
+        $lines = [];
+        $map = ['panel_per_w' => 'Panels: Rs %s per watt', 'inverter_per_kw' => 'Inverter: Rs %s per kW', 'structure_per_kw' => 'Structure: Rs %s per kW', 'wiring_per_kw' => 'Cables and breakers: Rs %s per kW', 'labour_per_kw' => 'Installation: Rs %s per kW', 'battery_per_kwh' => 'Battery: Rs %s per kWh'];
+        foreach ($map as $k => $fmt) if ($r[$k] !== null) $lines[] = sprintf($fmt, rtrim(rtrim(number_format($r[$k], 2, '.', ''), '0'), '.'));
+        $cfg = ['tool' => $cur, 'company' => (string) $me['company_name'], 'rates' => implode("\n", $lines)];
+        echo '<div id="wb" data-cfg="' . h(json_encode($cfg, JSON_UNESCAPED_UNICODE)) . '" aria-live="polite"><p class="muted">Loading the tool…</p></div>'
+            . '<noscript><div class="notice err">This tool needs JavaScript. Turn it on in your browser and reload.</div></noscript>'
+            . '<script>' . ap_wb_js() . '</script>';
         return;
     }
     $t = [
-        ['solar-setup-checker', 'Setup checker', 'Check panels, inverter and battery against each other before you connect anything.'],
-        ['electricity-bill-checker', 'Bill checker', 'Read a customer bill, check the sums and get a correction letter if something is wrong.'],
-        ['solar-quotation-maker', 'Quotation', 'Describe the job in your own words and get a clean quotation with your company name.'],
-        ['warranty-card-maker', 'Warranty card', 'Capture the serial numbers and hand the customer a proper warranty card.'],
-        ['load-extension-application', 'Load extension', 'A ready application to the electricity company for more load or a three phase connection.'],
-        ['inverter-error-codes', 'Inverter errors', 'What an error on the screen means and what is safe to check first.'],
-        ['solar-price-list-reader', 'Price list', 'Turn a supplier rate list photo into a table in rupees per watt.'],
+        ['solar-setup-checker', 'Setup checker', 'Check the panels, inverter and battery against each other before you connect anything.', 'sliders', 'Photo or typed'],
+        ['electricity-bill-checker', 'Bill checker', 'Read a customer bill, check the sums, and get a correction letter if something is wrong.', 'receipt', 'Photo or typed'],
+        ['solar-quotation-maker', 'Quotation', 'Describe the job in your own words and get a clean quotation with your company name.', 'doc', 'Your rates'],
+        ['inverter-error-codes', 'Inverter errors', 'What the error on the screen means and what is safe to check first.', 'terminal', 'Photo or typed'],
+        ['load-extension-application', 'Load extension', 'A ready application to the electricity company for more load or a three phase connection.', 'bolt', 'Photo optional'],
     ];
-    echo '<div class="grid g3">';
-    foreach ($t as [$s, $n, $d]) echo '<a class="card" href="' . ap_url('tools') . '?t=' . h($s) . '" style="text-decoration:none;color:inherit"><h3>' . h($n) . '</h3><p class="muted">' . h($d) . '</p></a>';
-    echo '</div>';
+    $paths = ['sliders' => 'M4 7h9M17 7h3M4 17h3M11 17h9M13 4v6M7 14v6', 'receipt' => 'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM8 8h8M8 12h8M8 16h4', 'doc' => 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5', 'terminal' => 'M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zM7 10l2.5 2L7 14M12 15h5', 'bolt' => 'M13 3L5 14h6l-1 7 8-11h-6z'];
+    $svg = fn(string $d) => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . $d . '"/></svg>';
+    echo '<div class="wbh"><div class="wbh-in"><b>Everyday jobs, done in a minute</b><p>Each tool works with your own numbers. Photos are optional, and every answer can be printed or copied. Check the result before you act on it.</p></div><div class="wbh-grid">';
+    foreach ($t as $i => [$s, $n, $d, $ico, $tag]) {
+        echo '<a class="card wbh-c" style="--i:' . $i . '" href="' . ap_url('tools') . '?t=' . h($s) . '"><div class="wbh-t"><span class="wbh-i">' . $svg($paths[$ico]) . '</span><h3>' . h($n) . '</h3></div><p>' . h($d) . '</p><div class="wbh-f"><span class="chip">' . h($tag) . '</span><span class="wbh-go">Open ' . $svg('M5 12h14M13 6l6 6-6 6') . '</span></div></a>';
+    }
+    echo '</div></div>';
 }
 
 function ap_views(): array {

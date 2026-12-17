@@ -100,7 +100,7 @@ hr{border:0;border-top:1px solid var(--line)}
 @media(max-width:860px){
  .shell{grid-template-columns:1fr}.side{display:none}
  .main{padding-top:1.1rem}
- .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:.6rem;right:.6rem;bottom:calc(.6rem + env(safe-area-inset-bottom));z-index:20;background:var(--sidebg);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:.3rem;box-shadow:var(--shadow)}
+ .tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:.6rem;right:.6rem;bottom:calc(.6rem + env(safe-area-inset-bottom));z-index:20;background:var(--sidebg);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:.3rem;box-shadow:var(--shadow)}
  .tabs a{display:grid;justify-items:center;gap:.1rem;padding:.4rem 0;font-size:.7rem;color:var(--ink3);border-radius:16px}
  .tabs a.on{color:var(--sunText);font-weight:700;background:var(--warnBg)}
  .g2,.g3,.g4{grid-template-columns:1fr}.g4.keep,.g2.keep{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -320,12 +320,12 @@ function ap_ago(string $utc): string {
 function ap_tools_list(): array {
     return [
         'solar-setup-checker' => 'Setup checker', 'electricity-bill-checker' => 'Bill checker', 'solar-quotation-maker' => 'Quotation',
-        'warranty-card-maker' => 'Warranty card', 'load-extension-application' => 'Load extension', 'inverter-error-codes' => 'Inverter errors', 'solar-price-list-reader' => 'Price list',
+        'inverter-error-codes' => 'Inverter errors', 'load-extension-application' => 'Load extension',
     ];
 }
 function ap_tool_tabs(): string {
     $cur = (string) ($_GET['t'] ?? '');
-    $o = '<nav class="subtabs" aria-label="Workbench">';
+    $o = '<nav class="subtabs" aria-label="Workbench"><a href="' . ap_url('tools') . '"' . ($cur === '' || !isset(ap_tools_list()[$cur]) ? ' class="on" aria-current="page"' : '') . '>All tools</a>';
     foreach (ap_tools_list() as $slug => $label) $o .= '<a href="' . ap_url('tools') . '?t=' . h($slug) . '"' . ($cur === $slug ? ' class="on" aria-current="page"' : '') . '>' . h($label) . '</a>';
     return $o . '</nav>';
 }
