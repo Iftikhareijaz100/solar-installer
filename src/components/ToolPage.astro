@@ -2,11 +2,12 @@
 import Base from '../layouts/Base.astro';
 import '../styles/tools.css';
 import { SITE, wa } from '../site.js';
-import { FREE_TOOLS, freeToolBySlug } from '../free-tools.js';
+import { FREE_TOOLS, FREE_STAGES, freeToolBySlug } from '../free-tools.js';
 
 const { slug, title, metaTitle, description, lede, steps, faqs, waText } = Astro.props;
 const tool = freeToolBySlug(slug);
 const url = `${SITE.url}/${slug}`;
+const stageName = (FREE_STAGES.find((s) => s.id === tool.stage) || {}).title || '';
 const lead = waText || `Hi SolarRequests, I used your ${tool.name.toLowerCase()} and want to know what you can automate for my business.`;
 const schema = [
   { '@context': 'https://schema.org', '@type': 'WebApplication', name: tool.name, url, description, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR' } },
@@ -21,11 +22,12 @@ const others = [...FREE_TOOLS.filter((t) => t.slug !== slug && t.stage === tool.
 ---
 <Base title={metaTitle} description={description} path={`/${slug}`} schema={schema} waText={lead}>
   <div class="tp">
-  <div class="wrap tool-top">
+  <div class="tool-hero"><div class="wrap tool-top">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/free-tools">Free tools</a> <span aria-hidden="true">/</span> <span aria-current="page">{tool.name}</span></nav>
+    <span class="chip">{stageName}</span>
     <h1>{title}</h1>
     <p class="lede">{lede}</p>
-  </div>
+  </div></div>
   <div class="wrap">
     <noscript><p class="msg warn">This tool needs JavaScript. Turn it on in your browser and reload the page.</p></noscript>
     <slot />
@@ -66,7 +68,8 @@ const others = [...FREE_TOOLS.filter((t) => t.slug !== slug && t.stage === tool.
 
 <style>
   .tool-top { padding-block: clamp(1.5rem, 1rem + 2vw, 3rem) 1.5rem; display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); }
-  .crumbs { font-size: 0.9375rem; color: var(--ink-3); }
+  .crumbs { font-size: 0.9375rem; color: #9fb0d4; }
+  .crumbs a { color: #d3dcf1; }
   .crumbs a { display: inline-block; padding-block: 0.3rem; }
   .lead { margin-top: clamp(1.5rem, 1rem + 2vw, 3rem); display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; justify-content: space-between; align-items: center; background: var(--night); color: #fff; border-radius: var(--r2); padding: clamp(1.25rem, 1rem + 2vw, 2rem); }
   .lead h2 { font-size: 1.5rem; margin-bottom: 0.3rem; }

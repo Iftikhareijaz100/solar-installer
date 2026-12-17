@@ -114,8 +114,8 @@ const year = new Date().getFullYear();
     <script is:inline>document.documentElement.classList.add('js');
     try { if (window.self !== window.top && /[?&]embed=1/.test(location.search)) {
       document.documentElement.classList.add('embed');
-      var send = function () { parent.postMessage({ srEmbed: 1, h: Math.ceil(document.documentElement.scrollHeight) }, location.origin); };
-      addEventListener('load', function () { send(); if (window.ResizeObserver) new ResizeObserver(send).observe(document.body); setInterval(send, 700); });
+      var last = 0; var send = function () { var el = document.querySelector('.tp'); if (!el) return; var h = Math.ceil(el.getBoundingClientRect().height); if (Math.abs(h - last) < 2) return; last = h; parent.postMessage({ srEmbed: 1, h: h }, location.origin); };
+      addEventListener('load', function () { send(); if (window.ResizeObserver) new ResizeObserver(send).observe(document.body); setInterval(send, 1000); });
     } } catch (e) {}</script>
   </head>
   <body>
