@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import ToolList from '../components/ToolList.astro';
+import '../styles/tools.css';
+import { wa } from '../site.js';
+---
+<Base title="Free tools for solar installers in Pakistan" description="Seven free tools for solar installers: string calculator and setup checker, quotation maker, warranty cards, electricity bill checker, load extension letter, inverter error helper and price list reader." path="/free-tools">
+  <div class="tp">
+    <div class="wrap hub-top">
+      <h1>Free tools for solar installers</h1>
+      <p class="lede">Each tool does one fiddly job from a photo or a few lines and gives you something you can print. No sign-up. AI only reads photos and text. Fixed formulas decide every pass, fail and total.</p>
+    </div>
+    <div class="wrap hub-list"><ToolList /></div>
+    <div class="wrap">
+      <aside class="hub-lead">
+        <div><h2>Doing the same job every week?</h2><p>We can run it for your company, so it happens without you opening a page. The price is agreed in writing before any work starts.</p></div>
+        <div class="row"><a class="btn" href={wa('Hi SolarRequests, I used your free tools and want to know what you can run for my company.')} target="_blank" rel="noopener">WhatsApp us</a><a class="btn line" href="/tools">What we do for you</a></div>
+      </aside>
+    </div>
+  </div>
+</Base>
+<style>
+  .hub-top { padding-block: clamp(2rem, 1rem + 3vw, 4rem) 1.5rem; display: grid; gap: 0.9rem; }
+  .hub-list { padding-bottom: 2rem; }
+  .hub-lead { margin-block: 1rem clamp(2.5rem, 2rem + 3vw, 5rem); display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; justify-content: space-between; align-items: center; background: var(--night); border-radius: var(--r2); padding: clamp(1.25rem, 1rem + 2vw, 2rem); }
+  .hub-lead h2, .hub-lead p { color: #fff; }
+  .hub-lead p { color: #d7def0; margin-top: 0.3rem; }
+  .hub-lead .btn.line { color: #fff; }
+</style>

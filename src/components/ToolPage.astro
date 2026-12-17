@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/tools.css';
+import { SITE, wa } from '../site.js';
+import { FREE_TOOLS, freeToolBySlug } from '../free-tools.js';
+
+const { slug, title, metaTitle, description, lede, steps, faqs, waText } = Astro.props;
+const tool = freeToolBySlug(slug);
+const url = `${SITE.url}/${slug}`;
+const lead = waText || `Hi SolarRequests, I used your ${tool.name.toLowerCase()} and want to know what you can automate for my business.`;
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: tool.name, url, description, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Free tools', item: `${SITE.url}/free-tools` },
+    { '@type': 'ListItem', position: 3, name: tool.name, item: url },
+  ] },
+];
+const others = [...FREE_TOOLS.filter((t) => t.slug !== slug && t.stage === tool.stage), ...FREE_TOOLS.filter((t) => t.stage !== tool.stage)].slice(0, 3);
+---
+<Base title={metaTitle} description={description} path={`/${slug}`} schema={schema} waText={lead}>
+  <div class="tp">
+  <div class="wrap tool-top">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/free-tools">Free tools</a> <span aria-hidden="true">/</span> <span aria-current="page">{tool.name}</span></nav>
+    <h1>{title}</h1>
+    <p class="lede">{lede}</p>
+  </div>
+  <div class="wrap">
+    <noscript><p class="msg warn">This tool needs JavaScript. Turn it on in your browser and reload the page.</p></noscript>
+    <slot />
+  </div>
+
+  <div class="wrap">
+    <aside class="lead">
+      <div>
+        <h2>Doing this many times a week?</h2>
+        <p>We can connect it to your business so it happens on its own. Tell us how you work today.</p>
+      </div>
+      <div class="row">
+        <a class="btn" href={wa(lead)} target="_blank" rel="noopener">WhatsApp us</a>
+        <a class="btn line" href="/tools">See what we do for you</a>
+      </div>
+    </aside>
+  </div>
+
+  <section class="sec">
+    <div class="wrap how">
+      <div>
+        <h2>How it works</h2>
+        <ol class="steps">{steps.map(([h, t]) => <li><h3>{h}</h3><p>{t}</p></li>)}</ol>
+      </div>
+      <div>
+        <h2>Questions</h2>
+        <div class="qa">{faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Other free tools</h2>
+    <ul class="more">{others.map((t) => <li><a href={`/${t.slug}`}>{t.name}</a><p>{t.line}</p></li>)}</ul>
+  </section>
+  </div>
+</Base>
+
+<style>
+  .tool-top { padding-block: clamp(1.5rem, 1rem + 2vw, 3rem) 1.5rem; display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); }
+  .crumbs { font-size: 0.9375rem; color: var(--ink-3); }
+  .crumbs a { display: inline-block; padding-block: 0.3rem; }
+  .lead { margin-top: clamp(1.5rem, 1rem + 2vw, 3rem); display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; justify-content: space-between; align-items: center; background: var(--night); color: #fff; border-radius: var(--r2); padding: clamp(1.25rem, 1rem + 2vw, 2rem); }
+  .lead h2 { font-size: 1.5rem; margin-bottom: 0.3rem; }
+  .lead p { color: #d7def0; }
+  .how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 1rem + 4vw, 4rem); align-items: start; }
+  .how h2 { margin-bottom: 1.25rem; }
+  .steps { list-style: none; counter-reset: s; display: grid; gap: 1.25rem; }
+  .steps li { counter-increment: s; position: relative; padding-left: 3.2rem; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; background: var(--night); color: #fff; font: 700 1.15rem/1 var(--fd); }
+  .steps p { color: var(--ink-2); }
+  .more { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 2rem; margin-top: 0.75rem; }
+  .more li { border-top: 2px solid var(--night); padding-block: 0.9rem 1.25rem; }
+  .more a { font: 700 1.3rem/1.2 var(--fd); }
+  .more p { color: var(--ink-2); font-size: 0.9375rem; margin-top: 0.3rem; }
+  @media (max-width: 860px) { .how { grid-template-columns: minmax(0, 1fr); } }
+  .qa details { border-top: 1px solid var(--line); padding-block: 0.8rem; }
+  .qa summary { cursor: pointer; font-weight: 600; min-height: 40px; display: flex; align-items: center; }
+  .qa p { color: var(--ink-2); margin-top: 0.4rem; }
+</style>

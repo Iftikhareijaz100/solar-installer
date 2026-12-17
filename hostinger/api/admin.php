@@ -324,6 +324,13 @@ if ($method === 'POST') {
                 $_SESSION['new_company_pw'] = [$ow['email'], $tmp];
             }
             adm_redirect($back);
+        case 'tools_save':
+            sr_set('tools_on', !empty($_POST['tools_on']) ? '1' : '0');
+            sr_set('tools_ip_cap', (string) max(1, min(200, (int) ($_POST['ip_cap'] ?? 25))));
+            sr_set('tools_day_cap', (string) max(1, min(5000, (int) ($_POST['day_cap'] ?? 200))));
+            adm_log($db, 'tools_save', true, 'on=' . (!empty($_POST['tools_on']) ? '1' : '0'));
+            $_SESSION['flash_ok'] = 'Free tools settings saved.';
+            adm_redirect($back);
         case 'ai_save':
             require_once __DIR__ . '/_ai.php';
             $k = trim((string) ($_POST['ai_key'] ?? ''));

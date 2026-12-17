@@ -1,0 +1,146 @@
+// Small shared helpers for the tools. Text from the AI or from the visitor is only ever added as text, never as HTML.
+export const $ = (s, r = document) => r.querySelector(s);
+export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+export function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid);
+  return el;
+}
+
+export const today = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+export function say(el, text, kind = '') {
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = `msg ${kind}`.trim();
+}
+
+export function busy(btn, on, label) {
+  if (on) { btn.dataset.label = btn.textContent; btn.textContent = label; }
+  else if (btn.dataset.label) btn.textContent = btn.dataset.label;
+  btn.classList.toggle('busy', on);
+  btn.disabled = on;
+}
+
+export function store(key, value) {
+  try {
+    if (value === undefined) return JSON.parse(localStorage.getItem(key));
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch { /* private mode or blocked storage: the tool still works */ }
+  return null;
+}
+
+// Keeps fields such as the company name filled in on this device for next time
+export function remember(root, key) {
+  const saved = store(key) || {};
+  $$('[data-keep]', root).forEach((f) => {
+    if (saved[f.name] !== undefined) f.value = saved[f.name];
+    f.addEventListener('input', () => { const s = store(key) || {}; s[f.name] = f.value; store(key, s); });
+  });
+}
+
+export const formValues = (root) => Object.fromEntries($$('input[name], select[name], textarea[name]', root).map((f) => [f.name, f.type === 'checkbox' ? f.checked : f.value.trim()]));
+
+// ---------- photos
+const readAsDataUrl = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+async function decode(file) {
+  try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch {
+    const img = new Image();
+    img.src = await readAsDataUrl(file);
+    await img.decode();
+    return img;
+  }
+}
+export async function shrink(file, max = 1600) {
+  const img = await decode(file);
+  for (const [size, q] of [[max, 0.84], [1280, 0.74], [1000, 0.7]]) {
+    const k = Math.min(1, size / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * k);
+    c.height = Math.round(img.height * k);
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    const url = c.toDataURL('image/jpeg', q);
+    if (url.length < 900000) return url;
+    if (size === 1000) return url;
+  }
+  return '';
+}
+
+export function picker(root) {
+  const input = $('input[type=file]', root);
+  const list = $('.thumbs', root);
+  const note = $('[data-picker-note]', root);
+  const max = Number(root.dataset.max || 1);
+  let photos = [];
+  const draw = () => {
+    list.replaceChildren(...photos.map((url, i) => h('li', null,
+      h('img', { src: url, alt: `Photo ${i + 1}` }),
+      h('button', { type: 'button', 'aria-label': `Remove photo ${i + 1}`, onclick: () => { photos.splice(i, 1); draw(); } }, '×'))));
+  };
+  const add = async (files) => {
+    say(note, '');
+    for (const file of files) {
+      if (!file.type.startsWith('image/')) { say(note, 'Choose a photo file.', 'bad'); continue; }
+      try {
+        const url = await shrink(file);
+        if (max === 1) photos = [url]; else if (photos.length < max) photos.push(url); else say(note, `Up to ${max} photos.`, 'warn');
+      } catch { say(note, 'This photo could not be opened. Take a new one or choose a JPG.', 'bad'); }
+    }
+    draw();
+  };
+  input.addEventListener('change', async () => { await add([...input.files]); input.value = ''; });
+  const drop = $('.drop', root);
+  ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => add([...e.dataTransfer.files]));
+  return { get: () => photos, clear: () => { photos = []; draw(); } };
+}
+
+// ---------- the AI reader
+export async function ask(task, { images = [], text = '', lang = 'en' } = {}) {
+  if (images.reduce((n, i) => n + i.data.length, 0) > 6500000) throw new Error('Those photos are too large together. Use fewer photos.');
+  let res;
+  try {
+    res = await fetch('/api/tool', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-SR-Tool': '1' }, body: JSON.stringify({ task, images, text, lang }) });
+  } catch { throw new Error('No connection. Check your internet and try again.'); }
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data?.ok) throw new Error(data?.error || 'The photo reader is not available right now. You can still type the details yourself.');
+  track('calc', task);
+  return data.data;
+}
+
+// ---------- tracking, copy, print
+export function track(name, label) {
+  try {
+    const path = location.pathname.replace(/\/$/, '') || '/';
+    if (navigator.webdriver || /(?:^|; )sr_me=1/.test(document.cookie)) return;
+    navigator.sendBeacon?.('/api/visit', new Blob([JSON.stringify({ t: 'ev', name, path, label })], { type: 'application/json' }));
+  } catch { /* counting never matters more than the tool */ }
+}
+
+export async function copy(btn, text) {
+  const label = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+  catch { btn.textContent = 'Could not copy'; }
+  setTimeout(() => { btn.textContent = label; }, 2000);
+}
+
+export function printDoc(...nodes) {
+  $('.print-root')?.remove();
+  const root = h('div', { class: 'print-root' }, h('div', { class: 'doc' }, ...nodes));
+  document.body.append(root);
+  document.body.classList.add('printing');
+  addEventListener('afterprint', () => { document.body.classList.remove('printing'); root.remove(); }, { once: true });
+  setTimeout(() => window.print(), 50);
+}

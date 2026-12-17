@@ -1,0 +1,29 @@
+---
+import { FREE_TOOLS, FREE_STAGES } from '../free-tools.js';
+---
+<div class="jobs">
+  {FREE_STAGES.map((s) => (
+    <section class="job">
+      <h3>{s.title}</h3>
+      <ul>
+        {FREE_TOOLS.filter((t) => t.stage === s.id).map((t) => (
+          <li><a href={`/${t.slug}`}><span><b>{t.name}</b><span>{t.line}</span></span><i>Open</i></a></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  .jobs { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .job { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 0.5rem 2rem; border-top: 2px solid var(--night); padding-block: 1.25rem 1.5rem; }
+  h3 { font-size: 1.45rem; padding-top: 0.6rem; }
+  ul { list-style: none; display: grid; }
+  li + li { border-top: 1px solid var(--line); }
+  a { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.85rem 0.75rem; border-radius: var(--r); color: var(--ink); text-decoration: none; }
+  a:hover { background: var(--set-bg); }
+  b { display: block; font: 700 1.3rem/1.2 var(--fd); color: var(--link); }
+  a span span { display: block; color: var(--ink-2); max-width: 62ch; }
+  i { font-style: normal; font-weight: 600; flex: none; padding: 0.35rem 0.9rem; border-radius: var(--r); background: var(--amber); color: var(--amber-ink); }
+  @media (max-width: 720px) { .job { grid-template-columns: minmax(0, 1fr); } h3 { padding-top: 0; } a { padding-inline: 0; } a:hover { background: none; } }
+</style>
