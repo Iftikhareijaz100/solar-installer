@@ -84,12 +84,17 @@ foreach ($images as $img) {
 }
 
 set_time_limit(90);
-$r = ai_chat($db, 0, 'tool-' . $id, [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $content]], $task['tokens']);
-if (!$r['ok']) fail(502, 'The reader could not answer. Try again with a clearer photo.' . TYPE_IT);
-
-$a = strpos($r['text'], '{');
-$b = strrpos($r['text'], '}');
-$json = ($a !== false && $b !== false && $b > $a) ? json_decode(substr($r['text'], $a, $b - $a + 1), true) : null;
-if (!is_array($json)) fail(502, 'The reader’s answer was not clear. Try again with a clearer photo.' . TYPE_IT);
+$msgs = [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $content]];
+$json = null; $lastOk = false;
+for ($try = 0; $try < 2 && !is_array($json); $try++) {
+    if ($try) usleep(700000);
+    $r = ai_chat($db, 0, 'tool-' . $id, $msgs, $task['tokens']);
+    if (empty($r['ok'])) continue;
+    $lastOk = true;
+    $a = strpos($r['text'], '{');
+    $b = strrpos($r['text'], '}');
+    $json = ($a !== false && $b !== false && $b > $a) ? json_decode(substr($r['text'], $a, $b - $a + 1), true) : null;
+}
+if (!is_array($json)) fail(502, $lastOk ? 'The reader’s answer was not clear. Try again with a clearer photo.' . TYPE_IT : 'The reader could not answer. Try again in a minute.' . TYPE_IT);
 
 out(200, ['ok' => true, 'data' => $json]);

@@ -26,18 +26,25 @@ function ap_wa_link(?string $phone, string $text = ''): string {
 }
 
 function ap_v_tools(PDO $db, array $me, string $csrf): void {
+    $list = ap_tools_list();
+    $cur = (string) ($_GET['t'] ?? '');
+    if (isset($list[$cur])) {
+        echo '<iframe id="wb" src="/' . h($cur) . '?embed=1" title="' . h($list[$cur]) . '" style="width:100%;height:900px;border:0;display:block;background:transparent" loading="eager"></iframe>'
+            . '<script>addEventListener("message",function(e){if(e.origin!==location.origin||!e.data||!e.data.srEmbed)return;var f=document.getElementById("wb");if(f&&e.data.h>200)f.style.height=(e.data.h+8)+"px";});</script>';
+        return;
+    }
     $t = [
-        ['/solar-setup-checker', 'Solar setup checker', 'Photograph the panel, inverter and battery labels. It checks voltage and current are safe before you connect.'],
-        ['/electricity-bill-checker', 'Electricity bill checker', 'Photograph a customer bill. It reads units and charges and checks the sums.'],
-        ['/solar-quotation-maker', 'Quotation maker', 'Describe the job in your own words. Get a clean quotation with your company name to print or send.'],
-        ['/warranty-card-maker', 'Warranty card maker', 'Photograph the serial numbers. Hand the customer a proper warranty card.'],
-        ['/load-extension-application', 'Load extension application', 'Fill the details once and print the application for the DISCO.'],
-        ['/inverter-error-codes', 'Inverter error helper', 'Photograph the error on the screen. Get what it means and what to check first.'],
-        ['/solar-price-list-reader', 'Price list reader', 'Photograph a supplier rate list. It becomes a table in rupees per watt.'],
+        ['solar-setup-checker', 'Setup checker', 'Check panels, inverter and battery against each other before you connect anything.'],
+        ['electricity-bill-checker', 'Bill checker', 'Read a customer bill, check the sums and get a correction letter if something is wrong.'],
+        ['solar-quotation-maker', 'Quotation', 'Describe the job in your own words and get a clean quotation with your company name.'],
+        ['warranty-card-maker', 'Warranty card', 'Capture the serial numbers and hand the customer a proper warranty card.'],
+        ['load-extension-application', 'Load extension', 'A ready application to the electricity company for more load or a three phase connection.'],
+        ['inverter-error-codes', 'Inverter errors', 'What an error on the screen means and what is safe to check first.'],
+        ['solar-price-list-reader', 'Price list', 'Turn a supplier rate list photo into a table in rupees per watt.'],
     ];
     echo '<div class="grid g3">';
-    foreach ($t as [$u, $n, $d]) echo '<a class="card" href="' . h($u) . '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><h3>' . h($n) . '</h3><p class="muted">' . h($d) . '</p></a>';
-    echo '</div><p class="muted" style="margin-top:1rem">Each tool opens in a new tab. Photos are read by an AI service and are not saved. Fixed formulas decide every pass, fail and total.</p>';
+    foreach ($t as [$s, $n, $d]) echo '<a class="card" href="' . ap_url('tools') . '?t=' . h($s) . '" style="text-decoration:none;color:inherit"><h3>' . h($n) . '</h3><p class="muted">' . h($d) . '</p></a>';
+    echo '</div>';
 }
 
 function ap_views(): array {
@@ -51,7 +58,7 @@ function ap_views(): array {
         'battery' => ['title' => 'Battery follow-up', 'sub' => 'Past customers who agreed to hear from you.', 'render' => 'ap_v_battery'],
         'files' => ['title' => 'Net billing files', 'sub' => 'Where each DISCO file stands.', 'render' => 'ap_v_files'],
         'aftersales' => ['title' => 'After-sales', 'sub' => 'Warranty register, care reminders and faults.', 'render' => 'ap_v_after'],
-        'tools' => ['title' => 'AI tools', 'sub' => 'Seven jobs your team does by hand, done from a photo or a few words.', 'render' => 'ap_v_tools'],
+        'tools' => ['title' => 'Workbench', 'sub' => 'The everyday jobs of an install, in one place. Pick one to start.', 'render' => 'ap_v_tools'],
         'reports' => ['title' => 'Reports', 'sub' => 'The evening report, and your data as files.', 'render' => 'ap_v_reports'],
         'settings' => ['title' => 'Settings', 'sub' => 'Your rates, wording, team and connections.', 'render' => 'ap_v_settings'],
         'more' => ['title' => 'More', 'sub' => '', 'render' => 'ap_v_more'],

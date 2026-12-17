@@ -253,13 +253,14 @@ function ap_shell_paused(array $me): void {
 }
 
 function ap_nav_items(): array {
-    return [['today', 'Your day', 'today'], ['enquiries', 'Customers', 'board'], ['tools', 'AI tools', 'wrench'], ['reports', 'Reports', 'report'], ['settings', 'Settings', 'gear']];
+    return [['today', 'Your day', 'today'], ['enquiries', 'Customers', 'board'], ['tools', 'Workbench', 'wrench'], ['reports', 'Reports', 'report'], ['settings', 'Settings', 'gear']];
 }
 function ap_family(string $view): string {
     if (in_array($view, ['enquiries', 'enquiry', 'chats', 'quotes', 'quote', 'battery', 'files', 'aftersales'], true)) return 'enquiries';
     return $view === 'more' ? 'today' : $view;
 }
 function ap_subtabs(string $view): string {
+    if ($view === 'tools') return ap_tool_tabs();
     if (ap_family($view) !== 'enquiries') return '';
     $t = [['enquiries', 'Customers', ['enquiries', 'enquiry']], ['chats', 'Conversations', ['chats']], ['quotes', 'Quotes', ['quotes', 'quote']], ['battery', 'Battery follow-up', ['battery']], ['files', 'Net billing files', ['files']], ['aftersales', 'After-sales', ['aftersales']]];
     $o = '<nav class="subtabs" aria-label="Sections">';
@@ -314,4 +315,17 @@ function ap_ago(string $utc): string {
     $d = time() - strtotime($utc . ' UTC');
     if ($d < 90) return 'just now'; if ($d < 3600) return (int) ($d / 60) . ' min ago'; if ($d < 86400) return (int) ($d / 3600) . ' h ago';
     return (int) ($d / 86400) . ' d ago';
+}
+
+function ap_tools_list(): array {
+    return [
+        'solar-setup-checker' => 'Setup checker', 'electricity-bill-checker' => 'Bill checker', 'solar-quotation-maker' => 'Quotation',
+        'warranty-card-maker' => 'Warranty card', 'load-extension-application' => 'Load extension', 'inverter-error-codes' => 'Inverter errors', 'solar-price-list-reader' => 'Price list',
+    ];
+}
+function ap_tool_tabs(): string {
+    $cur = (string) ($_GET['t'] ?? '');
+    $o = '<nav class="subtabs" aria-label="Workbench">';
+    foreach (ap_tools_list() as $slug => $label) $o .= '<a href="' . ap_url('tools') . '?t=' . h($slug) . '"' . ($cur === $slug ? ' class="on" aria-current="page"' : '') . '>' . h($label) . '</a>';
+    return $o . '</nav>';
 }

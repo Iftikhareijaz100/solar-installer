@@ -111,7 +111,12 @@ const year = new Date().getFullYear();
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={og} />
     <script type="application/ld+json" set:html={JSON.stringify(ld.length === 1 ? ld[0] : ld)} />
-    <script is:inline>document.documentElement.classList.add('js')</script>
+    <script is:inline>document.documentElement.classList.add('js');
+    try { if (window.self !== window.top && /[?&]embed=1/.test(location.search)) {
+      document.documentElement.classList.add('embed');
+      var send = function () { parent.postMessage({ srEmbed: 1, h: Math.ceil(document.documentElement.scrollHeight) }, location.origin); };
+      addEventListener('load', function () { send(); if (window.ResizeObserver) new ResizeObserver(send).observe(document.body); setInterval(send, 700); });
+    } } catch (e) {}</script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -212,6 +217,11 @@ const year = new Date().getFullYear();
 </html>
 
 <style is:global>
+  html.embed .site-head, html.embed .site-foot, html.embed .mobile-cta, html.embed .tool-top .crumbs, html.embed .tp .lead, html.embed .tp .more, html.embed .tp > .sec, html.embed .tp > section.wrap { display: none !important; }
+  html.embed .tp { padding-top: 0 !important; background: transparent !important; }
+  html.embed body { background: transparent !important; }
+  html.embed .tp .tool-top { padding-top: 0.5rem !important; }
+
   .site-head {
     position: fixed; top: 0; left: 0; right: 0; z-index: 60; color: var(--ink);
     background: rgba(255, 253, 248, 0.97);
