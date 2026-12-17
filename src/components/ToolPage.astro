@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import '../styles/tools.css';
 import { SITE, wa } from '../site.js';
 import { FREE_TOOLS, FREE_STAGES, freeToolBySlug } from '../free-tools.js';
+import { ICONS } from '../scripts/icons.js';
+const HERO_ICON = { 'solar-setup-checker': 'panel', 'electricity-bill-checker': 'receipt', 'solar-quotation-maker': 'doc', 'warranty-card-maker': 'shield', 'load-extension-application': 'bolt', 'inverter-error-codes': 'terminal', 'solar-price-list-reader': 'tag' };
 
 const { slug, title, metaTitle, description, lede, steps, faqs, waText } = Astro.props;
 const tool = freeToolBySlug(slug);
@@ -24,9 +26,15 @@ const others = [...FREE_TOOLS.filter((t) => t.slug !== slug && t.stage === tool.
   <div class="tp">
   <div class="tool-hero"><div class="wrap tool-top">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/free-tools">Free tools</a> <span aria-hidden="true">/</span> <span aria-current="page">{tool.name}</span></nav>
-    <span class="chip">{stageName}</span>
-    <h1>{title}</h1>
-    <p class="lede">{lede}</p>
+    <div class="hero-row">
+      <span class="hero-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={ICONS[HERO_ICON[slug] || 'doc']}/></svg></span>
+      <div class="hero-text">
+        <span class="chip">{stageName}</span>
+        <h1>{title}</h1>
+        <p class="lede">{lede}</p>
+      </div>
+    </div>
+    <ol class="hero-steps" aria-label="How it works">{steps.map(([h]) => <li>{h}</li>)}</ol>
   </div></div>
   <div class="wrap">
     <noscript><p class="msg warn">This tool needs JavaScript. Turn it on in your browser and reload the page.</p></noscript>

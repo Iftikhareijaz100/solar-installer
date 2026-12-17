@@ -1,3 +1,4 @@
+import { svg, iconFor } from './icons.js';
 // Small shared helpers for the tools. Text from the AI or from the visitor is only ever added as text, never as HTML.
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -27,6 +28,7 @@ export function busy(btn, on, label) {
   else if (btn.dataset.label) btn.textContent = btn.dataset.label;
   btn.classList.toggle('busy', on);
   btn.disabled = on;
+  btn.closest('.panel')?.classList.toggle('reading', on);
 }
 
 export function store(key, value) {
@@ -167,3 +169,77 @@ export function stepCards(root = document) {
   });
 }
 if (typeof document !== 'undefined') { const go = () => stepCards(); document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go(); }
+
+
+// ---------- polish: icons, units, hints, counts, reveals (display only, never changes a value or a calculation)
+const TIPS = {
+  p_voc: 'Open-circuit voltage: the highest the panel gives with nothing connected. Printed on the panel label.',
+  p_vmp: 'Voltage at maximum power. Printed on the panel label.',
+  p_isc: 'Short-circuit current. Printed on the panel label.',
+  p_imp: 'Current at maximum power. Printed on the panel label.',
+  p_watt: 'Rated power of one panel.',
+  p_maxsys: 'The highest system voltage the panel is certified for.',
+  p_coeff: 'How much Voc rises as it gets colder. It is on the datasheet. Many panels are about 0.25 to 0.30.',
+  i_maxdc: 'The highest DC voltage the inverter can take. Never go above it, even on the coldest morning.',
+  i_mpptmin: 'The bottom of the voltage range where the inverter tracks the panels.',
+  i_mpptmax: 'The top of the voltage range where the inverter tracks the panels.',
+  i_maxisc: 'The largest short-circuit current one MPPT input is built for.',
+  i_maximp: 'The largest working current one MPPT input can use.',
+  i_maxpv: 'The most panel power the inverter accepts in total.',
+  i_battmin: 'Lowest battery voltage the inverter works with.',
+  i_battmax: 'Highest battery voltage the inverter works with.',
+  i_maxcharge: 'The most charging current the inverter can give the battery.',
+  b_volt: 'Nominal voltage of the battery bank.',
+  b_maxcharge: 'The most charging current the battery maker allows.',
+  b_chargev: 'The charging voltage the battery maker recommends.',
+  series: 'How many panels are wired one after another in a single string.',
+  strings: 'How many strings are joined side by side on one MPPT input.',
+  mppts: 'How many MPPT inputs of the inverter you are using.',
+  tmin: 'The coldest morning at the site. 0 °C suits most of the plains.',
+};
+function decorate(root = document) {
+  // heading icons
+  root.querySelectorAll('.panel .group > h2, .panel .group > h3, .panel fieldset.group > legend, .panel details > summary').forEach((hd) => {
+    if (hd.querySelector('.gi')) return;
+    const i = document.createElement('span'); i.className = 'gi'; i.setAttribute('aria-hidden', 'true'); i.innerHTML = svg(iconFor(hd.textContent), 18);
+    hd.prepend(i);
+  });
+  // units go inside the box, the label stays short
+  root.querySelectorAll('.panel .field').forEach((f) => {
+    if (f.dataset.pl) return; f.dataset.pl = '1';
+    const input = f.querySelector(':scope > input:not([type=checkbox]):not([type=date]):not([type=hidden])');
+    const lab = f.querySelector(':scope > span');
+    if (!lab) return;
+    const m = lab.textContent.match(/^(.*?)\s*\(([^()]{1,8})\)\s*$/);
+    if (m && input) {
+      lab.textContent = m[1];
+      const w = document.createElement('div'); w.className = 'inp';
+      input.replaceWith(w); w.append(input);
+      const u = document.createElement('em'); u.className = 'u'; u.textContent = m[2]; w.append(u);
+    }
+    const tip = input && TIPS[input.name];
+    if (tip) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tip'; b.dataset.tip = tip; b.setAttribute('aria-label', 'What is this? ' + tip); b.innerHTML = svg('info', 15);
+      lab.append(b);
+    }
+  });
+}
+function countUp(el) {
+  const m = el.textContent.trim().match(/^(-?\d[\d,]*(?:\.\d+)?)(.*)$/);
+  if (!m || / to /.test(el.textContent)) return;
+  const end = parseFloat(m[1].replace(/,/g, '')); const dec = (m[1].split('.')[1] || '').length; const rest = m[2];
+  if (!isFinite(end) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const t0 = performance.now(), dur = 700;
+  const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = (end * e).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + rest; if (k < 1) requestAnimationFrame(step); else el.textContent = m[1] + rest; };
+  requestAnimationFrame(step);
+}
+function watch() {
+  const out = document.querySelectorAll('[data-result]');
+  out.forEach((o) => new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) n.querySelectorAll?.('.specs dd').forEach(countUp); if (!o.querySelector('.plate')) return; }).observe(o, { childList: true }));
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
+  document.querySelectorAll('.tp .how, .tp .more li, .tp .lead, .tp .faq details').forEach((el) => { if (io) { el.classList.add('rv'); io.observe(el); } });
+}
+if (typeof document !== 'undefined') {
+  const go = () => { decorate(); watch(); };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
+}
