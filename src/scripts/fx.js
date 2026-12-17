@@ -8,7 +8,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;
 
 // Smooth scroll
-if (!reduced) {
+if (!reduced && !document.querySelector('.tp') && !root.classList.contains('embed')) {
   const y0 = window.scrollY;
   const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.95, anchors: false });
   if (y0 > 0) { lenis.scrollTo(y0, { immediate: true, force: true }); window.scrollTo(0, y0); }

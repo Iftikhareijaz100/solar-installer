@@ -144,3 +144,26 @@ export function printDoc(...nodes) {
   addEventListener('afterprint', () => { document.body.classList.remove('printing'); root.remove(); }, { once: true });
   setTimeout(() => window.print(), 50);
 }
+
+
+// Long forms: fold-able step blocks with a "filled" counter (display only, never changes any value)
+export function stepCards(root = document) {
+  root.querySelectorAll('.panel fieldset.group').forEach((fs) => {
+    const lg = fs.querySelector(':scope > legend');
+    if (!lg || lg.dataset.sc) return;
+    lg.dataset.sc = '1'; lg.tabIndex = 0; lg.setAttribute('role', 'button');
+    const cnt = document.createElement('span'); cnt.className = 'cnt';
+    const tg = document.createElement('span'); tg.className = 'tg'; tg.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    lg.append(cnt, tg);
+    const fields = () => [...fs.querySelectorAll('input:not([type=checkbox]):not([type=hidden]), select')];
+    const upd = () => { const f = fields(); if (!f.length) { cnt.remove(); return; } const n = f.filter((i) => String(i.value).trim() !== '').length; cnt.textContent = n + ' of ' + f.length; cnt.classList.toggle('full', n === f.length); };
+    const toggle = () => { const s = fs.classList.toggle('shut'); lg.setAttribute('aria-expanded', String(!s)); };
+    lg.setAttribute('aria-expanded', 'true');
+    lg.addEventListener('click', toggle);
+    lg.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    fs.addEventListener('input', upd); fs.addEventListener('change', upd);
+    new MutationObserver(upd).observe(fs, { attributes: true, subtree: true, attributeFilter: ['value'] });
+    upd(); setInterval(upd, 1200);
+  });
+}
+if (typeof document !== 'undefined') { const go = () => stepCards(); document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go(); }
