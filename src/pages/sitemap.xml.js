@@ -1,13 +1,10 @@
 import { SITE, TOOLS } from '../site.js';
-import { FREE_TOOLS } from '../free-tools.js';
 
 export function GET() {
   const pages = [
     ['/', '1.0', 'weekly'],
     ...TOOLS.map((t) => [`/${t.slug}`, '0.8', 'monthly']),
     ['/tools', '0.9', 'monthly'],
-    ['/free-tools', '0.9', 'monthly'],
-    ...FREE_TOOLS.map((t) => [`/${t.slug}`, '0.8', 'monthly']),
     ['/how-it-works', '0.8', 'monthly'],
     ['/pricing', '0.8', 'monthly'],
     ['/trial', '0.8', 'monthly'],
