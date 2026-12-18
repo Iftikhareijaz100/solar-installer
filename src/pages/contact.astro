@@ -5,7 +5,7 @@ import ContactForm from '../components/ContactForm.astro';
 import Icon from '../components/Icons.astro';
 import { wa, SITE } from '../site.js';
 ---
-<Base title="Contact us on WhatsApp" description="Message SolarRequests on WhatsApp 0315 2552692 or request a free setup call. A person replies, not a sales script." path="/contact">
+<Base title="Contact Us: Free Setup Call on WhatsApp" description="Message SolarRequests on WhatsApp 0315 2552692 or request a free 20-minute setup call for your solar company. A person replies, not a sales script." path="/contact" ogImage="/og/contact.jpg" crumb="Contact">
   <PageHero kicker="Contact" title="Talk to a person." lede="WhatsApp is quickest. Or send the form, and we message you to fix a 20-minute call about your office work." crumbs={[{ href: '/', label: 'Home' }, { label: 'Contact' }]}>
     <a class="wa-card" href={wa()} target="_blank" rel="noopener">
       <span class="wa-ico"><Icon name="chat" width="26" height="26" /></span>

@@ -1,6 +1,9 @@
 ---
 title: "Net billing rules 2026 in Pakistan: what changed for solar installers"
 description: "A plain guide to NEPRA's Prosumer Regulations 2026: net billing, the buyback rate, five-year agreements, sizing at sanctioned load, and what stays the same for customers who signed before 9 February 2026."
+seoTitle: "Net Billing Rules 2026 in Pakistan Explained for Solar Installers"
+seoDescription: "NEPRA Prosumer Regulations 2026 in plain words: net billing, the buyback rate, five-year agreements, the sanctioned-load cap and who keeps net metering."
+keywords: "net billing Pakistan 2026, NEPRA prosumer regulations 2026, net metering Pakistan, solar buyback rate, sanctioned load solar"
 date: "2026-12-18"
 updated: "2026-12-18"
 category: "Rules and news"

@@ -7,12 +7,12 @@ import { SITE, wa } from '../../site.js';
 const [featured, ...rest] = POSTS;
 const counts = Object.fromEntries(CATEGORIES.map((c) => [c, POSTS.filter((p) => p.category === c).length]));
 const schema = [
-  { '@context': 'https://schema.org', '@type': 'Blog', name: 'SolarRequests blog', url: `${SITE.url}/blog`, description: 'Guides and news for solar installation companies in Pakistan.', inLanguage: 'en-PK',
+  { '@context': 'https://schema.org', '@type': 'Blog', '@id': `${SITE.url}/blog#blog`, publisher: { '@id': `${SITE.url}/#organization` }, name: 'SolarRequests blog', url: `${SITE.url}/blog`, description: 'Guides and news for solar installation companies in Pakistan.', inLanguage: 'en-PK',
     blogPost: POSTS.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: `${SITE.url}/blog/${p.slug}`, datePublished: p.date, dateModified: p.updated || p.date })) },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' }, { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE.url}/blog` }] },
 ];
 ---
-<Base title="Solar installer blog: rules, guides and news for Pakistan" description="Plain guides and up-to-date news for solar installation companies in Pakistan: net billing rules, string sizing, reading electricity bills, quotations and running the business." path="/blog" schema={schema}>
+<Base title="Solar Installer Guides and News for Pakistan" description="Plain guides and dated news for solar installers in Pakistan: net billing rules, string sizing, reading electricity bills and better quotations." path="/blog" ogImage="/og/blog.jpg" schema={schema}>
   <section class="bh">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Blog</span></nav>

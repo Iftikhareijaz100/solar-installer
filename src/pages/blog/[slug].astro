@@ -13,13 +13,17 @@ const post = POSTS.find((p) => p.slug === slug);
 const { Content } = post;
 const url = `${SITE.url}/blog/${slug}`;
 const related = [...POSTS.filter((p) => p.slug !== slug && p.category === post.category), ...POSTS.filter((p) => p.slug !== slug && p.category !== post.category)].slice(0, 3);
+const words = post.wordCount;
 const schema = [
   {
-    '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.description, url, mainEntityOfPage: url,
-    datePublished: post.date, dateModified: post.updated || post.date, inLanguage: 'en-PK', articleSection: post.category,
-    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
-    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url, logo: { '@type': 'ImageObject', url: `${SITE.url}/icon-512.png` } },
-    image: `${SITE.url}/og.png`,
+    '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': `${url}#article`, headline: post.seoTitle || post.title, name: post.title, description: post.seoDescription || post.description, url, mainEntityOfPage: url,
+    datePublished: `${post.date}T09:00:00+05:00`, dateModified: `${post.updated || post.date}T09:00:00+05:00`, inLanguage: 'en-PK', articleSection: post.category,
+    keywords: post.keywords, wordCount: words, isAccessibleForFree: true,
+    author: { '@type': 'Organization', '@id': `${SITE.url}/#organization`, name: 'SolarRequests editorial team', url: `${SITE.url}/about` },
+    publisher: { '@id': `${SITE.url}/#organization` },
+    image: { '@type': 'ImageObject', url: `${SITE.url}/og/blog-${slug}.jpg`, width: 1200, height: 630 },
+    ...(post.sources?.length ? { citation: post.sources.map(([t, u]) => ({ '@type': 'CreativeWork', name: t, url: u })) } : {}),
+    isPartOf: { '@type': 'Blog', '@id': `${SITE.url}/blog#blog`, name: 'SolarRequests blog' },
   },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' },
@@ -29,7 +33,7 @@ const schema = [
 ];
 const share = wa(`${post.title} ${url}`);
 ---
-<Base title={post.title} description={post.description} path={`/blog/${slug}`} schema={schema}>
+<Base title={post.title} fullTitle={post.seoTitle} description={post.seoDescription || post.description} path={`/blog/${slug}`} schema={schema} ogImage={`/og/blog-${slug}.jpg`} ogAlt={post.title} article={{ published: `${post.date}T09:00:00+05:00`, modified: `${post.updated || post.date}T09:00:00+05:00`, section: post.category }}>
   <i class="rprog" data-rprog aria-hidden="true"></i>
   <article class="art">
     <header class="ah">
@@ -38,7 +42,7 @@ const share = wa(`${post.title} ${url}`);
         <h1>{post.title}</h1>
         <p class="ad">{post.description}</p>
         <p class="am">
-          <span><Icon name="user" width="16" height="16" />SolarRequests team</span>
+          <span><Icon name="user" width="16" height="16" />By the <a href="/about#editorial">SolarRequests editorial team</a></span>
           <span>Published <time datetime={post.date}>{fmtDate(post.date)}</time></span>
           {post.updated && post.updated !== post.date && <span>Updated <time datetime={post.updated}>{fmtDate(post.updated)}</time></span>}
           <span>{post.minutes} min read</span>
@@ -143,6 +147,7 @@ const share = wa(`${post.title} ${url}`);
   .ad { font-size: var(--s1); color: var(--ink-2); max-width: 62ch; line-height: 1.5; }
   .am { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; font-size: .88rem; color: var(--ink-3); }
   .am span { display: inline-flex; align-items: center; gap: .35rem; }
+  .am a { color: var(--ink-2); }
   .acover { margin-top: .8rem; max-width: 980px; animation: rise 1s var(--ease) .1s both; }
   .acover :global(.cover) { aspect-ratio: 21 / 8; border-radius: 22px; }
 

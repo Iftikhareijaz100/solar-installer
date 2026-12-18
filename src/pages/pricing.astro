@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icons.astro';
-import { wa, TRIAL_URL } from '../site.js';
+import { wa, TRIAL_URL, SITE } from '../site.js';
 
 const plans = [
   {
@@ -40,8 +40,19 @@ const faq = [
   ['Is there a contract?', 'No. You can stop at any time and ask us to delete your data. Read the plain-language terms on the terms page.'],
   ['What else will I pay for?', 'Nothing hidden. If a job ever needs an outside service with its own cost, you see the amount in writing before it is switched on.'],
 ];
+const schema = [
+  {
+    '@context': 'https://schema.org', '@type': 'Service', name: 'Back office service for solar installation companies',
+    serviceType: 'Business process automation for solar installers', provider: { '@id': `${SITE.url}/#organization` }, areaServed: { '@type': 'Country', name: 'Pakistan' }, url: `${SITE.url}/pricing`,
+    hasOfferCatalog: { '@type': 'OfferCatalog', name: 'SolarRequests plans', itemListElement: plans.map((p) => ({
+      '@type': 'Offer', name: p.name, description: `${p.line} Includes: ${p.items.join('; ')}.`,
+      ...(p.name === 'Free trial' ? { price: '0', priceCurrency: 'PKR', eligibleDuration: { '@type': 'QuantitativeValue', value: 14, unitCode: 'DAY' } } : {}),
+    })) },
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
 ---
-<Base title="Pricing and free trial" description="Fourteen days free on your real customers. Then a written price in rupees before you pay anything. No card and no contract." path="/pricing">
+<Base title="Pricing: 14-Day Free Trial, Price in Rupees" description="Try SolarRequests free for 14 days on your real customers. Then one written price in rupees before you pay anything. No card and no contract." path="/pricing" ogImage="/og/pricing.jpg" crumb="Pricing" schema={schema}>
   <PageHero kicker="Pricing" title="Free first. Then the price in writing." lede="Fourteen days on your real customers. If you want to continue, you get the price in rupees, in writing, before you pay anything." crumbs={[{ href: '/', label: 'Home' }, { label: 'Pricing' }]} />
 
   <section class="band plans">

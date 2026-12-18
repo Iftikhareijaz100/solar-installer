@@ -10,6 +10,7 @@ export const POSTS = Object.entries(files)
     return {
       slug,
       ...f,
+      wordCount: words(m.rawContent?.()),
       minutes: Math.max(2, Math.round(words(m.rawContent?.()) / 200)),
       Content: m.Content,
       headings: m.getHeadings ? m.getHeadings().filter((h) => h.depth === 2) : [],

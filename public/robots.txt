@@ -1,5 +1,8 @@
+# SolarRequests: every search engine and AI assistant is welcome to read the public site.
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /app
+Disallow: /admin
 
 Sitemap: https://solarrequests.com/sitemap.xml

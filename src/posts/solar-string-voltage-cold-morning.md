@@ -1,6 +1,9 @@
 ---
 title: "How to check a solar string's voltage on a cold morning"
 description: "The simple calculation every installer should do before connecting a string: cold-morning Voc, the MPPT window and the current limit. With a worked example and Pakistani winter conditions."
+seoTitle: "Solar String Voltage Calculation for Cold Mornings, With Example"
+seoDescription: "Work out a solar string’s cold-morning Voc, check it against the inverter limit, the MPPT window and the current. Worked example for Pakistani sites."
+keywords: "solar string voltage calculator, Voc temperature coefficient, panels in series calculation, inverter max DC voltage, MPPT range"
 date: "2026-12-18"
 updated: "2026-12-18"
 category: "Installer guides"

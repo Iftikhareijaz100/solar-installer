@@ -1,0 +1,33 @@
+# SolarRequests
+
+> SolarRequests sets up and runs the daily office work of solar installation companies in Pakistan: quotations in the company's name, customer records filled in from electricity bill photos, daily follow-up lists, net metering file tracking, warranty and after-sales records, and an evening report for the owner. It is a done-for-you service: one 20-minute setup call, a 14-day free trial on real customers, then a written price in Pakistani rupees. A person on the client's team approves every price. Contact: WhatsApp +92 315 2552692.
+
+Key facts:
+- Who it is for: solar installers and EPC companies in Pakistan, of any size.
+- Where: all of Pakistan, all electricity companies (LESCO, K-Electric, IESCO, FESCO, GEPCO, MEPCO, PESCO, HESCO, SEPCO, QESCO, TESCO).
+- Price: free 14-day trial, no card, no contract. After that, a written price in rupees that depends on which jobs are handed over and the number of customers. See /pricing.md.
+- Free tools: five checks for installers (solar string voltage check, electricity bill check, quotation in a minute, inverter error meaning, load extension letter), free in an account. The string voltage calculator works on /free-checks without sign-up.
+- Limits: SolarRequests never promises savings, payback or approval dates, never sends a price without the client's approval, never messages people who did not contact the client, and never asks for electricity company portal passwords.
+- Language: English site; answers for customers can be in English or Urdu.
+
+## Main pages
+
+- [Home](https://solarrequests.com/): what SolarRequests does, how it starts, free checks, promises, price, questions and the contact form
+- [Free checks](https://solarrequests.com/free-checks): five free checks for solar installers and a string voltage calculator with the formula
+- [Pricing](https://solarrequests.com/pricing): free trial, Starter, Growth and custom work plans
+- [Contact](https://solarrequests.com/contact): request a free setup call or message on WhatsApp
+- [About and editorial policy](https://solarrequests.com/about): who we are and how guides are written and checked
+- [Our limits](https://solarrequests.com/limits): what SolarRequests will never do
+
+## Guides
+
+- [Net billing rules 2026 in Pakistan](https://solarrequests.com/blog/net-billing-rules-2026-pakistan): NEPRA Prosumer Regulations 2026, net billing, buyback rate, five-year agreements, sanctioned-load cap, who keeps net metering
+- [Solar string voltage on a cold morning](https://solarrequests.com/blog/solar-string-voltage-cold-morning): formula and worked example for cold-morning Voc, MPPT window and current limits
+- [Reading a Pakistani electricity bill for solar](https://solarrequests.com/blog/read-electricity-bill-for-solar): sanctioned load, phase, tariff, usage history and checking the bill adds up
+- [Solar quotation checklist](https://solarrequests.com/blog/solar-quotation-checklist): eight things every solar quotation should include
+
+## Optional
+
+- [Blog](https://solarrequests.com/blog): all guides and news
+- [RSS feed](https://solarrequests.com/rss.xml)
+- [Privacy](https://solarrequests.com/privacy) and [Terms](https://solarrequests.com/terms)

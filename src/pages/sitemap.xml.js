@@ -9,6 +9,7 @@ export function GET() {
     ['/blog', '0.9', 'weekly'],
     ...POSTS.map((p) => [`/blog/${p.slug}`, '0.7', 'monthly', p.updated || p.date]),
     ['/contact', '0.7', 'yearly'],
+    ['/about', '0.6', 'yearly'],
     ['/limits', '0.5', 'yearly'],
     ['/privacy', '0.3', 'yearly'],
     ['/terms', '0.3', 'yearly'],

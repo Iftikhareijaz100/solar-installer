@@ -6,6 +6,7 @@ import Service from '../components/Service.astro';
 import Starts from '../components/Starts.astro';
 import Helpers from '../components/Helpers.astro';
 import Kinetic from '../components/Kinetic.astro';
+import LatestPosts from '../components/LatestPosts.astro';
 import Faq from '../components/Faq.astro';
 import ContactForm from '../components/ContactForm.astro';
 import Icon from '../components/Icons.astro';
@@ -35,10 +36,13 @@ const schema = [
     '@context': 'https://schema.org',
     '@type': 'Service',
     name: 'Done-for-you office work for solar installation companies',
-    provider: { '@type': 'Organization', name: SITE.name, url: SITE.url, telephone: '+92 315 2552692' },
+    description: 'Quotations in your company name, customer records from electricity bill photos, daily follow-up lists, net metering file tracking, warranty records and an evening owner report, set up and run for solar companies in Pakistan.',
+    provider: { '@id': `${SITE.url}/#organization` },
     areaServed: { '@type': 'Country', name: 'Pakistan' },
     serviceType: 'Back-office work for solar installers',
     audience: { '@type': 'BusinessAudience', audienceType: 'Solar installation companies' },
+    offers: { '@type': 'Offer', name: '14-day free trial', price: '0', priceCurrency: 'PKR', url: `${SITE.url}/pricing` },
+    hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Office jobs we take over', itemListElement: ['Quotations in your company name', 'Customer records from electricity bill photos', 'Daily follow-up lists', 'Net metering file tracking', 'Warranty and after-sales records', 'Evening report for the owner'].map((n) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: n } })) },
   },
   {
     '@context': 'https://schema.org',
@@ -49,9 +53,11 @@ const schema = [
 const needs = ['Quotations', 'Customer records', 'Follow-ups', 'Net metering files', 'Warranty and after-sales', 'The free checks', 'Not sure yet'];
 ---
 <Base
-  title="Office Work Done for Solar Companies in Pakistan | SolarRequests"
-  description="We set up and run the daily office work of solar installation companies in Pakistan: quotations, customer records, follow-ups, net metering files and warranty dates. Free for 14 days, no card."
+  title="Back Office Service for Solar Companies in Pakistan | SolarRequests"
+  description="We set up and run the office work of solar companies in Pakistan: quotations, customer records, follow-ups and net metering files. Free for 14 days."
   path="/"
+  ogImage="/og/home.jpg"
+  ogAlt="SolarRequests: your office work, done for you. Back office for solar companies in Pakistan."
   schema={schema}
 >
   <Hero />
@@ -93,6 +99,8 @@ const needs = ['Quotations', 'Customer records', 'Follow-ups', 'Net metering fil
       </div>
     </div>
   </section>
+
+  <LatestPosts />
 
   <Faq items={faq} id="faq" title="Questions owners ask us." />
 

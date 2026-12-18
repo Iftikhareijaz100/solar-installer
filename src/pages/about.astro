@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icons.astro';
+import { wa, SITE } from '../site.js';
+
+const facts = [
+  ['What we do', 'We set up and run the daily office work of solar installation companies: quotations, customer records from bill photos, follow-up lists, net metering file tracking, warranty records and an evening report for the owner.'],
+  ['Who it is for', 'Solar installers and EPC companies in Pakistan, from a two-person shop to a team with several site crews.'],
+  ['Where we work', 'Across Pakistan, with every electricity company: LESCO, K-Electric, IESCO, FESCO, GEPCO, MEPCO, PESCO, HESCO, SEPCO, QESCO and TESCO.'],
+  ['How you reach us', `WhatsApp ${SITE.phoneDisplay}. A person replies, not a bot.`],
+];
+const rules = [
+  ['Plain words', 'We write for busy installers and owners. No jargon when a simple word works.'],
+  ['Dated and sourced', 'Every article shows when it was published and last updated. Rules and rates link to their source: NEPRA, the electricity company or a named news report.'],
+  ['Checked before publishing', 'Calculations are worked through with real numbers, and rule changes are checked against at least two sources before we write about them.'],
+  ['Corrected when things change', 'When a rule, rate or form changes, we update the article and its date. If you spot something out of date, tell us on WhatsApp and we will fix it.'],
+  ['No promises we cannot keep', 'We never state savings, payback periods or approval dates as facts, because they depend on things nobody controls.'],
+  ['Not legal or electrical advice', 'Our guides explain how things usually work. For a specific case, check with NEPRA, the electricity company, the maker’s manual or a qualified engineer.'],
+];
+---
+<Base title="About SolarRequests and How We Write" description="Who SolarRequests is, what we do for solar companies in Pakistan, and the editorial rules behind our guides: dated, sourced, checked and corrected." path="/about" ogImage="/og/home.jpg" crumb="About">
+  <PageHero kicker="About us" title="A small team that takes the office work off solar companies." lede="SolarRequests began with one observation: solar companies in Pakistan rarely lose jobs on the roof. They lose them in the office, in a missed call back, an old rate or a missing paper." crumbs={[{ href: '/', label: 'Home' }, { label: 'About' }]} />
+
+  <section class="band ab">
+    <div class="wrap">
+      <dl class="facts">
+        {facts.map(([k, v], i) => <div data-reveal style={`--d:${i % 2}`}><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      <div class="honest">
+        <h2>What we are honest about</h2>
+        <p>We are new. We set every company up by hand, and we would rather tell you something cannot be done than promise it. Our <a href="/limits">limits page</a> lists what we will never do, and our <a href="/privacy">privacy page</a> explains what happens to your data.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band ed" id="editorial" aria-labelledby="ed-h">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Editorial policy</p>
+        <h2 id="ed-h">How we write and check our guides.</h2>
+        <p>Our <a href="/blog">blog</a> is written by the SolarRequests editorial team for installers in Pakistan. These are the rules every article follows.</p>
+      </div>
+      <ul class="er">
+        {rules.map(([t, d], i) => <li data-reveal style={`--d:${i % 3}`}><Icon name="check" width="20" height="20" /><div><h3>{t}</h3><p>{d}</p></div></li>)}
+      </ul>
+      <p class="ed-cta"><a class="btn btn-wa" href={wa('Hi SolarRequests, I think something in one of your articles needs updating: ')} target="_blank" rel="noopener"><Icon name="chat" />Report something out of date</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ab { background: var(--day); }
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0; }
+  .facts > div { padding: 1.4rem 1.5rem; border-radius: 20px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  .facts dt { font: 700 var(--s1)/1.2 var(--fd); margin-bottom: .5rem; }
+  .facts dd { margin: 0; color: var(--ink-2); line-height: 1.6; }
+  .honest { margin-top: 1.6rem; padding: clamp(1.4rem, 1rem + 1vw, 2rem); border-radius: 22px; background: var(--night); color: var(--t-d1); }
+  .honest h2 { font-size: var(--s2); margin-bottom: .6rem; }
+  .honest p { color: var(--t-d2); max-width: 70ch; line-height: 1.6; }
+  .honest a { color: #fff; }
+  .ed { background: #fff; }
+  .ed .head a { color: var(--sun-ink); font-weight: 600; }
+  .er { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .er li { display: grid; grid-template-columns: 24px 1fr; gap: .8rem; padding: 1.3rem; border-radius: 18px; background: var(--day); box-shadow: inset 0 0 0 1px var(--line); }
+  .er svg { color: var(--sun); margin-top: 2px; }
+  .er h3 { font-size: var(--s0); margin-bottom: .3rem; }
+  .er p { color: var(--ink-2); font-size: .95rem; line-height: 1.55; }
+  .ed-cta { margin-top: 1.6rem; }
+  @media (max-width: 960px) { .er { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .facts, .er { grid-template-columns: 1fr; } }
+</style>

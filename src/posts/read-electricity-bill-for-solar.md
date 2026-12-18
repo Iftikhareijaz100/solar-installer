@@ -1,6 +1,9 @@
 ---
 title: "Reading a Pakistani electricity bill: the numbers a solar installer needs"
 description: "Which numbers on a LESCO, K-Electric, IESCO or other DISCO bill matter for a solar quotation, and how to spot a bill that does not add up."
+seoTitle: "How to Read a Pakistani Electricity Bill for Solar Sizing"
+seoDescription: "The numbers on a LESCO, K-Electric or IESCO bill that matter for solar: sanctioned load, phase, tariff, usage history, and checks that the bill adds up."
+keywords: "how to read electricity bill Pakistan, sanctioned load, LESCO bill, K-Electric bill, solar sizing from bill"
 date: "2026-12-18"
 updated: "2026-12-18"
 category: "Installer guides"

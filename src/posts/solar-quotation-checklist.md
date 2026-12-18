@@ -1,6 +1,9 @@
 ---
 title: "What a good solar quotation includes: a checklist for Pakistani installers"
 description: "Eight things every solar quotation should show, from validity dates and model names to warranty terms and what is not included, so customers trust it and compare fairly."
+seoTitle: "Solar Quotation Checklist: 8 Things Every Quote Needs"
+seoDescription: "What to put in a solar quotation in Pakistan: validity date, models, line items, warranty terms and exclusions, so customers trust it and compare fairly."
+keywords: "solar quotation format, solar quotation Pakistan, solar system quotation, solar installer quotation template"
 date: "2026-12-18"
 updated: "2026-12-18"
 category: "Running the business"
