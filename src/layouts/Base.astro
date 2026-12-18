@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import Icon from '../components/Icons.astro';
-import { SITE, wa, TOOLS, GROUPS, APP_URL, TRIAL_URL } from '../site.js';
+import { SITE, wa, TOOLS, APP_URL } from '../site.js';
 
 const {
   title,
@@ -29,17 +29,15 @@ const org = {
 const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, inLanguage: 'en-PK' };
 const ld = [org, site, ...schema];
 const nav = [
-  { href: '/tools', label: 'What we do' },
+  { href: '/#service', label: 'What we do', spy: 'service' },
+  { href: '/#how', label: 'How it works', spy: 'how' },
   { href: '/free-checks', label: 'Free checks' },
-  { href: '/how-it-works', label: 'How it works' },
   { href: '/pricing', label: 'Pricing' },
-  { href: '/rules', label: '2026 rules' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/blog', label: 'Blog' },
 ];
 const year = new Date().getFullYear();
-const JOBS = [...TOOLS.map((t) => [t.title, `/${t.slug}`]), ['Free checks for installers', '/free-checks']];
 const here = path.replace(/\/$/, '') || '/';
-const isOn = (h) => here === h || (h === '/tools' && TOOLS.some((t) => here === `/${t.slug}`));
+const isOn = (h) => !h.includes('#') && (here === h || here.startsWith(h + '/'));
 const callHref = here === '/' ? '#contact' : '/contact';
 ---
 <!doctype html>
@@ -89,6 +87,7 @@ const callHref = here === '/' ? '#contact' : '/contact';
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title="SolarRequests blog" href="/rss.xml" />
     {noindex ? <meta name="robots" content="noindex" /> : <meta name="robots" content="index,follow,max-image-preview:large" />}
     <meta name="theme-color" content="#fffdf8" />
     <meta name="facebook-domain-verification" content="6gmqb7kjlndkcw34bpv30odv0qbnmd" />
@@ -133,7 +132,7 @@ const callHref = here === '/' ? '#contact' : '/contact';
           </a>
           <nav class="nav-desktop" aria-label="Main" data-navd>
             <span class="nav-ink" aria-hidden="true" data-ink></span>
-            {nav.map((n, i) => <a href={n.href} style={`--i:${i}`} class={isOn(n.href) ? 'on' : undefined} aria-current={isOn(n.href) ? 'page' : undefined}>{n.label}</a>)}
+            {nav.map((n, i) => <a href={here === '/' && n.spy ? `#${n.spy}` : n.href} data-spy={n.spy} style={`--i:${i}`} class={isOn(n.href) ? 'on' : undefined} aria-current={isOn(n.href) ? 'page' : undefined}>{n.label}</a>)}
           </nav>
           <div class="head-actions">
             <a class="login" href={APP_URL}><Icon name="user" width="17" height="17" /><span>Owner login</span></a>
@@ -147,19 +146,20 @@ const callHref = here === '/' ? '#contact' : '/contact';
     </header>
     <div class="msheet" id="msheet" data-msheet hidden data-lenis-prevent>
       <nav aria-label="Mobile">
-        {nav.map((n, i) => <a href={n.href} style={`--i:${i}`} class={isOn(n.href) ? 'on' : undefined}>{n.label}<Icon name="arrow" width="20" height="20" /></a>)}
+        {nav.map((n, i) => <a href={here === '/' && n.spy ? `#${n.spy}` : n.href} style={`--i:${i}`} class={isOn(n.href) ? 'on' : undefined}>{n.label}<Icon name="arrow" width="20" height="20" /></a>)}
+        <a href={callHref} style={`--i:${nav.length}`} class={isOn('/contact') ? 'on' : undefined}>Contact<Icon name="arrow" width="20" height="20" /></a>
       </nav>
-      <div class="ms-jobs" style={`--i:${nav.length}`}>
+      <div class="ms-jobs" style={`--i:${nav.length + 1}`}>
         <p>What we take over</p>
-        <ul>{TOOLS.map((t) => <li><a href={`/${t.slug}`}>{t.short}</a></li>)}</ul>
+        <ul>{TOOLS.map((t) => <li><a href={here === '/' ? '#service' : '/#service'}>{t.short}</a></li>)}</ul>
       </div>
-      <div class="ms-btns" style={`--i:${nav.length + 1}`}>
+      <div class="ms-btns" style={`--i:${nav.length + 2}`}>
         <a class="btn" href={callHref}>Get a free setup call <Icon name="arrow" /></a>
         <div class="ms-two">
           <a class="btn btn-wa" href={wa(waText)} target="_blank" rel="noopener"><Icon name="chat" />WhatsApp</a>
           <a class="btn btn-ghost" href={APP_URL}>Owner login</a>
         </div>
-        <a class="ms-trial" href={TRIAL_URL}>Or start the 14-day free trial</a>
+        <p class="ms-trial">Free for 14 days. No card, no contract.</p>
       </div>
     </div>
 
@@ -174,7 +174,7 @@ const callHref = here === '/' ? '#contact' : '/contact';
         <div class="foot-cta">
           <p class="foot-big">Let us take the office work. Free for 14 days.</p>
           <div class="foot-actions">
-            <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
+            <a class="btn btn-light" href={callHref}>Get a free setup call <Icon name="arrow" /></a>
             <a class="btn btn-wa" href={wa(waText || 'Hi SolarRequests, I would like a free setup call for my solar company.')} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
             <span class="foot-phone">WhatsApp <a class="num" href={wa(waText)} target="_blank" rel="noopener">{SITE.phoneDisplay}</a></span>
           </div>
@@ -187,23 +187,23 @@ const callHref = here === '/' ? '#contact' : '/contact';
           </div>
           <div>
             <p class="foot-h">What we do</p>
-            <ul>{JOBS.map(([t, h]) => <li><a href={h}>{t}</a></li>)}</ul>
+            <ul>{TOOLS.map((t) => <li><a href="/#service">{t.short}</a></li>)}</ul>
           </div>
           <div>
-            <p class="foot-h">Learn</p>
+            <p class="foot-h">Free and useful</p>
             <ul>
-              <li><a href="/how-it-works">How it works</a></li>
-              <li><a href="/pricing">Pricing and free trial</a></li>
-              <li><a href="/rules">2026 net billing rules</a></li>
-              <li><a href="/limits">What it can’t do</a></li>
+              <li><a href="/free-checks">Free checks</a></li>
+              <li><a href="/blog">Blog and news</a></li>
+              <li><a href="/blog/net-billing-rules-2026-pakistan">2026 net billing rules</a></li>
+              <li><a href="/pricing">Pricing</a></li>
             </ul>
           </div>
           <div>
             <p class="foot-h">Company</p>
             <ul>
-              <li><a href={APP_URL}>Owner login</a></li>
-              <li><a href={TRIAL_URL}>Start free trial</a></li>
               <li><a href="/contact">Contact</a></li>
+              <li><a href={APP_URL}>Owner login</a></li>
+              <li><a href="/limits">What we will never do</a></li>
               <li><a href="/privacy">Privacy</a></li>
               <li><a href="/terms">Terms</a></li>
             </ul>

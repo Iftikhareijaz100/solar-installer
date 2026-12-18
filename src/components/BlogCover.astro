@@ -1,0 +1,61 @@
+---
+// A drawn cover for each post, so the blog needs no stock photos. The design follows the category.
+const { category = '', title = '', big = false } = Astro.props;
+const kind = category.startsWith('Rules') ? 'rules' : category.startsWith('Installer') ? 'guide' : 'biz';
+const seed = [...title].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 997, 7);
+const cells = Array.from({ length: 12 }, (_, i) => ((seed + i * 37) % 5) / 4);
+---
+<div class={`cover ${kind}${big ? ' big' : ''}`} aria-hidden="true">
+  <svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <radialGradient id={`g${seed}`} cx="78%" cy="18%" r="60%"><stop offset="0" stop-color="#ffd45e" stop-opacity=".9" /><stop offset=".35" stop-color="#ffb000" stop-opacity=".35" /><stop offset="1" stop-color="#ffb000" stop-opacity="0" /></radialGradient>
+    </defs>
+    <rect width="400" height="225" class="bg" />
+    <rect width="400" height="225" fill={`url(#g${seed})`} class="glow" />
+    <circle cx="312" cy="44" r="22" class="sun" />
+    {kind === 'rules' && (
+      <g class="art">
+        <rect x="40" y="58" width="150" height="190" rx="10" class="paper" />
+        {[0, 1, 2, 3, 4, 5].map((i) => <rect x="60" y={86 + i * 22} width={110 - (i % 3) * 22} height="7" rx="3.5" class="ln" />)}
+        <circle cx="160" cy="200" r="20" class="seal" />
+        <path d="M150 200l7 7 13-14" class="tick" />
+      </g>
+    )}
+    {kind === 'guide' && (
+      <g class="art">
+        {cells.map((o, i) => <rect x={52 + (i % 4) * 58} y={98 + Math.floor(i / 4) * 34} width="54" height="30" rx="4" class="pv" style={`opacity:${0.55 + o * 0.45}`} />)}
+        <path d="M40 210 C120 150 220 230 360 140" class="curve" />
+      </g>
+    )}
+    {kind === 'biz' && (
+      <g class="art">
+        {[0, 1, 2, 3, 4].map((i) => <rect x={60 + i * 52} y={200 - (30 + ((seed + i * 53) % 90))} width="34" height={30 + ((seed + i * 53) % 90)} rx="6" class="bar" />)}
+        <path d="M50 200h300" class="base" />
+      </g>
+    )}
+  </svg>
+  <span class="tag">{category}</span>
+</div>
+
+<style>
+  .cover { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: var(--night); isolation: isolate; }
+  .cover svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .8s var(--ease); }
+  .bg { fill: #0a1330; }
+  .guide .bg { fill: #0d1b4d; }
+  .biz .bg { fill: #10172c; }
+  .sun { fill: #ffd45e; }
+  .paper { fill: #f4f6fa; }
+  .ln { fill: #c5cde0; }
+  .seal { fill: #1f9d55; }
+  .tick { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .pv { fill: #2f55ff; stroke: #8fa9ff; stroke-width: 1; }
+  .curve { fill: none; stroke: #ffb000; stroke-width: 3; stroke-dasharray: 6 6; }
+  .bar { fill: #ffb000; }
+  .bar:nth-child(even) { fill: #8fa9ff; }
+  .base { stroke: rgba(255,255,255,.3); stroke-width: 2; }
+  .tag { position: absolute; left: 14px; top: 14px; font: 650 .76rem/1 var(--f); color: var(--ink); background: rgba(255,255,255,.92); padding: .42rem .65rem; border-radius: 99px; }
+  .big .tag { left: 20px; top: 20px; font-size: .84rem; }
+  .glow { animation: glowp 6s ease-in-out infinite; }
+  @keyframes glowp { 50% { opacity: .6; } }
+  @media (prefers-reduced-motion: reduce) { .glow { animation: none; } }
+</style>

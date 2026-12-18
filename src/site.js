@@ -3,7 +3,7 @@ export const SITE = {
   url: 'https://solarrequests.com',
   phoneDisplay: '0315 2552692',
   waNumber: '923152552692',
-  rulesChecked: '9 December 2026',
+  rulesChecked: '18 December 2026',
 };
 
 export const wa = (text = 'Hi SolarRequests, I run a solar company and want to know how you can help my office.') =>
@@ -25,5 +25,5 @@ export const GROUPS = [
 ];
 
 export const APP_URL = '/app';
-export const TRIAL_URL = '/trial';
+export const TRIAL_URL = '/contact';
 export const UPDATED = '11 December 2026';

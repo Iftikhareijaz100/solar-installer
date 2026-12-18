@@ -104,6 +104,18 @@ if (navd && ink) {
   navd.addEventListener('focusout', (e) => { if (!navd.contains(e.relatedTarget)) rest(); });
   (document.fonts?.ready || Promise.resolve()).then(() => setTimeout(rest, 700));
   addEventListener('resize', rest, { passive: true });
+  // On the home page, the menu marks the section being read
+  const spies = $$('a[data-spy]', navd).map((a) => [a, document.getElementById(a.dataset.spy)]).filter(([, el]) => el);
+  if (spies.length && location.pathname === '/' && 'IntersectionObserver' in window) {
+    const seen = new Map();
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => seen.set(e.target.id, e.isIntersecting));
+      let any = false;
+      spies.forEach(([a, el]) => { const on = !any && seen.get(el.id); a.classList.toggle('on', !!on); if (on) any = true; });
+      if (!navd.matches(':hover')) rest();
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    spies.forEach(([, el]) => io.observe(el));
+  }
 }
 
 // Phone menu: opens as a circle from the button, closes on a link, Escape or the button

@@ -8,7 +8,7 @@ import Helpers from '../components/Helpers.astro';
 import Faq from '../components/Faq.astro';
 import ContactForm from '../components/ContactForm.astro';
 import Icon from '../components/Icons.astro';
-import { wa, SITE, TRIAL_URL } from '../site.js';
+import { wa, SITE } from '../site.js';
 
 const nots = [
   ['Promise savings, payback or a zero bill', 'Savings depend on usage, tariff and exports. We explain them; we never promise a number.'],
@@ -86,7 +86,7 @@ const needs = ['Quotations', 'Customer records', 'Follow-ups', 'Net metering fil
       </ul>
       <div class="p-btns">
         <a class="btn" href="#contact">Get a free setup call <Icon name="arrow" /></a>
-        <a class="btn btn-ghost" href={TRIAL_URL}>Start the free trial</a>
+        <a class="btn btn-ghost" href="/pricing">See the plans</a>
       </div>
     </div>
   </section>
