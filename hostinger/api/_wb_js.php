@@ -918,9 +918,9 @@ JSEND;
 function ap_wb_css(): string {
     return <<<'CSSEND'
 .wbh{display:grid;gap:1.1rem}
-.wbh-in{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:center;padding:1rem 1.2rem;border-radius:18px;background:linear-gradient(135deg,var(--warnBg),transparent 70%),var(--card);border:1px solid var(--line)}
+.wbh-in{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:center;padding:1rem 1.2rem;border-radius:18px;background:linear-gradient(135deg,var(--accBg),transparent 70%),var(--card);border:1px solid var(--line)}
 .wbh-in p{margin:0;color:var(--ink2);font-size:.95rem;max-width:62ch}
-.wbh-in b{font-family:'Bricolage Grotesque',Geist,sans-serif;font-size:1.05rem;color:var(--ink)}
+.wbh-in b{font-family:Geist,sans-serif;font-size:1.05rem;color:var(--ink)}
 .wbh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem}
 .wbh-c{display:grid;grid-template-rows:auto 1fr auto;gap:.7rem;text-decoration:none;color:inherit;position:relative;overflow:hidden;animation:rise .55s var(--ease) both;animation-delay:calc(var(--i,0)*60ms);transition:transform .35s var(--ease),border-color .25s,box-shadow .35s}
 .wbh-c::after{content:"";position:absolute;inset:0;background:radial-gradient(240px 120px at 100% 0,var(--glow1),transparent 70%);opacity:0;transition:opacity .35s;pointer-events:none}
@@ -928,7 +928,7 @@ function ap_wb_css(): string {
 .wbh-c:hover::after{opacity:1}
 .wbh-c:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
 .wbh-t{display:flex;align-items:center;gap:.75rem}
-.wbh-i{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--warnBg);color:var(--sunText);flex:none;transition:transform .35s var(--ease)}
+.wbh-i{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--accBg);color:var(--sunText);flex:none;transition:transform .35s var(--ease)}
 .wbh-c:hover .wbh-i{transform:rotate(-6deg) scale(1.06)}
 .wbh-c h3{margin:0;font-size:1.08rem}
 .wbh-c p{margin:0;color:var(--ink2);font-size:.9rem;line-height:1.5}
@@ -967,7 +967,7 @@ function ap_wb_css(): string {
 .wb-ph{display:flex;gap:.8rem;align-items:flex-start;margin-bottom:1rem}
 .wb-ph h2{margin:0;font-size:1.1rem}
 .wb-ph p{margin:.15rem 0 0;color:var(--ink2);font-size:.88rem;line-height:1.45}
-.wb-pi{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--warnBg);color:var(--sunText);flex:none}
+.wb-pi{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--accBg);color:var(--sunText);flex:none}
 .wb-pf{display:flex;justify-content:space-between;align-items:center;margin-top:1.1rem;padding-top:.9rem;border-top:1px solid var(--line)}
 .wb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.7rem;margin-bottom:.7rem}
 .wb-grid.one{grid-template-columns:1fr}
@@ -976,7 +976,7 @@ function ap_wb_css(): string {
 .wb-lab{display:flex;align-items:center;gap:.3rem;min-height:1.2rem}
 .wb-f input,.wb-f select,.wb-f textarea{width:100%;background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:.58rem .75rem;min-height:42px;transition:border-color .2s,box-shadow .2s,background .2s}
 .wb-f textarea{resize:vertical;line-height:1.45}
-.wb-f input:focus,.wb-f select:focus,.wb-f textarea:focus{outline:none;border-color:var(--sun);box-shadow:0 0 0 3px rgba(255,178,30,.25);background:var(--card)}
+.wb-f input:focus,.wb-f select:focus,.wb-f textarea:focus{outline:none;border-color:var(--sun);box-shadow:0 0 0 3px rgba(47,91,255,.22);background:var(--card)}
 .wb-inp{position:relative;display:block}
 .wb-inp input{padding-right:3.1rem}
 .wb-u{position:absolute;right:.7rem;top:50%;transform:translateY(-50%);font-style:normal;font-size:.76rem;color:var(--ink3);pointer-events:none;font-family:'Geist Mono',monospace}
@@ -993,7 +993,7 @@ function ap_wb_css(): string {
 .wb-say{margin:.4rem 0 0;font-size:.86rem;min-height:0;color:var(--ink2)}
 .wb-say:empty{display:none}
 .wb-say.ok{color:var(--okText)}
-.wb-say.warn{color:var(--sunText)}
+.wb-say.warn{color:var(--warnText)}
 .wb-say.bad{color:var(--badText)}
 .wb-fine{font-size:.78rem;color:var(--ink3);line-height:1.5;margin:.55rem 0 0}
 .btn .ic{margin-right:-.1rem}
@@ -1004,8 +1004,8 @@ function ap_wb_css(): string {
 .wb-photo{display:grid;gap:.45rem;margin-bottom:.7rem;position:relative}
 .wb-tiles .wb-photo{margin:0}
 .wb-drop{display:flex;align-items:center;gap:.7rem;padding:.7rem .8rem;border-radius:14px;border:1.5px dashed var(--line2);background:var(--inset);cursor:pointer;position:relative;overflow:hidden;transition:border-color .2s,background .2s,transform .25s var(--ease)}
-.wb-drop:hover,.wb-drop.over{border-color:var(--sun);background:var(--warnBg)}
-.wb-drop:focus-within{border-color:var(--sun);box-shadow:0 0 0 3px rgba(255,178,30,.25)}
+.wb-drop:hover,.wb-drop.over{border-color:var(--sun);background:var(--accBg)}
+.wb-drop:focus-within{border-color:var(--sun);box-shadow:0 0 0 3px rgba(47,91,255,.22)}
 .wb-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .wb-di{width:38px;height:38px;border-radius:11px;background:var(--card);display:grid;place-items:center;color:var(--sunText);box-shadow:inset 0 0 0 1px var(--line);flex:none}
 .wb-drop .t{display:grid;min-width:0;line-height:1.3}
@@ -1018,14 +1018,14 @@ function ap_wb_css(): string {
 .wb-thumbs .th{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line);animation:pop .35s var(--ease) both}
 .wb-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .wb-thumbs button{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(15,26,46,.75);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
-.wb-note{margin:0;font-size:.8rem;color:var(--sunText)}
+.wb-note{margin:0;font-size:.8rem;color:var(--warnText)}
 .wb-note:empty{display:none}
-.wb-photo.scan .wb-drop::after{content:"";position:absolute;left:0;right:0;height:46%;top:-46%;background:linear-gradient(180deg,transparent,rgba(255,178,30,.4),transparent);animation:wbScan 1.15s linear infinite}
+.wb-photo.scan .wb-drop::after{content:"";position:absolute;left:0;right:0;height:46%;top:-46%;background:linear-gradient(180deg,transparent,rgba(47,91,255,.28),transparent);animation:wbScan 1.15s linear infinite}
 @keyframes wbScan{to{top:100%}}
 .wb-v{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap;padding:1rem 1.15rem;border-radius:18px;border:1px solid var(--line);background:var(--card);animation:pop .45s var(--ease) both;position:relative;overflow:hidden}
 .wb-v::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
 .wb-v.ok{--c:var(--ok);background:linear-gradient(90deg,var(--okBg),var(--card) 70%)}
-.wb-v.warn{--c:var(--sun2);background:linear-gradient(90deg,var(--warnBg),var(--card) 70%)}
+.wb-v.warn{--c:var(--warn);background:linear-gradient(90deg,var(--warnBg),var(--card) 70%)}
 .wb-v.bad{--c:var(--bad);background:linear-gradient(90deg,var(--badBg),var(--card) 70%)}
 .wb-v.info{--c:var(--blue);background:linear-gradient(90deg,var(--blueBg),var(--card) 70%)}
 .wb-vi{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;color:#fff;background:var(--c);box-shadow:0 10px 22px -12px var(--c)}
@@ -1053,7 +1053,7 @@ function ap_wb_css(): string {
 .wb-ck li{display:flex;gap:.7rem;align-items:flex-start;padding:.75rem .85rem;border-radius:14px;border:1px solid var(--line);background:var(--card);animation:rise .45s var(--ease) both;animation-delay:calc(var(--i,0)*45ms)}
 .wb-ck .ci{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--inset);color:var(--ink3)}
 .wb-ck li.ok .ci{background:var(--okBg);color:var(--okText)}
-.wb-ck li.warn .ci,.wb-ck li.set .ci{background:var(--warnBg);color:var(--sunText)}
+.wb-ck li.warn .ci,.wb-ck li.set .ci{background:var(--warnBg);color:var(--warnText)}
 .wb-ck li.bad .ci{background:var(--badBg);color:var(--badText)}
 .wb-ck li.bad{border-color:var(--bad)}
 .wb-ck b{display:block;font-size:.93rem;font-weight:600}
@@ -1081,7 +1081,7 @@ function ap_wb_css(): string {
 .wb-more td{padding:.4rem .2rem;border-top:1px solid var(--line)}
 .wb-more td.am{text-align:right;font-family:'Geist Mono',monospace}
 .wb-empty{display:grid;justify-items:center;text-align:center;gap:.5rem;padding:2.2rem 1.4rem;border:1.5px dashed var(--line2);border-radius:20px;background:transparent}
-.wb-empty .ring{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:var(--sunText);background:var(--warnBg);animation:ring 2.4s ease-out infinite}
+.wb-empty .ring{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:var(--sunText);background:var(--accBg);animation:ring 2.4s ease-out infinite}
 .wb-empty h3{margin:.3rem 0 0}
 .wb-empty p{margin:0;color:var(--ink2);font-size:.9rem;max-width:36ch;line-height:1.5}
 .wb-empty .sk{display:grid;gap:.4rem;width:min(260px,80%);margin-top:.7rem}
@@ -1091,12 +1091,12 @@ function ap_wb_css(): string {
 .wb-paper{padding:1.2rem 1.3rem;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);display:grid;gap:.8rem;min-width:0;animation:rise .5s var(--ease) both}
 .wb-paper.slim{box-shadow:none}
 .wb-letter{width:100%;border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem;background:var(--inset);font:inherit;font-size:.9rem;line-height:1.55;resize:vertical;color:var(--ink);min-height:240px}
-.wb-letter:focus{outline:none;border-color:var(--sun);box-shadow:0 0 0 3px rgba(255,178,30,.25)}
+.wb-letter:focus{outline:none;border-color:var(--sun);box-shadow:0 0 0 3px rgba(47,91,255,.22)}
 .wb-dh{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-bottom:.9rem;border-bottom:1px solid var(--line)}
 .wb-dh .co{margin:0;font-size:1.25rem}
 .wb-dh p{margin:.2rem 0 0;color:var(--ink2);font-size:.86rem}
 .wb-dh .r{text-align:right;display:grid;gap:.1rem;justify-items:end}
-.wb-dh .tag{font-size:.72rem;font-weight:700;padding:.12rem .6rem;border-radius:99px;background:var(--warnBg);color:var(--sunText)}
+.wb-dh .tag{font-size:.72rem;font-weight:700;padding:.12rem .6rem;border-radius:99px;background:var(--accBg);color:var(--sunText)}
 .wb-dh .r b{font-family:'Geist Mono',monospace;font-size:.9rem}
 .wb-dh .r small{color:var(--ink3)}
 .wb-tw{overflow-x:auto}
@@ -1106,7 +1106,7 @@ function ap_wb_css(): string {
 .wb-lines tbody tr:hover td{background:transparent}
 .wb-lines tr{animation:rise .35s var(--ease) both;animation-delay:calc(var(--i,0)*25ms)}
 .wb-lines input{width:100%;min-height:38px;border:1px solid transparent;background:var(--inset);border-radius:10px;padding:.4rem .55rem;transition:border-color .2s,box-shadow .2s}
-.wb-lines input:focus{outline:none;border-color:var(--sun);box-shadow:0 0 0 3px rgba(255,178,30,.25);background:var(--card)}
+.wb-lines input:focus{outline:none;border-color:var(--sun);box-shadow:0 0 0 3px rgba(47,91,255,.22);background:var(--card)}
 .wb-lines td.nm{width:42%}
 .wb-lines td:nth-child(2){width:11%}.wb-lines td:nth-child(3){width:11%}.wb-lines td:nth-child(4){width:17%}
 .wb-lines td.am{text-align:right;font-family:'Geist Mono',monospace;font-size:.86rem;white-space:nowrap;padding-right:.4rem}

@@ -1,5 +1,7 @@
 ---
 const { name, ...rest } = Astro.props;
+// Each logo on a page needs its own gradient ids (header and footer both draw it)
+const uid = name === 'logo' ? Math.random().toString(36).slice(2, 7) : '';
 ---
 {name === 'chat' && (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" {...rest}><path d="M20 12.2a8 8 0 0 1-11.7 7.1L4 20.5l1.3-4A8 8 0 1 1 20 12.2Z"/><path d="M9 11h.01M12.5 11h.01M16 11h.01"/></svg>
@@ -40,11 +42,11 @@ const { name, ...rest } = Astro.props;
 {name === 'logo' && (
   <svg viewBox="0 0 40 40" aria-hidden="true" {...rest}>
     <defs>
-      <radialGradient id="lgS" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff4d1"/><stop offset="0.55" stop-color="#ffc53d"/><stop offset="1" stop-color="#ff9f1a"/></radialGradient>
-      <linearGradient id="lgP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f6bff"/><stop offset="1" stop-color="#0f1f5c"/></linearGradient>
+      <radialGradient id={`lgS${uid}`} cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff4d1"/><stop offset="0.55" stop-color="#ffc53d"/><stop offset="1" stop-color="#ff9f1a"/></radialGradient>
+      <linearGradient id={`lgP${uid}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f6bff"/><stop offset="1" stop-color="#0f1f5c"/></linearGradient>
     </defs>
-    <circle cx="20" cy="15.5" r="8" fill="url(#lgS)"/>
-    <path d="M5 26h30l-3.6 10H8.6z" fill="url(#lgP)"/>
+    <circle cx="20" cy="15.5" r="8" fill={`url(#lgS${uid})`}/>
+    <path d="M5 26h30l-3.6 10H8.6z" fill={`url(#lgP${uid})`}/>
     <path d="M15 26l-1.3 10M25 26l1.3 10M6.8 31h26.4" stroke="#c9d6ff" stroke-opacity=".55" stroke-width="1.1"/>
     <path d="M5 26h30" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
   </svg>

@@ -22,7 +22,7 @@ function ap_needs_ok(PDO $db, int $cid, string $csrf): array {
         $send = ap_form($csrf, 'msg_sent', '<button class="btn sm" type="submit">' . ($wa ? 'Send on WhatsApp' : 'Mark as sent') . '</button>', ['id' => $r['eid'], 'mid' => $r['id']], 'inl')
             ;
         if ($wa) $send = str_replace('<form method="post" class="inl">', '<form method="post" class="inl" onsubmit="window.open(' . h(json_encode($wa)) . ',\'_blank\',\'noopener\')">', $send);
-        $out[] = ['type' => 'Reply', 'who' => $r['name'], 'meta' => ap_ago($r['ts']), 'text' => $r['body'], 'lead' => $r['name'] . ' wrote in. I drafted this reply. Shall I send it?',
+        $out[] = ['type' => 'Reply', 'who' => $r['name'], 'meta' => ap_ago($r['ts']), 'text' => $r['body'], 'lead' => 'I drafted this reply to ' . $r['name'] . '. Read it, then send it from your WhatsApp.',
             'actions' => $send . '<a class="btn sm ghost" href="' . ap_url('enquiry', ['id' => $r['eid']]) . '">Edit</a>' . ap_form($csrf, 'msg_skip', '<button class="btn sm ghost" type="submit">Skip</button>', ['id' => $r['eid'], 'mid' => $r['id']], 'inl')];
     }
     foreach (ap_all($db, "SELECT * FROM ap_quotes WHERE company_id = ? AND status = 'draft' ORDER BY created_at DESC LIMIT 10", [$cid]) as $q) {
@@ -32,7 +32,7 @@ function ap_needs_ok(PDO $db, int $cid, string $csrf): array {
             'actions' => ap_form($csrf, 'quote_approve', '<button class="btn sm" type="submit">Approve</button>', ['id' => $q['id']], 'inl') . '<a class="btn sm ghost" href="' . ap_url('quote', ['id' => $q['id']]) . '">Review</a>'];
     }
     foreach (ap_all($db, "SELECT * FROM ap_enquiries WHERE company_id = ? AND needs_you = 1 AND stage NOT IN ('won','lost') ORDER BY updated_at DESC LIMIT 8", [$cid]) as $e) {
-        $out[] = ['type' => 'Take over', 'who' => $e['name'], 'meta' => ap_ago($e['updated_at']), 'lead' => 'I stopped on ' . $e['name'] . '’s chat on purpose. Can you take this one?', 'text' => 'We stopped here on purpose' . ($e['city'] ? ' (' . $e['city'] . ')' : '') . ': this needs a person, such as a price, a promise or something we should not guess.',
+        $out[] = ['type' => 'Take over', 'who' => $e['name'], 'meta' => ap_ago($e['updated_at']), 'lead' => $e['name'] . ' needs a person. Can you take this one?', 'text' => 'Marked for you' . ($e['city'] ? ' (' . $e['city'] . ')' : '') . ': this needs a decision, such as a price, a promise or something we should not guess.',
             'actions' => '<a class="btn sm" href="' . ap_url('enquiry', ['id' => $e['id']]) . '">Open chat</a>'];
     }
     return $out;
@@ -42,25 +42,25 @@ function ap_needs_ok(PDO $db, int $cid, string $csrf): array {
 function ap_sample_day(): array {
     return [
         'hello' => 'Good evening, Ali.',
-        'brief' => 'Today I answered 9 new inquiries, read 5 bill photos, prepared 2 quotations and chased 3 missing documents. Three things need you, and then you are done for the day.',
+        'brief' => 'Today I read 5 bill photos, prepared 2 quotations, lined up 4 follow-ups and found 3 net metering files waiting on papers. Three things need you, and then you are done for the day.',
         'needs' => [
-            ['type' => 'Reply', 'who' => 'Bilal Ahmed, Lahore', 'meta' => '12 min ago', 'lead' => 'Bilal wrote “price for 10 kW?”. I drafted this reply. Shall I send it?', 'text' => 'Assalam o Alaikum Bilal. Thank you for writing. For a 10 kW system we need three things: a photo of your latest bill, your DISCO, and your sanctioned load. A person from our team will confirm the price after that.', 'actions' => [['Send it', 'Sent to Bilal on WhatsApp. I will tell you as soon as he replies.', 1], ['Change it', 'Opened the draft so you can edit it. I will wait.', 0], ['Skip', 'Skipped. I will not message Bilal until you say so.', 0]]],
+            ['type' => 'Reply', 'who' => 'Bilal Ahmed, Lahore', 'meta' => '12 min ago', 'lead' => 'Bilal asked for a 10 kW price last week and has gone quiet. I wrote this follow-up. Send it?', 'text' => 'Assalam o Alaikum Bilal. Just checking in about your 10 kW quotation. If it helps, our engineer can visit this week to check the roof. Reply here whenever it suits you.', 'actions' => [['Send on WhatsApp', 'WhatsApp opened with the message ready. You press send, and I mark it done.', 1], ['Change it', 'Opened the message so you can edit it. I will wait.', 0], ['Skip', 'Skipped. Bilal comes back on your list in 3 days.', 0]]],
             ['type' => 'Quotation', 'who' => 'Sana Malik, Karachi', 'meta' => '1 h ago', 'lead' => 'I prepared a quotation for Sana from your rate sheet. One thing to check first.', 'text' => '8 kW with battery, Rs 1,152,800. Her sanctioned load is 5 kW, so the size is capped at 5 kW. I left that for you to decide.', 'actions' => [['Approve', 'Approved with your name on it. It is ready to send.', 1], ['Review', 'Opened the quotation so you can change the size.', 0]]],
-            ['type' => 'Take over', 'who' => 'Imran Sheikh, Faisalabad', 'meta' => '2 h ago', 'lead' => 'Imran sent a voice note about his roof. I did not guess what it says. Can you take this one?', 'text' => '', 'actions' => [['Open chat', 'Opened. Everything he has sent so far is in one place.', 1]]],
+            ['type' => 'File', 'who' => 'Imran Sheikh, Faisalabad', 'meta' => '2 h ago', 'lead' => 'Imran’s net metering file is missing a CNIC copy. I wrote him a short message asking for it.', 'text' => 'Assalam o Alaikum Imran. For your net metering file we still need a clear photo of your CNIC, front and back. Please send it here when you can.', 'actions' => [['Send on WhatsApp', 'WhatsApp opened with the message ready. The file moves on once the copy arrives.', 1]]],
         ],
         'done' => [
-            ['reply', 'Replied to 9 new inquiries and asked each for a bill photo, city and DISCO', '6:42 pm'],
-            ['file', 'Read 5 bill photos and filled in the monthly bill for each customer', '5:15 pm'],
-            ['quote', 'Prepared 2 quotations from your rate sheet and held them for your OK', '3:30 pm'],
-            ['file', 'Chased 3 customers for a missing CNIC copy on their net billing files', '1:05 pm'],
-            ['bell', 'Reminded 2 customers that their panel cleaning visit is due this month', '9:00 am'],
+            ['file', 'Read 5 bill photos and filled in each customer’s bill, DISCO and sanctioned load', '6:42 pm'],
+            ['quote', 'Prepared 2 quotations from your rate sheet and held them for your OK', '5:15 pm'],
+            ['reply', 'Lined up 4 follow-up messages for customers who went quiet', '3:30 pm'],
+            ['file', 'Found 3 net metering files waiting on a CNIC copy', '1:05 pm'],
+            ['bell', 'Found 2 customers whose panel cleaning is due this month', '9:00 am'],
         ],
-        'working' => ['Reading a bill photo from Mr Raza', 'Preparing a quotation for Mrs Khan', 'Waiting for the next message', 'Checking which net billing files are stuck'],
+        'working' => ['Reading a bill photo for Mr Raza', 'Preparing a quotation for Mrs Khan', 'Checking whose warranty or cleaning is due', 'Checking which net metering files are stuck'],
         'asks' => [
-            ['What needs me?', 'Three things: Bilal’s reply, Sana’s quotation and Imran’s voice note. They are right above.'],
+            ['What needs me?', 'Three things: Bilal’s follow-up, Sana’s quotation and Imran’s missing CNIC copy. They are right above.'],
             ['Change panel rate to Rs 45 per watt', 'Done. New quotations use Rs 45 per watt from now on. The 2 I already prepared keep the old rate until you ask me to redo them.'],
-            ['Why did you stop on Imran?', 'He sent a voice note, and I never guess what a voice note says. A person should listen to it.'],
-            ['Send me the evening report', 'Here it is: 9 inquiries answered, 5 bills read, 2 quotations waiting for you, 3 files chased, 3 customers need you.'],
+            ['Why don’t you send messages yourself?', 'Nothing reaches a customer without you. I prepare the message, you read it and press send.'],
+            ['Show me the evening report', 'Here it is: 5 bills read, 2 quotations waiting for you, 4 follow-ups ready, 3 files waiting on papers.'],
         ],
         'counts' => [16, 3],
     ];
@@ -85,7 +85,7 @@ function ap_assistant(array $d, string $mode, string $csrf = ''): void {
         else echo $n['actions'];
         echo '</div></div>';
     }
-    if (!$needs) echo '<div class="bub ai"><p>' . (!empty($d['online']) ? 'Nothing needs you right now. I will tell you when something does.' : 'Nothing needs you yet. Once WhatsApp is connected, replies and quotations I prepare will appear here for your OK.') . '</p></div>';
+    if (!$needs) echo '<div class="bub ai"><p>' . (!empty($d['online']) ? 'Nothing needs you right now. I will tell you when something does.' : 'Nothing needs you yet. Replies to send, quotations to approve and customers who need a call will appear here.') . '</p></div>';
     if ($d['done']) {
         echo '<div class="bub ai"><p><strong>What I did today</strong></p><ul class="feed">';
         $ic = ['reply' => 'chat', 'quote' => 'quote', 'file' => 'file', 'bell' => 'bell', 'inquiry' => 'board'];
@@ -122,11 +122,11 @@ function ap_v_today(PDO $db, array $me, string $csrf): void {
     $n = count($done); $k = count($needs);
     $steps = ap_setup_steps($db, $cid);
     $allSet = !array_filter($steps, fn($s) => !$s[1]);
-    $online = ai_connected() && wa_connected();
+    $online = ai_connected();
     $brief = $n ? 'Today I handled ' . $n . ($n === 1 ? ' thing' : ' things') . '. ' . ($k ? $k . ($k === 1 ? ' needs' : ' need') . ' your OK.' : 'Nothing else needs you.') : ($k ? $k . ($k === 1 ? ' thing needs' : ' things need') . ' your OK.' : 'I have not worked on anything yet today.');
     $d = ['hello' => ap_hello((string) $me['name']), 'brief' => $brief, 'needs' => $needs, 'done' => $done,
         'setup' => $allSet ? null : $steps, 'online' => $online, 'status' => $online ? 'Working for you' : 'Not connected yet',
-        'working' => [$online ? 'Waiting for the next message' : 'Waiting to be connected'],
+        'working' => [$online ? 'Keeping an eye on follow-ups and files' : 'Waiting for the reader to be switched on'],
         'asks' => [['Show the evening report', ap_url('reports')], ['My customers', ap_url('enquiries')], ['Quotations', ap_url('quotes')], ['Net billing files', ap_url('files')]], 'ask_out' => null];
     if (!empty($_SESSION['ask_out'])) { $d['ask_out'] = $_SESSION['ask_out']; unset($_SESSION['ask_out']); }
     echo '<style>.top{display:none}</style>';
@@ -135,7 +135,7 @@ function ap_v_today(PDO $db, array $me, string $csrf): void {
 
 function ap_demo_page(): void {
     $d = ap_sample_day(); $d['online'] = true; $d['status'] = 'Example: working';
-    echo ap_head('Example day') . '<body class="demo"><header class="dm-bar"><a class="brand" href="/"><span class="sun"></span>SolarRequests</a><span class="chip warn">Example with made-up customers</span><span class="dm-cta"><a class="btn sm" href="/trial">Start free trial</a><a class="btn sm wa" href="https://wa.me/923152552692?text=' . rawurlencode('Hi SolarRequests, I saw the example day and want to see this for my company.') . '" rel="noopener">Chat with us</a></span></header><main class="main" style="margin-inline:auto">';
+    echo ap_head('Example day') . '<body class="demo"><header class="dm-bar"><a class="brand" href="/"><span class="sun"></span>SolarRequests</a><span class="chip warn">Example day with made-up customers</span><span class="dm-cta"><a class="btn sm" href="/contact">Get a free setup call</a><a class="btn sm wa" href="https://wa.me/923152552692?text=' . rawurlencode('Hi SolarRequests, I saw the example day and want to see this for my company.') . '" rel="noopener">Chat with us</a></span></header><main class="main" style="margin-inline:auto">';
     ap_assistant($d, 'sample');
     echo '</main></body></html>';
 }
@@ -143,8 +143,8 @@ function ap_demo_page(): void {
 function ap_setup_steps(PDO $db, int $cid): array {
     return [
         ['Add your rates', ap_kv($db, $cid, 'rate_panel_per_w', '') !== '', ap_url('settings'), 'Open settings'],
-        ['Connect WhatsApp', wa_connected(), 'https://wa.me/923152552692?text=' . rawurlencode('Hi SolarRequests, please connect our WhatsApp number.'), 'We do this with you'],
-        ['Try one test message', ap_kv($db, $cid, 'test_done', '') === '1', ap_url('chats'), 'Try it'],
+        ['Add your first customer', (int) ap_val($db, 'SELECT COUNT(*) FROM ap_enquiries WHERE company_id = ?', [$cid]) > 0, ap_url('enquiries'), 'Add a customer'],
+        ['Draft one test reply', ap_kv($db, $cid, 'test_done', '') === '1', ap_url('chats'), 'Try it'],
     ];
 }
 

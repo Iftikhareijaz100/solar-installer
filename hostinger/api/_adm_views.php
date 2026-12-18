@@ -456,7 +456,7 @@ function adm_view_companies(PDO $db, array $ctx): void {
     adm_topbar('Companies', 'Installer companies using the app at /app. You create each login here.');
     $aiC = ai_cfg(); $fromFile = !empty(sr_config()['AI_API_KEY']);
     $hint = $aiC['key'] !== '' ? ('ends in ' . h(substr($aiC['key'], -4))) : '';
-    echo '<div class="card" style="margin-bottom:1rem"><h3>Connections</h3><p>AI provider: <b>' . (ai_connected() ? 'connected' : 'not connected') . '</b>' . ($hint !== '' ? ' (key ' . $hint . ($fromFile ? ', from the settings file' : ', saved here') . ', model ' . h($aiC['model']) . ')' : '') . ' &nbsp; WhatsApp Cloud API: <b>' . (wa_connected() ? 'connected' : 'not connected') . '</b></p>';
+    echo '<div class="card" style="margin-bottom:1rem"><h3>Connections</h3><p>AI provider: <b>' . (ai_connected() ? 'connected' : 'not connected') . '</b>' . ($hint !== '' ? ' (key ' . $hint . ($fromFile ? ', from the settings file' : ', saved here') . ', model ' . h($aiC['model']) . ')' : '') . '</p>';
     if (!$fromFile) {
         echo '<form method="post" style="display:grid;gap:.6rem;margin-top:.8rem;max-width:520px">' . $csrf . '<input type="hidden" name="action" value="ai_save"><input type="hidden" name="back" value="companies">'
             . '<label class="f">AI key<input type="password" name="ai_key" autocomplete="off" placeholder="' . ($hint !== '' ? 'Saved. Paste a new key only to replace it' : 'Paste the key from app.haimaker.ai') . '" maxlength="300"></label>'

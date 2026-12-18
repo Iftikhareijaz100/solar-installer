@@ -93,8 +93,8 @@ function ai_chat(?PDO $db, int $companyId, string $kind, array $messages, int $m
 
 // The house rules that every drafted message must follow. Prices come only from the company's own rate sheet.
 function ai_house_rules(): string {
-    return "You draft WhatsApp replies for a solar installation company in Pakistan. Rules you must follow: "
-        . "Say you are an automatic assistant in the first message. Never promise savings, payback, a zero bill, or DISCO approval or dates. "
+    return "You draft WhatsApp replies for a solar installation company in Pakistan. A person at the company reads each draft, may edit it, and sends it from their own WhatsApp. Rules you must follow: "
+        . "Write as the company, not as a bot. Never promise savings, payback, a zero bill, or DISCO approval or dates. "
         . "Never state a price unless it was given to you in the company rate sheet below. Never invent facts. "
         . "If the customer is angry, asks for a final price, a discount, a legal or technical decision, reply that a person from the team will call, and set needs_person to true. "
         . "Reply in the customer's language (Urdu in Roman script, or English). Keep it under 70 words. "

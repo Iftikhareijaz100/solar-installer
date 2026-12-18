@@ -20,6 +20,11 @@ ErrorDocument 404 /404.html
   RewriteRule ^rules/?$ /blog/net-billing-rules-2026-pakistan [L,R=301]
   RewriteRule ^trial/?$ /contact [L,R=301]
   RewriteRule ^(solar-setup-checker|electricity-bill-checker|solar-quotation-maker|warranty-card-maker|load-extension-application|inverter-error-codes|solar-price-list-reader|free-tools)/?$ /free-checks [L,R=301]
+  # Old free tool pages (/tools/<name>) now live on one page
+  RewriteRule ^tools/.+$ /free-checks [L,R=301]
+  # The home page has one address
+  RewriteCond %{THE_REQUEST} \s/index(\.html)?[\s?] [NC]
+  RewriteRule ^ / [L,R=301]
   RewriteRule ^api/contact/?$ api/contact.php [L]
   RewriteRule ^api/trial/?$ api/trial.php [L]
   RewriteRule ^api/tool/?$ api/tool.php [L]
@@ -33,7 +38,8 @@ ErrorDocument 404 /404.html
   RewriteRule ^admin/?$ api/admin.php [L]
 
   # The blog list lives at /blog (blog.html) next to the /blog/ folder of posts
-  RewriteRule ^blog/?$ blog.html [L]
+  RewriteRule ^blog/$ /blog [L,R=301]
+  RewriteRule ^blog$ blog.html [L]
 
   # Remove trailing slash (except the home page)
   RewriteCond %{REQUEST_FILENAME} !-d

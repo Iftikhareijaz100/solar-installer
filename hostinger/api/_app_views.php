@@ -16,9 +16,8 @@ function ap_form(string $csrf, string $a, string $inner, array $extra = [], stri
 }
 function ap_conn_notice(): string {
     $m = [];
-    if (!ai_connected()) $m[] = 'AI reading and drafting is not connected yet';
-    if (!wa_connected()) $m[] = 'WhatsApp is not connected yet, so nothing is sent automatically';
-    return $m ? '<div class="notice" style="margin-bottom:1rem"><strong>Not connected yet:</strong> ' . h(implode('. ', $m)) . '. You can log, plan and prepare everything here now. We switch the connections on with you during setup.</div>' : '';
+    if (!ai_connected()) $m[] = 'Photo reading and reply drafting are not switched on yet';
+    return $m ? '<div class="notice" style="margin-bottom:1rem"><strong>Not switched on yet:</strong> ' . h(implode('. ', $m)) . '. You can log, plan and prepare everything here now. We switch it on with you during setup.</div>' : '';
 }
 function ap_wa_link(?string $phone, string $text = ''): string {
     $n = sr_wa_number((string) $phone);
@@ -60,8 +59,8 @@ function ap_v_tools(PDO $db, array $me, string $csrf): void {
 function ap_views(): array {
     return [
         'today' => ['title' => 'Your day', 'sub' => 'What we did for you, and the few things that need your OK.', 'render' => 'ap_v_today'],
-        'chats' => ['title' => 'Conversations', 'sub' => 'Every customer chat in one place.', 'render' => 'ap_v_chats'],
-        'enquiries' => ['title' => 'Customers', 'sub' => 'Everyone who wrote to you. Your assistant keeps this up to date.', 'render' => 'ap_v_enquiries'],
+        'chats' => ['title' => 'Conversations', 'sub' => 'Messages with each customer, and replies drafted for you to send.', 'render' => 'ap_v_chats'],
+        'enquiries' => ['title' => 'Customers', 'sub' => 'Everyone who asked about solar, with their bill, DISCO and where they stand.', 'render' => 'ap_v_enquiries'],
         'enquiry' => ['title' => 'Customer', 'sub' => '', 'render' => 'ap_v_enquiry'],
         'quotes' => ['title' => 'Quotes', 'sub' => 'Built from your own rates. Nothing goes out until a person approves it.', 'render' => 'ap_v_quotes'],
         'quote' => ['title' => 'Quote', 'sub' => '', 'render' => 'ap_v_quote'],
@@ -70,14 +69,14 @@ function ap_views(): array {
         'aftersales' => ['title' => 'After-sales', 'sub' => 'Warranty register, care reminders and faults.', 'render' => 'ap_v_after'],
         'tools' => ['title' => 'Workbench', 'sub' => 'The everyday jobs of an install, in one place. Pick one to start.', 'render' => 'ap_v_tools'],
         'reports' => ['title' => 'Reports', 'sub' => 'The evening report, and your data as files.', 'render' => 'ap_v_reports'],
-        'settings' => ['title' => 'Settings', 'sub' => 'Your rates, wording, team and connections.', 'render' => 'ap_v_settings'],
+        'settings' => ['title' => 'Settings', 'sub' => 'Your rates, wording, team and password.', 'render' => 'ap_v_settings'],
         'more' => ['title' => 'More', 'sub' => '', 'render' => 'ap_v_more'],
     ];
 }
 
 function ap_v_more(PDO $db, array $me, string $csrf): void {
     echo '<div class="grid">';
-    foreach ([['battery', 'Battery follow-up', 'bell'], ['files', 'Net billing files', 'file'], ['aftersales', 'After-sales', 'wrench'], ['reports', 'Reports', 'report'], ['settings', 'Settings', 'gear']] as [$k, $l, $i])
+    foreach ([['files', 'Net billing files', 'file'], ['aftersales', 'After-sales', 'wrench'], ['reports', 'Reports', 'report'], ['settings', 'Settings', 'gear']] as [$k, $l, $i])
         echo '<a class="card rowlink" href="' . ap_url($k) . '">' . ap_icon($i) . '<strong>' . h($l) . '</strong></a>';
     echo '<div class="card"><h3>Appearance</h3>' . ap_themebar() . '</div><a class="card" style="text-decoration:none" href="/app/logout">Log out</a></div>';
 }
@@ -115,9 +114,9 @@ function ap_v_enquiries(PDO $db, array $me, string $csrf): void {
             echo '</div>';
         }
     } else {
-        echo '<div class="card empty"><h2>No customers yet</h2><p class="muted" style="max-width:46ch;margin:.4rem auto 0">When a customer writes to your WhatsApp number, your assistant adds them here, replies, and asks you only when it needs a person.</p></div>';
+        echo '<div class="card empty"><h2>No customers yet</h2><p class="muted" style="max-width:46ch;margin:.4rem auto 0">Add the people who asked you about solar. Then open a customer and read their bill photo: the bill amount, DISCO and load fill in for you.</p></div>';
     }
-    echo '<details class="card" style="margin-top:1.2rem"' . ($rows ? '' : ' open') . '><summary>Add a customer yourself</summary><div style="margin-top:.8rem"><p class="muted small" style="margin-bottom:.8rem">Only for someone who phoned or walked in. Customers who write to you are added automatically.</p>'
+    echo '<details class="card" style="margin-top:1.2rem"' . ($rows ? '' : ' open') . '><summary>Add a customer yourself</summary><div style="margin-top:.8rem"><p class="muted small" style="margin-bottom:.8rem">Anyone who called, messaged or walked in. A bill photo fills most of this for you.</p>'
         . ap_form($csrf, 'enq_add',
             '<div class="formrow"><label class="f">Name<input type="text" name="name" required maxlength="80"></label><label class="f">WhatsApp number<input type="tel" name="phone" maxlength="20" placeholder="0300 1234567"></label><label class="f">City<input type="text" name="city" maxlength="60"></label></div>'
             . '<div class="formrow" style="margin-top:.6rem"><label class="f">DISCO<select name="disco"><option value="">Not known</option>' . ap_opts(AP_DISCOS, null) . '</select></label><label class="f">Monthly bill (Rs)<input type="number" name="monthly_bill" min="0" max="9999999"></label><label class="f">Sanctioned load (kW)<input type="number" step="0.1" name="sanctioned_kw" min="0" max="999"></label></div>'
@@ -169,7 +168,7 @@ function ap_v_chats(PDO $db, array $me, string $csrf): void {
     echo ap_conn_notice();
     $rows = ap_all($db, 'SELECT e.*, (SELECT body FROM ap_messages m WHERE m.enquiry_id = e.id AND m.company_id = e.company_id ORDER BY m.ts DESC, m.id DESC LIMIT 1) AS last_body FROM ap_enquiries e WHERE e.company_id = ? ORDER BY e.updated_at DESC LIMIT 60', [$cid]);
     echo '<div class="grid g2" style="align-items:start"><div class="card"><h2>Recent</h2>';
-    if (!$rows) echo '<p class="empty">No conversations yet. Add an enquiry and log its first message.</p>';
+    if (!$rows) echo '<p class="empty">No conversations yet. Open a customer and log their first message.</p>';
     foreach ($rows as $r) echo '<a href="' . ap_url('enquiry', ['id' => $r['id']]) . '" style="display:block;text-decoration:none;padding:.6rem 0;border-bottom:1px solid var(--line)"><strong>' . h($r['name']) . '</strong> ' . ($r['needs_you'] ? '<span class="chip warn">Needs you</span>' : '') . '<br><span class="muted small">' . h(mb_strimwidth((string) ($r['last_body'] ?? 'No messages yet'), 0, 90, '…')) . '</span></a>';
     echo '</div><div class="card"><h2>Try the first reply</h2><p class="muted small" style="margin-bottom:.7rem">Paste a customer message to see the draft your wording and rules produce. Nothing is saved or sent.</p>'
         . ap_form($csrf, 'test_chat', '<label class="f">Customer message<textarea name="body" required maxlength="1500" placeholder="Hi, price for 10 kW solar system? My bill is 45,000. I am in Lahore."></textarea></label><button class="btn ink" type="submit" style="margin-top:.6rem">Draft a reply</button>');
@@ -329,12 +328,12 @@ function ap_report_text(PDO $db, int $cid, string $company): string {
     $survey = $n("SELECT COUNT(*) FROM ap_enquiries WHERE company_id = ? AND stage = 'survey'");
     $needs = $n("SELECT COUNT(*) FROM ap_enquiries WHERE company_id = ? AND needs_you = 1 AND stage NOT IN ('won','lost')");
     $faults = $n("SELECT COUNT(*) FROM ap_faults WHERE company_id = ? AND status = 'open'");
-    return $company . ' · ' . sr_today_pk() . "\nNew enquiries today: $new\nBills received (open): $bill\nQuotes built today: $quoted\nSurveys booked (open): $survey\nNeed a person: $needs\nOpen faults: $faults";
+    return $company . ', ' . (new DateTime('now', sr_tz()))->format('j F Y') . "\n\nNew customers today: $new\nBills received, not yet quoted: $bill\nQuotations made today: $quoted\nSurveys booked: $survey\nNeed a person: $needs\nOpen faults: $faults";
 }
 
 function ap_v_reports(PDO $db, array $me, string $csrf): void {
     $cid = (int) $me['company_id'];
-    echo '<div class="grid g2" style="align-items:start"><div class="card"><h2>Evening report</h2><pre class="wa-bub">' . h(ap_report_text($db, $cid, $me['company_name'])) . '</pre><p class="muted small" style="margin-top:.6rem">Every number comes from what is logged in the app. Delivery to your WhatsApp starts when WhatsApp is connected. Until then, copy it from here.</p></div>'
+    echo '<div class="grid g2" style="align-items:start"><div class="card"><h2>Evening report</h2><pre class="wa-bub">' . h(ap_report_text($db, $cid, $me['company_name'])) . '</pre><p class="muted small" style="margin-top:.6rem">Every number comes from what is logged in the app. Copy it and send it to whoever needs it.</p><button class="btn ghost sm" type="button" style="margin-top:.6rem" onclick="var b=this;navigator.clipboard.writeText(b.parentNode.querySelector(\'pre\').textContent).then(function(){b.textContent=\'Copied\';setTimeout(function(){b.textContent=\'Copy report\'},1800)})">Copy report</button></div>'
         . '<div class="card"><h2>Your data</h2><p class="muted small" style="margin-bottom:.8rem">Download everything as spreadsheet files whenever you like.</p><div class="rowbtns"><a class="btn ghost" href="' . ap_url('export', ['t' => 'enquiries']) . '">Enquiries (CSV)</a><a class="btn ghost" href="' . ap_url('export', ['t' => 'quotes']) . '">Quotes (CSV)</a><a class="btn ghost" href="' . ap_url('export', ['t' => 'systems']) . '">Warranty register (CSV)</a></div></div></div>';
 }
 
@@ -344,11 +343,11 @@ function ap_v_settings(PDO $db, array $me, string $csrf): void {
     $f = fn($k, $label, $step = '1') => '<label class="f">' . h($label) . '<input type="number" step="' . $step . '" min="0" name="' . $k . '" value="' . h($r[$k] ?? '') . '"></label>';
     echo '<div class="grid g2" style="align-items:start"><div class="card" id="password"><h2>Password</h2>' . ap_form($csrf, 'pw_change', '<label class="f">Current password<input type="password" name="current" required autocomplete="current-password"></label><label class="f" style="margin-top:.6rem">New password (at least 10 characters)<input type="password" name="new" required minlength="10" autocomplete="new-password"></label><div style="margin-top:.7rem"><button class="btn" type="submit">Change password</button></div>') . '</div>';
     if ($me['must_change']) { echo '</div>'; return; }
-    echo '<div class="card"><h2>Connections</h2><p style="padding:.4rem 0"><span class="chip ' . (ai_connected() ? 'ok' : 'warn') . '">' . (ai_connected() ? 'Connected' : 'Not connected yet') . '</span> AI reading and drafting</p><p style="padding:.4rem 0"><span class="chip ' . (wa_connected() ? 'ok' : 'warn') . '">' . (wa_connected() ? 'Connected' : 'Not connected yet') . '</span> WhatsApp sending and receiving</p><p class="muted small">We set these up with you. You never type a key or password into this page.</p></div>'
+    echo '<div class="card"><h2>Connections</h2><p style="padding:.4rem 0"><span class="chip ' . (ai_connected() ? 'ok' : 'warn') . '">' . (ai_connected() ? 'On' : 'Not switched on yet') . '</span> Photo reading and reply drafting</p><p class="muted small">Messages are never sent on their own. You read each one and send it from your own WhatsApp. We set the reader up with you; you never type a key or password into this page.</p></div>'
         . '<div class="card" id="rates"><h2>Rate sheet</h2><p class="muted small" style="margin-bottom:.6rem">Your prices in rupees. Quotes use only these. Leave a line empty to leave it out.</p>' . ap_form($csrf, 'rates_save',
             '<div class="formrow">' . $f('panel_per_w', 'Panels, Rs per watt', '0.01') . $f('inverter_per_kw', 'Inverter, Rs per kW') . '</div><div class="formrow" style="margin-top:.6rem">' . $f('structure_per_kw', 'Structure, Rs per kW') . $f('wiring_per_kw', 'Wiring, Rs per kW') . '</div><div class="formrow" style="margin-top:.6rem">' . $f('labour_per_kw', 'Labour, Rs per kW') . $f('battery_per_kwh', 'Battery, Rs per kWh') . '</div><div class="formrow" style="margin-top:.6rem">' . $f('file_fee', 'DISCO file fee, Rs') . $f('margin_pct', 'Margin, percent', '0.1') . $f('valid_days', 'Quote valid, days') . '</div><div style="margin-top:.7rem"><button class="btn" type="submit">Save rates</button></div>') . '</div>'
-        . '<div class="card"><h2>Wording and limits</h2>' . ap_form($csrf, 'wording_save',
-            '<label class="f">How you greet a new customer<textarea name="greeting" maxlength="500">' . h(ap_kv($db, $cid, 'greeting', '')) . '</textarea></label><label class="f" style="margin-top:.6rem">Battery follow-up message<textarea name="battery_msg" maxlength="500">' . h(ap_kv($db, $cid, 'battery_msg', '')) . '</textarea></label><label class="f" style="margin-top:.6rem">Battery messages per day<input type="number" name="battery_daily" min="1" max="200" value="' . h(ap_kv($db, $cid, 'battery_daily', '20')) . '"></label><div style="margin-top:.7rem"><button class="btn" type="submit">Save</button></div>') . '</div>';
+        . '<div class="card"><h2>Your wording</h2>' . ap_form($csrf, 'wording_save',
+            '<label class="f">How you greet a new customer<textarea name="greeting" maxlength="500">' . h(ap_kv($db, $cid, 'greeting', '')) . '</textarea></label><div style="margin-top:.7rem"><button class="btn" type="submit">Save</button></div>') . '</div>';
     echo '<div class="card"><h2>Team</h2>';
     foreach (ap_all($db, 'SELECT * FROM ap_users WHERE company_id = ? ORDER BY id', [$cid]) as $u) echo '<p style="padding:.35rem 0;border-bottom:1px solid var(--line)"><strong>' . h($u['name']) . '</strong> <span class="muted small">' . h($u['email']) . ' · ' . h($u['role']) . '</span></p>';
     if ($me['role'] === 'owner') {
@@ -470,7 +469,7 @@ function ap_handle_action(PDO $db, array $me, string $a, string $view): void {
             }
             ap_flash('ok', 'Rates saved.'); return;
         case 'wording_save':
-            ap_kv_set($db, $cid, 'greeting', $p('greeting', 500)); ap_kv_set($db, $cid, 'battery_msg', $p('battery_msg', 500)); ap_kv_set($db, $cid, 'battery_daily', (string) max(1, min(200, $int('battery_daily') ?: 20)));
+            ap_kv_set($db, $cid, 'greeting', $p('greeting', 500));
             ap_flash('ok', 'Saved.'); return;
         case 'quote_add':
             $kw = (float) ($_POST['kw'] ?? 0); $bat = max(0.0, (float) ($_POST['battery_kwh'] ?? 0)); $cust = $p('customer', 80);
