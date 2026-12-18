@@ -469,15 +469,15 @@ function adm_view_companies(PDO $db, array $ctx): void {
         echo '<div style="margin-top:.6rem"><form method="post">' . $csrf . '<input type="hidden" name="action" value="ai_test"><input type="hidden" name="back" value="companies"><button class="btn ghost sm" type="submit">Test the connection</button></form></div><p class="note">The AI key comes from the private settings file on the host.</p>';
     }
     echo '</div>';
-    // Free tools: master switch, daily limits and the last 7 days of photo reads
+    // Workbench photo reading: master switch, daily limits and the last 7 days of photo reads
     $toolsOn = sr_setting('tools_on', '1') === '1';
-    $ipCap = max(1, min(200, (int) sr_setting('tools_ip_cap', '25')));
+    $coCap = max(1, min(500, (int) sr_setting('tools_co_cap', '60')));
     $dayCap = max(1, min(5000, (int) sr_setting('tools_day_cap', '200')));
-    echo '<div class="card" style="margin-bottom:1rem"><h3>Free tools: photo reading</h3><p>Reading is <b>' . ($toolsOn ? 'on' : 'paused') . '</b>. Typing details by hand always works.</p>'
+    echo '<div class="card" style="margin-bottom:1rem"><h3>Workbench: photo reading</h3><p>Only signed-in owners can use it. Reading is <b>' . ($toolsOn ? 'on' : 'paused') . '</b>. Typing details by hand always works.</p>'
         . '<form method="post" style="display:grid;gap:.6rem;margin-top:.8rem;max-width:520px">' . $csrf . '<input type="hidden" name="action" value="tools_save"><input type="hidden" name="back" value="companies">'
         . '<label class="f"><span><input type="checkbox" name="tools_on" value="1"' . ($toolsOn ? ' checked' : '') . '> Photo reading is on</span></label>'
-        . '<label class="f">Reads per visitor per day<input type="number" name="ip_cap" min="1" max="200" value="' . $ipCap . '"></label>'
-        . '<label class="f">Reads for the whole site per day<input type="number" name="day_cap" min="1" max="5000" value="' . $dayCap . '"></label>'
+        . '<label class="f">Reads per company per day<input type="number" name="co_cap" min="1" max="500" value="' . $coCap . '"></label>'
+        . '<label class="f">Reads for all companies together per day<input type="number" name="day_cap" min="1" max="5000" value="' . $dayCap . '"></label>'
         . '<div><button class="btn sm" type="submit">Save</button></div></form>';
     try {
         $since = gmdate('Y-m-d H:i:s', time() - 7 * 86400);

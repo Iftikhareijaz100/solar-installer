@@ -218,7 +218,7 @@ ul, ol { margin: 0; padding: 0; }
 @media (prefers-reduced-motion: reduce) {
   html, html.can-smooth { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .js [data-reveal] { opacity: 1; translate: none; scale: none; filter: none; }
+  .js [data-reveal], .js [data-reveal]:not(.in) { opacity: 1; translate: none; scale: none; filter: none; transition: none; }
 }
 
 /* More life: button shine, card lift, kinetic band, cursor glow on dark bands */
@@ -272,3 +272,15 @@ ul, ol { margin: 0; padding: 0; }
 /* Words in a big line light up one by one as you scroll (fx.js) */
 .fx-on .fillwords .fw { opacity: .18; transition: opacity .25s; }
 @media (prefers-reduced-motion: reduce) { .glowline::after { animation: none; } .fillwords .fw { opacity: 1; } }
+
+/* Printing a page (most often a guide): all content visible, no fixed chrome, ink on white */
+@media print {
+  .js [data-reveal], .js [data-reveal]:not(.in) { opacity: 1 !important; translate: none !important; scale: none !important; filter: none !important; }
+  .site-head, .msheet, .mobile-cta, .hprog, .skip, .foot-glow, .gridtex, .h-orb { display: none !important; }
+  body { background: #fff !important; color: #000; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; color: #444; }
+  .btn::after, .btn-wa::after, .head-wa::after { content: none !important; }
+}
+
+/* Anchor jumps land below the fixed header */
+section[id], form[id], [id].band, h2[id] { scroll-margin-top: 96px; }

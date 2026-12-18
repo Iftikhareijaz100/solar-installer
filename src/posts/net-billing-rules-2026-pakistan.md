@@ -71,4 +71,4 @@ The 2026 rules first required a licence and a fee for every prosumer. NEPRA late
 
 ## How we help with this
 
-We keep a net metering checklist for every customer from the electricity company's current list, store each agreement's end date, and flag a quotation when the size is above the sanctioned load. If a customer needs more load, the [load extension letter](/free-checks) is written for you.
+We keep a net metering checklist for every customer, track each file from documents to meter change, and flag a quotation when the size is above the sanctioned load. If a customer needs more load, the [load extension letter](/free-checks) is written for you.

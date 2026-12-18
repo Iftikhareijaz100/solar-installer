@@ -54,7 +54,7 @@ const nav = [
 const year = new Date().getFullYear();
 const here = path.replace(/\/$/, '') || '/';
 const isOn = (h) => !h.includes('#') && (here === h || here.startsWith(h + '/'));
-const callHref = here === '/' ? '#contact' : '/contact';
+const callHref = here === '/' ? '#contact' : here === '/contact' ? '#contact-page-form' : '/contact';
 ---
 <!doctype html>
 <html lang="en-PK">
@@ -339,6 +339,7 @@ const callHref = here === '/' ? '#contact' : '/contact';
   .foot-brand p { color: var(--t-d2); max-width: 32ch; }
   .foot-h { font-size: var(--s-1); color: var(--t-d3); margin-bottom: 0.9rem; }
   .foot-grid ul { list-style: none; display: grid; gap: 0.6rem; }
+  @media (pointer: coarse) { .foot-grid ul { gap: 0.15rem; } .foot-grid ul a, .foot-phone a { display: inline-block; padding-block: 0.45rem; } }
   .foot-grid ul a { text-decoration: none; color: var(--t-d1); }
   .foot-grid ul a:hover { text-decoration: underline; }
   .foot-base { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line-d); font-size: var(--s-1); color: var(--t-d3); }

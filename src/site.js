@@ -26,4 +26,4 @@ export const GROUPS = [
 
 export const APP_URL = '/app';
 export const TRIAL_URL = '/contact';
-export const UPDATED = '11 December 2026';
+export const UPDATED = '18 December 2026';

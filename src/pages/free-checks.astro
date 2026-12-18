@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Helpers from '../components/Helpers.astro';
-import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icons.astro';
 import { TRIAL_URL, SITE } from '../site.js';
 
@@ -32,7 +31,7 @@ const schema = [
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: fcfaq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
 ];
 ---
-<Base title="Free Solar String Voltage Calculator" description="Free checks for solar installers in Pakistan: string voltage calculator, bill check, quotation maker, inverter error meaning and load extension letter." path="/free-checks" ogImage="/og/free-checks.jpg" crumb="Free checks" schema={schema}>
+<Base title="Free Solar String Voltage Calculator" description="Free checks for solar installers in Pakistan: string voltage calculator, bill check, quotation maker, inverter error meaning and load extension letter." path="/free-checks" ogImage="/og/free-checks.jpg" crumb="Free checks" schema={schema} waText="Hi SolarRequests, I tried the free checks and want to know about the other jobs.">
   <PageHero kicker="Free checks" title="Five everyday checks, free for installers." lede="Small jobs your team does every week, done in a minute. Free in your account from the first day of the trial, whether or not you hand us any other work." crumbs={[{ href: '/', label: 'Home' }, { label: 'Free checks' }]}>
     <div class="fc-cta">
       <a class="btn btn-light" href={TRIAL_URL}>Get free access <Icon name="arrow" /></a>
@@ -58,7 +57,7 @@ const schema = [
     </div>
   </section>
 
-  <div id="try"><Helpers /></div>
+  <div id="try"><Helpers calcOnly /></div>
 
   <section class="band how-calc" aria-labelledby="calc-h">
     <div class="wrap hc-grid">
@@ -70,10 +69,10 @@ const schema = [
       <div class="hc-box">
         <p class="hc-f">Cold string voltage = Voc × (1 + coefficient × (25 − coldest °C) ÷ 100) × panels in series</p>
         <ol class="hc-ex">
-          <li><b>Example panel:</b> Voc 52.5 V, coefficient 0.28 % per °C</li>
-          <li><b>Coldest morning:</b> 0 °C, so the voltage rises 0.28 × 25 = 7 %</li>
-          <li><b>One panel when cold:</b> 52.5 × 1.07 = 56.2 V</li>
-          <li><b>Ten in series:</b> 562 V, too high for a 500 V inverter. Eight in series gives 449 V.</li>
+          <li><b>Example panel:</b> Voc 52.5&nbsp;V, coefficient 0.30&nbsp;% per&nbsp;°C</li>
+          <li><b>Coldest morning:</b> 0&nbsp;°C, so the voltage rises 0.30&nbsp;×&nbsp;25&nbsp;=&nbsp;7.5&nbsp;%</li>
+          <li><b>One panel when cold:</b> 52.5&nbsp;×&nbsp;1.075&nbsp;=&nbsp;56.4&nbsp;V</li>
+          <li><b>Ten in series:</b> 564&nbsp;V, too high for a 500&nbsp;V inverter. Eight in series gives 452&nbsp;V. These are the numbers in the calculator above.</li>
         </ol>
         <a class="hc-more" href="/blog/solar-string-voltage-cold-morning">Read the full guide with the current and MPPT checks <Icon name="arrow" width="18" height="18" /></a>
       </div>
@@ -87,7 +86,6 @@ const schema = [
       <p class="fc-links">Related guides: <a href="/blog/read-electricity-bill-for-solar">reading an electricity bill</a>, <a href="/blog/solar-quotation-checklist">what a good quotation includes</a>, <a href="/blog/net-billing-rules-2026-pakistan">net billing rules 2026</a>.</p>
     </div>
   </section>
-  <CtaBand title="Want us to take the bigger jobs too?" text="Quotations, customer records, follow-ups and files, set up and run for you." message="Hi SolarRequests, I tried the free checks and want to know about the other jobs." />
 </Base>
 
 <style>

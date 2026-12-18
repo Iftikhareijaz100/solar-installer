@@ -36,8 +36,8 @@ const plans = [
   },
 ];
 const faq = [
-  ['Why is there no price on this page?', 'Prices depend on which jobs you hand over and how many customers you handle in a month. You get the price in rupees, in writing, before you pay anything, and it does not change during the trial.'],
-  ['Is there a contract?', 'No. You can stop at any time and ask us to delete your data. Read the plain-language terms on the terms page.'],
+  ['Why is there no price on this page?', 'Prices depend on which jobs you hand over and how many customers you handle in a month. You get the price in rupees, in writing, before you pay anything.'],
+  ['Is there a contract?', 'No. You can stop at any time and ask us to delete your data.'],
   ['What else will I pay for?', 'Nothing hidden. If a job ever needs an outside service with its own cost, you see the amount in writing before it is switched on.'],
 ];
 const schema = [
@@ -86,8 +86,9 @@ const schema = [
 
   <section class="band pfaq">
     <div class="wrap">
+      <div class="head"><h2>Questions about the price</h2></div>
       <dl class="pq">
-        {faq.map(([q, a]) => <div data-reveal><dt>{q}</dt><dd>{a}</dd></div>)}
+        {faq.map(([q, a], i) => <div data-reveal style={`--d:${i}`}><dt>{q}</dt><dd>{a}{q === 'Is there a contract?' && <> The <a href="/terms">terms</a> are written in plain words.</>}</dd></div>)}
       </dl>
     </div>
   </section>
@@ -96,7 +97,7 @@ const schema = [
 <style>
   .plans { background: var(--day); }
   .plan-grid { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
-  .plan { background: #fff; border-radius: 24px; padding: 1.6rem; display: grid; gap: 1rem; align-content: start; box-shadow: inset 0 0 0 1px var(--line); transition: transform 0.45s var(--ease), box-shadow 0.45s; }
+  .plan { background: #fff; border-radius: 24px; padding: 1.6rem; display: flex; flex-direction: column; gap: 1rem; box-shadow: inset 0 0 0 1px var(--line); transition: transform 0.45s var(--ease), box-shadow 0.45s; }
   .plan:hover { transform: translateY(-5px); box-shadow: inset 0 0 0 1px var(--line-2), 0 36px 60px -44px rgba(10, 19, 48, 0.6); }
   .plan.mid { background: var(--ink); color: #fff; }
   .plan.mid .btn-wa { --bg: var(--wa); }
@@ -109,7 +110,9 @@ const schema = [
   .p-items li { display: grid; grid-template-columns: 20px 1fr; gap: 0.6rem; color: var(--ink-2); font-size: 0.97rem; line-height: 1.4; }
   .p-items svg { color: var(--ok); margin-top: 2px; }
   .plan.mid .p-items svg { color: var(--sun-2); }
-  .plan .btn { align-self: end; margin-top: 0.6rem; }
+  .plan .btn { margin-top: auto; align-self: stretch; justify-content: center; }
+  .p-items { margin-bottom: 0.6rem; }
+  .pq dd a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
   .fees { background: var(--day-2); }
   .f-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 1rem + 4vw, 5rem); align-items: start; }
   .fees .head { margin-bottom: 0; }

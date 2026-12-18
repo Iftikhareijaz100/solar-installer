@@ -1,6 +1,8 @@
 ---
 import Icon from './Icons.astro';
 import { TRIAL_URL } from '../site.js';
+// calcOnly: on the Free checks page the five checks are already listed above, so this block only introduces the calculator
+const { calcOnly = false } = Astro.props;
 const items = [
   ['Setup check', 'Will this panel string suit this inverter on a cold morning? Read from a photo of the labels.'],
   ['Bill check', 'Do the units match the meter readings? A correction letter if they don’t.'],
@@ -14,14 +16,24 @@ const items = [
   <div class="h-orb" aria-hidden="true"></div>
   <div class="wrap hg">
     <div>
-      <div class="head">
-        <p class="kicker">Free for installers</p>
-        <h2 id="free-h">Five everyday checks, free in your account.</h2>
-        <p>Small jobs your team does every week, done in a minute. Included free from the first day of your trial.</p>
-      </div>
-      <ul class="hl">
-        {items.map(([t, d], i) => <li data-reveal style={`--d:${i}`}><Icon name="check" width="20" height="20" /><div><b>{t}</b><span>{d}</span></div></li>)}
-      </ul>
+      {calcOnly ? (
+        <div class="head">
+          <p class="kicker">No sign-up needed</p>
+          <h2 id="free-h">Try the string check now.</h2>
+          <p>Change the three numbers and the answer updates as you type. It uses the same cold-morning rule as the full check in your account, which also reads the labels from a photo and tests current and the working range.</p>
+        </div>
+      ) : (
+        <div class="head">
+          <p class="kicker">Free for installers</p>
+          <h2 id="free-h">Five everyday checks, free in your account.</h2>
+          <p>Small jobs your team does every week, done in a minute. Included free from the first day of your trial.</p>
+        </div>
+      )}
+      {!calcOnly && (
+        <ul class="hl">
+          {items.map(([t, d], i) => <li data-reveal style={`--d:${i}`}><Icon name="check" width="20" height="20" /><div><b>{t}</b><span>{d}</span></div></li>)}
+        </ul>
+      )}
       <a class="btn btn-sun" href={TRIAL_URL}>Get free access <Icon name="arrow" /></a>
     </div>
 

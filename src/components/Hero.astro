@@ -106,7 +106,8 @@ const terms = ['Quotations', 'Bill photos', 'Customer records', 'Net metering fi
   .k3 { right: 3%; top: 56%; animation-delay: 3.4s, 4.1s; }
   @keyframes chipin { from { opacity: 0; transform: translateY(14px) scale(.9); } to { opacity: 1; transform: none; } }
   @keyframes bob { 50% { translate: 0 -6px; } }
-  @media (max-width: 700px) { .k3 { display: none; } .chip { font-size: .72rem; padding: .45rem .65rem; } .k1 { left: 20%; top: 8%; } .k2 { left: 52%; top: 0%; } }
+  /* the scene is 150% wide on phones, so the visible part is 16.7% to 83.3% */
+  @media (max-width: 700px) { .k3 { display: none; } .chip { font-size: .72rem; padding: .45rem .65rem; } .k1 { left: 19%; top: 12%; } .k2 { left: auto; right: 19%; top: 0%; } }
   .rays { animation: spin 60s linear infinite; }
   .cloud { animation: drift 38s ease-in-out infinite alternate; }
   .c2 { animation-duration: 52s; animation-direction: alternate-reverse; }

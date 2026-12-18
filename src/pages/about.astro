@@ -25,7 +25,7 @@ const rules = [
   <section class="band ab">
     <div class="wrap">
       <dl class="facts">
-        {facts.map(([k, v], i) => <div data-reveal style={`--d:${i % 2}`}><dt>{k}</dt><dd>{v}</dd></div>)}
+        {facts.map(([k, v], i) => <div data-reveal style={`--d:${i % 2}`}><dt>{k}</dt><dd>{k === 'How you reach us' ? <><a href={wa('Hi SolarRequests, I have a question.')} target="_blank" rel="noopener">WhatsApp {SITE.phoneDisplay}</a>. A person replies, not a bot.</> : k === 'Where we work' ? <Fragment set:html={v.replace('K-Electric', '<span class="nw">K-Electric</span>')} /> : v}</dd></div>)}
       </dl>
       <div class="honest">
         <h2>What we are honest about</h2>
@@ -55,6 +55,8 @@ const rules = [
   .facts > div { padding: 1.4rem 1.5rem; border-radius: 20px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
   .facts dt { font: 700 var(--s1)/1.2 var(--fd); margin-bottom: .5rem; }
   .facts dd { margin: 0; color: var(--ink-2); line-height: 1.6; }
+  .facts dd a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--sun); text-underline-offset: 3px; }
+  .facts :global(.nw) { white-space: nowrap; }
   .honest { margin-top: 1.6rem; padding: clamp(1.4rem, 1rem + 1vw, 2rem); border-radius: 22px; background: var(--night); color: var(--t-d1); }
   .honest h2 { font-size: var(--s2); margin-bottom: .6rem; }
   .honest p { color: var(--t-d2); max-width: 70ch; line-height: 1.6; }

@@ -1,5 +1,5 @@
 <?php
-// The one AI endpoint behind the free tools. Photos are passed to the AI service and never saved.
+// The one AI endpoint behind the Workbench in the owner app. Signed-in owners only. Photos are passed to the AI service and never saved.
 declare(strict_types=1);
 require __DIR__ . '/_db.php';
 require __DIR__ . '/_ai.php';
@@ -33,6 +33,19 @@ if (!($viaHeader || $sameSite) || !$originOk) {
     fail(403, 'Open this tool on solarrequests.com.');
 }
 
+// Only a signed-in owner (the Workbench in /app) may use the reader. Same session cookie and the same expiry rules as app.php.
+$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+session_name($https ? '__Host-ap' : 'sr_app');
+session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
+ini_set('session.use_strict_mode', '1');
+ini_set('session.use_only_cookies', '1');
+session_start();
+$uid = (int) ($_SESSION['uid'] ?? 0);
+$fresh = $uid > 0 && time() - (int) ($_SESSION['last'] ?? 0) <= 3600 && time() - (int) ($_SESSION['t0'] ?? 0) <= 43200;
+if ($fresh) $_SESSION['last'] = time();
+session_write_close();
+if (!$fresh) fail(401, 'You were signed out. Sign in again, then try once more.');
+
 $raw = file_get_contents('php://input', false, null, 0, 7000001);
 if ($raw === false || strlen($raw) > 7000000) fail(413, 'Those photos are too large together. Use fewer photos.');
 $in = json_decode($raw, true);
@@ -53,16 +66,21 @@ if ($task['needs_image'] && !$images) fail(422, 'Add a photo first.');
 if (!$images && $text === '') fail(422, 'Add a photo or type the details first.');
 
 $db = sr_db();
-if (!$db || !ai_connected()) fail(503, 'The photo reader is not set up yet.' . TYPE_IT);
+if (!$db) fail(503, 'The photo reader is not available right now.' . TYPE_IT);
+$st = $db->prepare('SELECT u.company_id FROM ap_users u JOIN ap_companies c ON c.id = u.company_id WHERE u.id = ? AND u.disabled = 0');
+$st->execute([$uid]);
+$companyId = (int) ($st->fetchColumn() ?: 0);
+if ($companyId < 1) fail(401, 'You were signed out. Sign in again, then try once more.');
+if (!ai_connected()) fail(503, 'The photo reader is not set up yet.' . TYPE_IT);
 if (sr_setting('tools_on', '1') !== '1') fail(503, 'The photo reader is paused for now.' . TYPE_IT);
 
-// Spending limits: per visitor and for everyone together, per day
-$perVisitor = max(1, min(200, (int) sr_setting('tools_ip_cap', '25')));
+// Spending limits: per company and for all companies together, per day
+$perCompany = max(1, min(500, (int) sr_setting('tools_co_cap', '60')));
 $everyone = max(1, min(5000, (int) sr_setting('tools_day_cap', '200')));
 try {
-    if (sr_rate_blocked($db, 'tool', $perVisitor, 86400)) fail(429, 'You have used today’s free reads. Try again tomorrow.' . TYPE_IT);
-    if (sr_rate_blocked($db, 'tool-all', $everyone, 86400, 'global')) fail(429, 'The free photo reader has reached today’s limit.' . TYPE_IT);
-    sr_rate_add($db, 'tool', 86400);
+    if (sr_rate_blocked($db, 'tco' . $companyId, $perCompany, 86400, 'global')) fail(429, 'Your company has used today’s ' . $perCompany . ' photo reads. They reset in 24 hours.' . TYPE_IT);
+    if (sr_rate_blocked($db, 'tool-all', $everyone, 86400, 'global')) fail(429, 'The photo reader has reached today’s limit for everyone. Message us on WhatsApp if you need more today.' . TYPE_IT);
+    sr_rate_add($db, 'tco' . $companyId, 86400, 'global');
     sr_rate_add($db, 'tool-all', 86400, 'global');
 } catch (Throwable $e) {
     error_log('solarrequests tool limit: ' . $e->getMessage());
@@ -88,7 +106,7 @@ $msgs = [['role' => 'system', 'content' => $system], ['role' => 'user', 'content
 $json = null; $lastOk = false;
 for ($try = 0; $try < 2 && !is_array($json); $try++) {
     if ($try) usleep(700000);
-    $r = ai_chat($db, 0, 'tool-' . $id, $msgs, $task['tokens']);
+    $r = ai_chat($db, $companyId, 'tool-' . $id, $msgs, $task['tokens']);
     if (empty($r['ok'])) continue;
     $lastOk = true;
     $a = strpos($r['text'], '{');
