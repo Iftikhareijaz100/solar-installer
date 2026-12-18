@@ -45,7 +45,7 @@ const jobs = [
   .job h3 { font-size: var(--s1); }
   .job p { color: var(--ink-2); font-size: 0.98rem; line-height: 1.55; }
   .tag { display: inline-flex; align-items: center; gap: 0.4rem; justify-self: start; font-size: 0.82rem; font-weight: 650; color: var(--ok); background: #e6f4ea; padding: 0.3rem 0.7rem; border-radius: 99px; }
-  .more { grid-column: 1 / -1; grid-template-rows: none; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; background: var(--night); color: var(--t-d1); box-shadow: none; }
+  .more { grid-column: 1 / -1; grid-template-rows: none; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; background: radial-gradient(600px 300px at 100% 0%, rgba(61,107,255,.35), transparent 70%), var(--night); overflow: hidden; color: var(--t-d1); box-shadow: none; }
   .more h3 { font-size: var(--s2); max-width: 26ch; }
   .more p { color: var(--t-d2); margin-top: 0.5rem; max-width: 60ch; }
   @media (max-width: 980px) { .jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -10,7 +10,7 @@ const plans = [
     tag: '14 days',
     line: 'On your real customers, set up for you by a person.',
     items: ['The jobs we agree on the call', 'All five free checks', 'Set up with you on one call', 'No card, no contract'],
-    cta: ['Get a free setup call', '/contact', 'ink'],
+    cta: ['Get a free setup call', '/contact', 'sun'],
   },
   {
     name: 'Starter',
@@ -48,7 +48,7 @@ const faq = [
     <div class="wrap">
       <ul class="plan-grid">
         {plans.map((p, i) => (
-          <li class={`plan spot${p.mid ? ' mid' : ''}`} data-reveal style={`--d:${i % 4}`}>
+          <li class={`plan spot${p.mid ? ' mid glowline' : ''}`} data-reveal style={`--d:${i % 4}`}>
             <div class="p-top"><h2>{p.name}</h2><span class="tag">{p.tag}</span></div>
             <p class="p-line">{p.line}</p>
             <ul class="p-items">{p.items.map((x) => <li><Icon name="check" width="18" height="18" />{x}</li>)}</ul>

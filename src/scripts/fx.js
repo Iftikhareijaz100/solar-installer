@@ -121,4 +121,114 @@ if (!reduced) {
   });
 }
 
+// ---------- Scroll story layer (added): every section gets its own movement ----------
+if (!reduced) {
+  root.classList.add('fx-on');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const mm = gsap.matchMedia();
+
+  // Hero: the house moves closer as you scroll away
+  const scene = document.querySelector('[data-scene]');
+  if (scene) gsap.to(scene, { scale: 1.14, yPercent: 6, transformOrigin: '50% 100%', ease: 'none', scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom top', scrub: true } });
+
+  // The running strip leans with scroll speed
+  const strips = document.querySelectorAll('.strip-track, .kinetic .row');
+  if (strips.length) {
+    const skew = gsap.quickTo(strips, 'skewX', { duration: 0.5, ease: 'power3' });
+    ScrollTrigger.create({ onUpdate: (self) => skew(gsap.utils.clamp(-7, 7, self.getVelocity() / -320)) });
+  }
+
+  // Page headers on inner pages: text drifts up, the glow and grid drift slower
+  document.querySelectorAll('.ph').forEach((ph) => {
+    const copy = ph.querySelector('.ph-inner');
+    if (copy) gsap.to(copy, { yPercent: -14, opacity: 0.35, ease: 'none', scrollTrigger: { trigger: ph, start: 'top top', end: 'bottom top', scrub: true } });
+    const glow = ph.querySelector('.ph-glow');
+    if (glow) gsap.to(glow, { yPercent: 25, xPercent: -8, ease: 'none', scrollTrigger: { trigger: ph, start: 'top top', end: 'bottom top', scrub: true } });
+    const grid = ph.querySelector('.ph-grid-bg');
+    if (grid) gsap.to(grid, { backgroundPosition: '0 80px', ease: 'none', scrollTrigger: { trigger: ph, start: 'top top', end: 'bottom top', scrub: true } });
+  });
+
+  // Section headings settle a little slower than the page, which gives depth
+  document.querySelectorAll('.band .head').forEach((h) => {
+    gsap.fromTo(h, { y: 40 }, { y: -20, ease: 'none', scrollTrigger: { trigger: h, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+  });
+
+  // Glows and orbs drift
+  document.querySelectorAll('.p-orb, .h-orb, .foot-glow').forEach((o) => {
+    gsap.fromTo(o, { y: -60 }, { y: 90, ease: 'none', scrollTrigger: { trigger: o.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+
+  // Price band: the light inside the blue shifts as it passes
+  const pband = document.querySelector('[data-pband]');
+  if (pband) gsap.fromTo(pband, { backgroundPosition: '0% 0%, 0 0' }, { backgroundPosition: '-260px 120px, 0 0', ease: 'none', scrollTrigger: { trigger: pband, start: 'top bottom', end: 'bottom top', scrub: true } });
+
+  // Lists of cards: each card rises in from slightly further away (on top of the CSS reveal)
+  document.querySelectorAll('.jobs, .nlist, .plan-grid, .fc-list, .posts .grid, .rel ul, .pfacts, .hl').forEach((list) => {
+    const items = [...list.children];
+    gsap.from(items, { rotateX: 10, transformPerspective: 900, transformOrigin: '50% 100%', duration: 1.1, ease: 'power3.out', stagger: 0.07, scrollTrigger: { trigger: list, start: 'top 85%', once: true } });
+  });
+
+  // The free-check panel and the contact form glide in from the side
+  document.querySelectorAll('[data-try], .c-form, .tr-form').forEach((el) => {
+    const wide = innerWidth >= 900;
+    gsap.from(el, { x: wide ? 60 : 0, y: wide ? 0 : 40, rotate: wide ? 1.5 : 0, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
+  });
+
+  // Blog covers move inside their frame
+  document.querySelectorAll('.cover svg').forEach((svg) => {
+    gsap.fromTo(svg, { yPercent: -4, scale: 1.08 }, { yPercent: 4, scale: 1.08, ease: 'none', scrollTrigger: { trigger: svg.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+
+  // Footer headline lights up word by word
+  document.querySelectorAll('[data-fill]').forEach((line) => {
+    const words = line.querySelectorAll('.fw');
+    ScrollTrigger.create({ trigger: line, start: 'top 90%', end: 'top 35%', scrub: true, onUpdate: (self) => {
+      const n = Math.round(self.progress * words.length);
+      words.forEach((w, i) => { w.style.opacity = i < n ? '1' : ''; });
+    } });
+  });
+
+  // Cards lean toward the pointer
+  if (fine) {
+    document.querySelectorAll('.job:not(.more), .plan, .fc-list > li, .posts .card, .feat, .pain, .steps li, .nlist li').forEach((el) => {
+      el.classList.add('tilt');
+      const rx = gsap.quickTo(el, 'rotationX', { duration: 0.6, ease: 'power3' });
+      const ry = gsap.quickTo(el, 'rotationY', { duration: 0.6, ease: 'power3' });
+      el.addEventListener('pointerenter', () => gsap.set(el, { transformPerspective: 1000 }), { once: true });
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        ry(((e.clientX - r.left) / r.width - 0.5) * 7);
+        rx(-((e.clientY - r.top) / r.height - 0.5) * 7);
+      });
+      el.addEventListener('pointerleave', () => { rx(0); ry(0); });
+    });
+  }
+
+  // "How it starts": on large screens the section holds still while the three steps light up in turn
+  const steps = document.querySelector('[data-steps]');
+  if (steps) {
+    const rail = document.querySelector('[data-srail]');
+    mm.add('(min-width: 900px) and (min-height: 700px)', () => {
+      const items = [...steps.children];
+      steps.classList.add('pinmode');
+      const wrap = steps.closest('.wrap');
+      const st = ScrollTrigger.create({
+        trigger: wrap, start: 'top 90px', end: '+=' + Math.round(innerHeight * 1.1), pin: true, pinSpacing: true, scrub: true, anticipatePin: 1,
+        onUpdate: (self) => {
+          const p = self.progress;
+          if (rail) rail.style.transform = `scaleX(${p})`;
+          const k = Math.min(items.length - 1, Math.floor(p * items.length * 0.999));
+          items.forEach((li, i) => { li.classList.toggle('now', i === k); li.classList.toggle('done', i < k); });
+        },
+      });
+      return () => { st.kill(); steps.classList.remove('pinmode'); items.forEach((li) => li.classList.remove('now', 'done')); if (rail) rail.style.transform = ''; };
+    });
+    mm.add('(max-width: 899px), (max-height: 699px)', () => {
+      if (!rail) return;
+      const t = gsap.to(rail, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: steps, start: 'top 80%', end: 'bottom 50%', scrub: true } });
+      return () => t.kill();
+    });
+  }
+}
+
 ScrollTrigger.refresh();

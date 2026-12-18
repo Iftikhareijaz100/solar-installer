@@ -171,7 +171,7 @@ const callHref = here === '/' ? '#contact' : '/contact';
       <div class="foot-glow" aria-hidden="true"></div>
       <div class="wrap">
         <div class="foot-cta">
-          <p class="foot-big">Let us take the office work. Free for 14 days.</p>
+          <p class="foot-big fillwords" data-fill>{'Let us take the office work. Free for 14 days.'.split(' ').map((w) => <><span class="fw">{w}</span>{' '}</>)}</p>
           <div class="foot-actions">
             <a class="btn btn-light" href={callHref}>Get a free setup call <Icon name="arrow" /></a>
             <a class="btn btn-wa" href={wa(waText || 'Hi SolarRequests, I would like a free setup call for my solar company.')} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>

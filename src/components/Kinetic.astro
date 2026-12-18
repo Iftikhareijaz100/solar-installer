@@ -1,0 +1,14 @@
+---
+// Big words that slide sideways as you scroll (motion in fx.js). Plain text for screen readers.
+const a = ['Quotations', 'Customer records', 'Follow-ups', 'Net metering files'];
+const b = ['Warranty dates', 'Evening report', 'Bill photos', 'Cleaning reminders'];
+const rows = [[a, 1], [b, -1]];
+---
+<section class="kinetic" data-kinetic aria-label="The work we take over">
+  <p class="sr">The work we take over: {[...a, ...b].join(', ')}.</p>
+  {rows.map(([list, dir]) => (
+    <div class="row" data-row={dir} aria-hidden="true">
+      {[...list, ...list].map((w, i) => <><span>{w}</span><b>{i % 2 ? '✦' : '•'}</b></>)}
+    </div>
+  ))}
+</section>

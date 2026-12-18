@@ -187,8 +187,9 @@ ul, ol { margin: 0; padding: 0; }
 .dark .sample-tag { color: var(--t-d3); }
 
 /* Reveal on scroll (only hidden once JS has confirmed it can reveal) */
-.js [data-reveal] { opacity: 0; transform: translateY(26px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); transition-delay: calc(var(--d, 0) * 80ms); }
-.js [data-reveal].in { opacity: 1; transform: none; }
+/* Uses translate and scale (not transform), so pointer tilt and scroll motion in fx.js never fight it */
+.js [data-reveal] { transition: opacity 1s var(--ease), translate 1.1s var(--ease), scale 1.1s var(--ease), filter .9s var(--ease); transition-delay: calc(var(--d, 0) * 90ms); }
+.js [data-reveal]:not(.in) { opacity: 0; translate: 0 34px; scale: .975; filter: blur(5px); }
 
 /* Headline words rise out of a mask. Content is plain text without JS. */
 .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.04em 0.06em 0.12em; margin: -0.04em -0.06em -0.12em; }
@@ -217,7 +218,7 @@ ul, ol { margin: 0; padding: 0; }
 @media (prefers-reduced-motion: reduce) {
   html, html.can-smooth { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .js [data-reveal] { opacity: 1; transform: none; }
+  .js [data-reveal] { opacity: 1; translate: none; scale: none; filter: none; }
 }
 
 /* More life: button shine, card lift, kinetic band, cursor glow on dark bands */
@@ -228,11 +229,14 @@ ul, ol { margin: 0; padding: 0; }
 .spot:hover { translate: 0 -6px; box-shadow: 0 22px 44px -18px rgba(10,19,48,.28), inset 0 0 0 1px var(--line-2); }
 .kicker::before { animation: kpulse 3s ease-in-out infinite; }
 @keyframes kpulse { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--sun) 14%, transparent), 0 0 22px var(--sun); } }
-.kinetic { overflow: hidden; background: var(--day); padding-block: clamp(1.6rem, 1rem + 2vw, 3rem); border-block: 1px solid var(--line); }
-.kinetic .row { display: flex; width: max-content; gap: clamp(1.4rem, 3vw, 3rem); font: 800 clamp(2.6rem, 1.2rem + 7vw, 7.5rem)/1 var(--fd); letter-spacing: -0.045em; white-space: nowrap; will-change: transform; }
+.kinetic { overflow: hidden; background: #fff; padding-block: clamp(1.8rem, 1rem + 2.4vw, 3.4rem); border-block: 1px solid var(--line); position: relative; }
+.kinetic::before, .kinetic::after { content: ''; position: absolute; top: 0; bottom: 0; width: 12%; z-index: 1; pointer-events: none; }
+.kinetic::before { left: 0; background: linear-gradient(90deg, #fff, transparent); }
+.kinetic::after { right: 0; background: linear-gradient(-90deg, #fff, transparent); }
+.kinetic .row { display: flex; align-items: center; width: max-content; gap: clamp(1.4rem, 3vw, 3rem); font: 750 clamp(2.4rem, 1.1rem + 6vw, 6.4rem)/1.02 var(--fd); letter-spacing: -0.045em; white-space: nowrap; will-change: transform; }
 .kinetic .row span { color: var(--ink); }
-.kinetic .row span:nth-child(even) { color: transparent; -webkit-text-stroke: 2px var(--ink); }
-.kinetic .row b { color: var(--sun); font-weight: 800; }
+.kinetic .row:nth-child(3) span { color: transparent; -webkit-text-stroke: 1.5px #9aa7c4; }
+.kinetic .row b { color: var(--sun); font-weight: 400; font-size: .5em; }
 .kinetic .row + .row { margin-top: .4rem; }
 .dark { --mx: 50%; --my: 20%; }
 .dark.band::after, .scenes::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(520px circle at var(--mx) var(--my), rgba(110,145,255,.14), transparent 60%); }
@@ -252,3 +256,19 @@ ul, ol { margin: 0; padding: 0; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
 
 ::selection { background: #cdd9ff; color: var(--ink); }
+
+/* A slowly turning blue light around the edge of the most important cards */
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.glowline { position: relative; isolation: isolate; }
+.glowline::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--ang), transparent 0 55%, rgba(157, 181, 255, .9) 70%, #3d6bff 80%, transparent 92%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spinang 6s linear infinite; pointer-events: none; z-index: 2; }
+@keyframes spinang { to { --ang: 360deg; } }
+
+/* Cards that lean toward the pointer (set in fx.js) */
+.tilt { transform-style: preserve-3d; will-change: transform; }
+
+/* Soft blue grid texture for dark bands */
+.gridtex { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(143,169,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(143,169,255,.055) 1px, transparent 1px); background-size: 56px 56px; -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 80%); mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 80%); }
+
+/* Words in a big line light up one by one as you scroll (fx.js) */
+.fx-on .fillwords .fw { opacity: .18; transition: opacity .25s; }
+@media (prefers-reduced-motion: reduce) { .glowline::after { animation: none; } .fillwords .fw { opacity: 1; } }

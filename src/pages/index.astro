@@ -5,6 +5,7 @@ import Pains from '../components/Pains.astro';
 import Service from '../components/Service.astro';
 import Starts from '../components/Starts.astro';
 import Helpers from '../components/Helpers.astro';
+import Kinetic from '../components/Kinetic.astro';
 import Faq from '../components/Faq.astro';
 import ContactForm from '../components/ContactForm.astro';
 import Icon from '../components/Icons.astro';
@@ -56,6 +57,7 @@ const needs = ['Quotations', 'Customer records', 'Follow-ups', 'Net metering fil
   <Hero />
   <Pains />
   <Service />
+  <Kinetic />
   <Starts />
   <Helpers />
 
@@ -73,11 +75,12 @@ const needs = ['Quotations', 'Customer records', 'Follow-ups', 'Net metering fil
     </div>
   </section>
 
-  <section class="band price" aria-labelledby="price-h">
+  <section class="band price" aria-labelledby="price-h" data-pband>
+    <div class="p-orb" aria-hidden="true"></div>
     <div class="wrap p-in">
       <div>
         <p class="kicker">Price</p>
-        <h2 id="price-h">Free for 14 days. Then one price in rupees, in writing.</h2>
+        <h2 id="price-h" data-pricehead>Free for 14 days. Then one price in rupees, in writing.</h2>
       </div>
       <ul class="pfacts">
         <li><b class="num">0</b><span>Rupees during the trial. No card.</span></li>
@@ -111,7 +114,7 @@ const needs = ['Quotations', 'Customer records', 'Follow-ups', 'Net metering fil
           <a class="btn btn-wa" href={wa('Hi SolarRequests, I run a solar company and want a free setup call.')} target="_blank" rel="noopener"><Icon name="chat" />WhatsApp <span class="num">{SITE.phoneDisplay}</span></a>
         </div>
       </div>
-      <div class="c-form">
+      <div class="c-form glowline">
         <ContactForm id="home-form" heading="Request a free setup call" submit="Request my free call" legend="Which job would help you most?" needs={needs} doneNote="A person from SolarRequests will message you on WhatsApp to fix a time." />
       </div>
     </div>
@@ -130,6 +133,8 @@ const needs = ['Quotations', 'Customer records', 'Follow-ups', 'Net metering fil
   @media (max-width: 980px) { .nlist { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 640px) { .nlist { grid-template-columns: 1fr; } }
 
+  .p-orb { position: absolute; right: -120px; top: -160px; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.28), transparent 70%); pointer-events: none; }
+  .p-in { position: relative; }
   .price { background: radial-gradient(700px 380px at 90% 10%, rgba(157,181,255,.45), transparent 70%), linear-gradient(135deg, #2349e8 0%, #2f5bff 55%, #4a73ff 100%); color: #fff; overflow: hidden; }
   .price .kicker { color: #dfe6ff; }
   .price .kicker::before { background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.2); animation: none; }
