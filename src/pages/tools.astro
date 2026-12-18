@@ -2,32 +2,31 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import ToolGrid from '../components/ToolGrid.astro';
+import Starts from '../components/Starts.astro';
+import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icons.astro';
-import { wa, TRIAL_URL } from '../site.js';
+import { wa } from '../site.js';
 
 const extra = {
-  'whatsapp-replies': 'Starts when a customer messages you',
-  'battery-follow-up': 'Starts when you upload your customer list',
-  quotes: 'Starts when survey details are entered',
-  'net-billing-files': 'Starts when a system is sold',
-  'after-sales': 'Starts when an installation is recorded',
-  'owner-report': 'Arrives every evening on WhatsApp',
+  quotes: 'Starts with your rate sheet',
+  'customer-records': 'Starts with one bill photo',
+  'follow-ups': 'Ready every morning',
+  'net-billing-files': 'Starts when a job is signed',
+  'after-sales': 'Starts when a system is installed',
+  'owner-report': 'Ready every evening',
 };
-const flow = ['A customer messages', 'First reply and bill photo', 'Quote approved by your team', 'Visit booked', 'DISCO file tracked', 'Warranty and care'];
+const flow = ['Bill photo becomes a customer', 'Quotation in your name', 'Follow-up until signed', 'Net metering file tracked', 'Warranty and cleaning reminders', 'Counted in the evening report'];
 const later = [
   ['Inverter monitoring', 'Flags systems that go offline or produce far less than their own history. Needs approval from each monitoring platform.'],
-  ['Facebook ad helper', 'Writes ad text in Urdu and English for ads that open a WhatsApp chat.'],
   ['Financing helper', 'Lists current bank instalment plans and collects the customer’s documents.'],
   ['Factory and shop bill reader', 'Reads commercial bills and drafts an outline for your engineer.'],
-  ['Homeowner quote requests', 'A page where homeowners ask for quotes. Each request goes to up to three installers in their city.'],
 ];
 ---
-<Base title="What we do for solar installers" description="Six jobs we take over for solar installation companies in Pakistan: answering WhatsApp inquiries, battery follow-up, quotations, net billing paperwork, after-sales care and a daily owner report." path="/tools">
-  <PageHero kicker="What we do" title="Six jobs we take over. One customer record." lede="You do not buy software or hire someone to run it. We do each repeat job for you. They share the same customer, so a bill photo read once shows up in the quotation, the file and the warranty register. Your team approves anything that commits the company." crumbs={[{ href: '/', label: 'Home' }, { label: 'What we do' }]}>
+<Base title="What we do for solar companies" description="Six office jobs we set up and run for solar installation companies in Pakistan: quotations, customer records, follow-ups, net metering files, warranty and after-sales, and an evening report." path="/tools">
+  <PageHero kicker="What we do" title="Six office jobs, set up and run for you." lede="You do not buy software or hire someone to run it. We set each job up around the way your company already works. They share one customer list, so a detail is never typed twice." crumbs={[{ href: '/', label: 'Home' }, { label: 'What we do' }]}>
     <div class="t-cta">
-      <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
-      <a class="btn btn-ghost" href="/app/demo">See an example day</a>
-      <a class="btn btn-wa" href={wa()} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
+      <a class="btn btn-light" href="/contact">Get a free setup call <Icon name="arrow" /></a>
+      <a class="btn btn-wa" href={wa()} target="_blank" rel="noopener"><Icon name="chat" />WhatsApp us</a>
     </div>
   </PageHero>
 
@@ -39,14 +38,16 @@ const later = [
     <div class="wrap">
       <div class="head">
         <p class="kicker">How they fit together</p>
-        <h2>One customer, followed from the first message.</h2>
-        <p>You do not need all six. Most companies start with answering inquiries or quotations, and add the next job once the first one is trusted.</p>
+        <h2>One customer, followed from the first bill to the last warranty call.</h2>
+        <p>You do not need all six. Most companies start with quotations and customer records, and add the next job once the first one is trusted.</p>
       </div>
-      <ol class="flow" data-io>
+      <ol class="flow">
         {flow.map((f, i) => <li data-reveal style={`--d:${i}`}><span class="num">{i + 1}</span>{f}</li>)}
       </ol>
     </div>
   </section>
+
+  <Starts />
 
   <section class="band later">
     <div class="wrap">
@@ -62,21 +63,21 @@ const later = [
       </ul>
     </div>
   </section>
+  <CtaBand title="Not sure where to start?" text="Tell us what takes your team the most time. We will tell you honestly if we can help." message="Hi SolarRequests, I am not sure which job to start with." />
 </Base>
 
 <style>
   .t-cta { display: flex; flex-wrap: wrap; gap: 0.8rem; }
   .all { background: var(--day); }
-  .together { background: var(--day-2); }
-  .flow { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.8rem; counter-reset: s; }
-  .flow li { background: #fff; border-radius: 18px; padding: 1.1rem; display: grid; gap: 0.7rem; font-weight: 600; line-height: 1.3; box-shadow: inset 0 0 0 1px var(--line); position: relative; }
+  .together { background: #fff; }
+  .flow { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.8rem; }
+  .flow li { background: var(--day); border-radius: 18px; padding: 1.1rem; display: grid; gap: 0.7rem; align-content: start; font-weight: 600; line-height: 1.3; box-shadow: inset 0 0 0 1px var(--line); }
   .flow .num { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; font-size: 0.85rem; }
-  .flow li:first-child .num { background: var(--sun); color: var(--ink); }
   .later { background: var(--day); }
   .later-list { list-style: none; display: grid; gap: 0.8rem; }
   .later-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1.3rem 1.5rem; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
   .later-list h3 { font-size: var(--s1); margin-bottom: 0.2rem; }
   .later-list p { color: var(--ink-2); max-width: 62ch; }
   @media (max-width: 1000px) { .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .flow { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .flow { grid-template-columns: 1fr 1fr; } .t-cta .btn { flex: 1 1 100%; } }
 </style>

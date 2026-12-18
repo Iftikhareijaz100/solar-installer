@@ -7,7 +7,7 @@ const {
   heading = 'Send us a message',
   submit = 'Send',
   legend = 'What do you need help with?',
-  needs = ['Replying to inquiries', 'Quotations', 'Net billing files', 'After-sales', 'Not sure'],
+  needs = ['Quotations', 'Customer records', 'Follow-ups', 'Net metering files', 'Warranty and after-sales', 'Not sure yet'],
   volumes = null,
   doneNote = 'We will reply on WhatsApp.',
 } = Astro.props;
@@ -29,7 +29,7 @@ const {
     </fieldset>
 
     {volumes && (
-      <fieldset class="chips"><legend>How many new inquiries do you get in a week?</legend>
+      <fieldset class="chips"><legend>How many new customers do you get in a week?</legend>
         <div class="chipset">{volumes.map((v) => <label class="chip"><input type="radio" name="volume" value={v} /><span>{v}</span></label>)}</div>
       </fieldset>
     )}

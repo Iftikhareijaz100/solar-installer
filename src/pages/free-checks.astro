@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Helpers from '../components/Helpers.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icons.astro';
+import { TRIAL_URL } from '../site.js';
+
+const detail = [
+  ['sliders', 'Setup check', 'Photograph the panel and inverter labels, or type the numbers. See the cold-morning voltage, the working range and the current against the inverter’s limits, with a clear safe or not-safe answer you can print.'],
+  ['receipt', 'Bill check', 'Photograph a customer’s electricity bill. The readings, units, exported units and arrears are checked. If something does not add up, a correction letter is ready to take to the electricity office.'],
+  ['doc', 'Quotation in a minute', 'Describe the job in your own words. A quotation with your company name and your own rates is laid out for you to check, print or send.'],
+  ['terminal', 'Inverter error meaning', 'Type the code or photograph the screen. See what it usually means on that brand, the usual causes, and what is safe to check first. Answers in English or Urdu.'],
+  ['bolt', 'Load extension letter', 'Enter the load you want, or choose three phase. The application to the electricity company writes itself, ready to print with a copy of the bill.'],
+];
+const paths = { sliders: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 4v6M7 14v6', receipt: 'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM8 8h8M8 12h8M8 16h4', doc: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5', terminal: 'M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zM7 10l2.5 2L7 14M12 15h5', bolt: 'M13 3L5 14h6l-1 7 8-11h-6z' };
+const honest = [
+  'Photos are read by an outside service through our server, and the service does not keep them.',
+  'Every answer can be wrong. Check it before you act, and follow the maker’s manual first.',
+  'The checks are free in your account. There is a daily limit so the service stays free.',
+];
+---
+<Base title="Free checks for solar installers" description="Five free everyday checks for solar installers in Pakistan: setup check, bill check, quotation in a minute, inverter error meaning and load extension letter. Free in your account." path="/free-checks">
+  <PageHero kicker="Free checks" title="Five everyday checks, free for installers." lede="Small jobs your team does every week, done in a minute. Free in your account from the first day of the trial, whether or not you hand us any other work." crumbs={[{ href: '/', label: 'Home' }, { label: 'Free checks' }]}>
+    <div class="fc-cta">
+      <a class="btn btn-light" href={TRIAL_URL}>Get free access <Icon name="arrow" /></a>
+      <a class="btn btn-ghost" href="#try">Try one now</a>
+    </div>
+  </PageHero>
+
+  <section class="band fc">
+    <div class="wrap">
+      <ul class="fc-list">
+        {detail.map(([ic, t, d], i) => (
+          <li class="spot" data-reveal style={`--d:${i % 3}`}>
+            <span class="fi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={paths[ic]} /></svg></span>
+            <h2>{t}</h2>
+            <p>{d}</p>
+          </li>
+        ))}
+        <li class="fc-honest" data-reveal>
+          <h2>Before you use them</h2>
+          <ul>{honest.map((h) => <li><Icon name="check" width="17" height="17" />{h}</li>)}</ul>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <div id="try"><Helpers /></div>
+  <CtaBand title="Want us to take the bigger jobs too?" text="Quotations, customer records, follow-ups and files, set up and run for you." message="Hi SolarRequests, I tried the free checks and want to know about the other jobs." />
+</Base>
+
+<style>
+  .fc-cta { display: flex; flex-wrap: wrap; gap: .8rem; }
+  .fc { background: var(--day); }
+  .fc-list { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .fc-list > li { display: grid; gap: .7rem; align-content: start; padding: clamp(1.4rem, 1rem + 1vw, 1.9rem); border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  .fi { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; background: var(--ink); color: var(--sun); }
+  .fc-list h2 { font-size: var(--s1); letter-spacing: -.02em; }
+  .fc-list p { color: var(--ink-2); line-height: 1.55; }
+  .fc-honest { background: var(--day-2) !important; }
+  .fc-honest ul { list-style: none; display: grid; gap: .6rem; }
+  .fc-honest li { display: grid; grid-template-columns: 20px 1fr; gap: .55rem; color: var(--ink-2); font-size: .95rem; line-height: 1.45; }
+  .fc-honest svg { color: var(--ok); margin-top: 3px; }
+  @media (max-width: 980px) { .fc-list { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) { .fc-list { grid-template-columns: 1fr; } .fc-cta .btn { flex: 1 1 100%; } }
+</style>

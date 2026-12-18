@@ -5,8 +5,8 @@ import ContactForm from '../components/ContactForm.astro';
 import Icon from '../components/Icons.astro';
 import { wa, SITE } from '../site.js';
 ---
-<Base title="Contact us on WhatsApp" description="Message SolarRequests on WhatsApp 0315 2552692 or send a short form. We reply with questions about your solar company, not a sales script." path="/contact">
-  <PageHero kicker="Contact" title="Talk to us." lede="WhatsApp is quickest. Or send the form and we will message you." crumbs={[{ href: '/', label: 'Home' }, { label: 'Contact' }]}>
+<Base title="Contact us on WhatsApp" description="Message SolarRequests on WhatsApp 0315 2552692 or request a free setup call. A person replies, not a sales script." path="/contact">
+  <PageHero kicker="Contact" title="Talk to a person." lede="WhatsApp is quickest. Or send the form, and we message you to fix a 20-minute call about your office work." crumbs={[{ href: '/', label: 'Home' }, { label: 'Contact' }]}>
     <a class="wa-card" href={wa()} target="_blank" rel="noopener">
       <span class="wa-ico"><Icon name="chat" width="26" height="26" /></span>
       <span><strong>Chat with us</strong><span class="num">{SITE.phoneDisplay}</span></span>
@@ -16,11 +16,12 @@ import { wa, SITE } from '../site.js';
   <section class="band c-band">
     <div class="wrap c-grid">
       <ul class="c-notes">
-        <li><strong>Tell us your city.</strong> And roughly how many inquiries you get each week.</li>
-        <li><strong>Send real examples.</strong> Remove customer names and numbers first.</li>
-        <li><strong>We never ask for passwords.</strong> Not for WhatsApp, Meta or DISCO portals.</li>
+        <li><strong>What happens next</strong> We message you on WhatsApp, usually the same working day, to fix a time for a short call.</li>
+        <li><strong>On the call</strong> You tell us how your office works and which job takes the most time. We tell you honestly what we can take over.</li>
+        <li><strong>No pressure</strong> No card, no contract. If it is not a fit, we say so.</li>
+        <li><strong>We never ask for passwords</strong> Not for WhatsApp, and not for electricity company portals.</li>
       </ul>
-      <div class="c-form"><ContactForm id="contact-page-form" /></div>
+      <div class="c-form"><ContactForm id="contact-page-form" heading="Request a free setup call" submit="Request my free call" legend="Which job would help you most?" needs={['Quotations', 'Customer records', 'Follow-ups', 'Net metering files', 'Warranty and after-sales', 'The free checks', 'Not sure yet']} doneNote="A person from SolarRequests will message you on WhatsApp to fix a time." /></div>
     </div>
   </section>
 </Base>

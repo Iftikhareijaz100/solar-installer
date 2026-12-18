@@ -8,41 +8,41 @@ const plans = [
   {
     name: 'Free trial',
     tag: '14 days',
-    line: 'On your own inquiries, set up for you by a person.',
-    items: ['WhatsApp first reply on your number or your website chat', 'Owner daily report', 'Battery follow-up on past customers who agreed, if you want it', 'Set up with you, once, on a call'],
-    cta: ['Start free trial', TRIAL_URL, 'sun'],
+    line: 'On your real customers, set up for you by a person.',
+    items: ['The jobs we agree on the call', 'All five free checks', 'Set up with you on one call', 'No card, no contract'],
+    cta: ['Get a free setup call', '/contact', 'ink'],
   },
   {
     name: 'Starter',
     tag: 'Price in writing',
-    line: 'For a company that wants every inquiry answered and every quote tidy.',
-    items: ['Answering new inquiries on WhatsApp', 'Preparing quotations', 'The daily owner report', 'A control panel to look and change things, when you want'],
+    line: 'For a company that wants tidy quotations and one customer list.',
+    items: ['Quotations in your name', 'Customer records from bill photos', 'The evening owner report', 'All five free checks'],
     cta: ['Ask for the price', wa('Hi SolarRequests, I would like the written price for Starter.'), 'wa'],
   },
   {
     name: 'Growth',
     tag: 'Price in writing',
-    line: 'For a company that also wants old customers and paperwork handled.',
-    items: ['Everything in Starter', 'Battery upgrade follow-up', 'Net billing paperwork', 'After-sales care'],
+    line: 'For a company that wants every customer followed to the end.',
+    items: ['Everything in Starter', 'Daily follow-up list', 'Net metering file tracking', 'Warranty and after-sales'],
     cta: ['Ask for the price', wa('Hi SolarRequests, I would like the written price for Growth.'), 'wa'],
     mid: true,
   },
   {
-    name: 'Pay per result',
-    tag: 'Agreed after the trial',
-    line: 'Instead of a higher plan: a fee for each booked site survey or battery assessment.',
-    items: ['We agree what counts as a result, in writing', 'You see every booking in your control panel', 'No fee for chats that go nowhere'],
-    cta: ['Talk about it', wa('Hi SolarRequests, I would like to talk about paying per booked survey.'), 'wa'],
+    name: 'Custom work',
+    tag: 'Quoted per job',
+    line: 'Something else in your office that repeats every week.',
+    items: ['We look at the work with you first', 'We tell you plainly if we can’t do it', 'A fixed price in writing before we start'],
+    cta: ['Tell us about it', wa('Hi SolarRequests, I have a different job in my office I would like to automate.'), 'wa'],
   },
 ];
 const faq = [
-  ['Why is there no price on this page?', 'Prices depend on which jobs you want us to take over and how many inquiries you get. You get the price in rupees, in writing, before you pay anything, and it does not change during the trial.'],
-  ['Is there a contract?', 'No lock-in is planned. You can stop at any time and ask us to delete your data. Read the plain-language terms on the terms page.'],
-  ['What else will I pay for?', 'Meta’s WhatsApp fees, billed by Meta to your own WhatsApp Business account. We show you the expected monthly cost for your volume before anything is switched on.'],
+  ['Why is there no price on this page?', 'Prices depend on which jobs you hand over and how many customers you handle in a month. You get the price in rupees, in writing, before you pay anything, and it does not change during the trial.'],
+  ['Is there a contract?', 'No. You can stop at any time and ask us to delete your data. Read the plain-language terms on the terms page.'],
+  ['What else will I pay for?', 'Nothing hidden. If a job ever needs an outside service with its own cost, you see the amount in writing before it is switched on.'],
 ];
 ---
-<Base title="Pricing and free trial" description="Fourteen days free on your own inquiries. Then a written price in rupees before you pay. Meta’s WhatsApp fees are separate and shown upfront." path="/pricing">
-  <PageHero kicker="Pricing" title="Free first. Then the price in writing." lede="Fourteen days on your own inquiries. If you want to continue, you get the price in rupees, in writing, before you pay anything." crumbs={[{ href: '/', label: 'Home' }, { label: 'Pricing' }]} />
+<Base title="Pricing and free trial" description="Fourteen days free on your real customers. Then a written price in rupees before you pay anything. No card and no contract." path="/pricing">
+  <PageHero kicker="Pricing" title="Free first. Then the price in writing." lede="Fourteen days on your real customers. If you want to continue, you get the price in rupees, in writing, before you pay anything." crumbs={[{ href: '/', label: 'Home' }, { label: 'Pricing' }]} />
 
   <section class="band plans">
     <div class="wrap">
@@ -62,13 +62,14 @@ const faq = [
   <section class="band fees">
     <div class="wrap f-grid">
       <div class="head">
-        <p class="kicker">Besides our fee</p>
-        <h2>WhatsApp fees are Meta’s, and you see them first.</h2>
+        <p class="kicker">What the price depends on</p>
+        <h2>Three things, and nothing hidden.</h2>
       </div>
-      <div class="f-box">
-        <p>From 1 October 2026 Meta lists Pakistan at about <b>US$0.015</b> per service or utility message, with <b>1,000 free service messages a month</b> for each number, and about <b>US$0.047</b> per marketing message, such as a battery follow-up. Meta can change these on the first day of any quarter.</p>
-        <p>These are billed by Meta to your WhatsApp Business account, not to us. Before a job is switched on, we show the expected monthly cost for your volume.</p>
-      </div>
+      <ul class="f-box">
+        <li><b>Which jobs you hand over.</b> Start with one or two. Add more when you trust them.</li>
+        <li><b>How many customers you handle.</b> A small shop and a large company pay differently.</li>
+        <li><b>Any custom work.</b> Quoted separately, at a fixed price, before we start.</li>
+      </ul>
     </div>
   </section>
 
@@ -87,6 +88,7 @@ const faq = [
   .plan { background: #fff; border-radius: 24px; padding: 1.6rem; display: grid; gap: 1rem; align-content: start; box-shadow: inset 0 0 0 1px var(--line); transition: transform 0.45s var(--ease), box-shadow 0.45s; }
   .plan:hover { transform: translateY(-5px); box-shadow: inset 0 0 0 1px var(--line-2), 0 36px 60px -44px rgba(10, 19, 48, 0.6); }
   .plan.mid { background: var(--ink); color: #fff; }
+  .plan.mid .btn-wa { --bg: var(--wa); }
   .plan.mid .p-line, .plan.mid .p-items li { color: var(--t-d2); }
   .p-top { display: grid; gap: 0.5rem; }
   .p-top h2 { font: 700 var(--s2)/1.1 var(--fd); letter-spacing: -0.03em; }
@@ -100,7 +102,10 @@ const faq = [
   .fees { background: var(--day-2); }
   .f-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 1rem + 4vw, 5rem); align-items: start; }
   .fees .head { margin-bottom: 0; }
-  .f-box { display: grid; gap: 1rem; font-size: var(--s0); color: var(--ink-2); line-height: 1.6; }
+  .f-box { list-style: none; display: grid; gap: .8rem; font-size: var(--s0); color: var(--ink-2); line-height: 1.55; }
+  .f-box li { padding: 1.1rem 1.3rem; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  .f-box b { display: block; margin-bottom: .2rem; }
+  .btn-ink { --bg: var(--ink); --fg: #fff; }
   .f-box b { color: var(--ink); }
   .pfaq { background: var(--day); }
   .pq { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }

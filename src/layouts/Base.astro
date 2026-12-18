@@ -22,25 +22,25 @@ const org = {
   name: SITE.name,
   url: SITE.url,
   logo: `${SITE.url}/icon-512.png`,
-  description: 'We run the repeat work of solar installation companies in Pakistan: WhatsApp replies, quotations, net billing paperwork and after-sales. Set up once.',
+  description: 'We set up and run the office work of solar installation companies in Pakistan: quotations, customer records, follow-ups, net metering files and warranty dates.',
   areaServed: { '@type': 'Country', name: 'Pakistan' },
   contactPoint: { '@type': 'ContactPoint', telephone: '+92-315-2552692', contactType: 'sales', availableLanguage: ['English'] },
 };
 const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, inLanguage: 'en-PK' };
 const ld = [org, site, ...schema];
 const nav = [
-  { href: '/#service', label: 'What we do' },
-  { href: '/#free', label: 'Free checks' },
+  { href: '/tools', label: 'What we do' },
+  { href: '/free-checks', label: 'Free checks' },
   { href: '/how-it-works', label: 'How it works' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/rules', label: '2026 rules' },
   { href: '/contact', label: 'Contact' },
 ];
 const year = new Date().getFullYear();
-const JOBS = [
-  ['Quotations in your name', '/#service'], ['Customer records from bill photos', '/#service'], ['Follow-ups', '/#service'],
-  ['Net metering files', '/#service'], ['Warranty and after-sales', '/#service'], ['Free checks for installers', '/#free'],
-];
+const JOBS = [...TOOLS.map((t) => [t.title, `/${t.slug}`]), ['Free checks for installers', '/free-checks']];
+const here = path.replace(/\/$/, '') || '/';
+const isOn = (h) => here === h || (h === '/tools' && TOOLS.some((t) => here === `/${t.slug}`));
+const callHref = here === '/' ? '#contact' : '/contact';
 ---
 <!doctype html>
 <html lang="en-PK">
@@ -125,39 +125,44 @@ const JOBS = [
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-head" data-head>
-      <div class="wrap head-inner">
-        <a class="brand" href="/" aria-label="SolarRequests home">
-          <Icon name="logo" width="32" height="32" />
-          <span>SolarRequests</span>
-        </a>
-        <nav class="nav-desktop" aria-label="Main">
-          {nav.map((n) => <a href={n.href}>{n.label}</a>)}
-        </nav>
-        <div class="head-actions">
-          <a class="login" href={APP_URL}>Owner login</a>
-          <a class="btn btn-sun btn-sm" href={TRIAL_URL}>Start free trial</a>
-          <a class="btn btn-wa btn-sm head-chat" data-magnetic href={wa(waText)} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
-            <Icon name="chat" /><span>Chat</span>
+      <div class="head-shell">
+        <div class="head-inner">
+          <a class="brand" href="/" aria-label="SolarRequests home">
+            <span class="b-logo"><Icon name="logo" width="34" height="34" /></span>
+            <span class="b-name">SolarRequests</span>
           </a>
-        </div>
-        <details class="nav-mobile">
-          <summary aria-label="Menu"><span></span><span></span></summary>
-          <div class="nav-sheet">
-            <nav aria-label="Mobile">
-              {nav.map((n) => <a href={n.href}>{n.label}</a>)}
-              <p class="sheet-label">What we do</p>
-              {JOBS.map(([t, h]) => <a class="sub" href={h}>{t}</a>)}
-            </nav>
-            <div class="sheet-btns">
-              <a class="btn btn-sun" href={TRIAL_URL}>Start free trial</a>
-              <a class="btn btn-ghost" href={APP_URL}>Owner login</a>
-              <a class="btn btn-wa" href={wa(waText)} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
-            </div>
+          <nav class="nav-desktop" aria-label="Main" data-navd>
+            <span class="nav-ink" aria-hidden="true" data-ink></span>
+            {nav.map((n, i) => <a href={n.href} style={`--i:${i}`} class={isOn(n.href) ? 'on' : undefined} aria-current={isOn(n.href) ? 'page' : undefined}>{n.label}</a>)}
+          </nav>
+          <div class="head-actions">
+            <a class="login" href={APP_URL}><Icon name="user" width="17" height="17" /><span>Owner login</span></a>
+            <a class="btn btn-sm head-call" href={callHref}>Free setup call<Icon name="arrow" /></a>
+            <a class="head-wa" data-magnetic href={wa(waText)} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><Icon name="chat" width="20" height="20" /></a>
           </div>
-        </details>
+          <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="msheet" data-burger><span></span><span></span><span></span></button>
+        </div>
+        <i class="hprog" data-sunprog aria-hidden="true"></i>
       </div>
-      <i class="sunprog" data-sunprog aria-hidden="true"></i>
     </header>
+    <div class="msheet" id="msheet" data-msheet hidden data-lenis-prevent>
+      <nav aria-label="Mobile">
+        {nav.map((n, i) => <a href={n.href} style={`--i:${i}`} class={isOn(n.href) ? 'on' : undefined}>{n.label}<Icon name="arrow" width="20" height="20" /></a>)}
+      </nav>
+      <div class="ms-jobs" style={`--i:${nav.length}`}>
+        <p>What we take over</p>
+        <ul>{TOOLS.map((t) => <li><a href={`/${t.slug}`}>{t.short}</a></li>)}</ul>
+      </div>
+      <div class="ms-btns" style={`--i:${nav.length + 1}`}>
+        <a class="btn" href={callHref}>Get a free setup call <Icon name="arrow" /></a>
+        <div class="ms-two">
+          <a class="btn btn-wa" href={wa(waText)} target="_blank" rel="noopener"><Icon name="chat" />WhatsApp</a>
+          <a class="btn btn-ghost" href={APP_URL}>Owner login</a>
+        </div>
+        <a class="ms-trial" href={TRIAL_URL}>Or start the 14-day free trial</a>
+      </div>
+    </div>
+
 
     <main id="main">
       <slot />
@@ -170,7 +175,7 @@ const JOBS = [
           <p class="foot-big">Let us take the office work. Free for 14 days.</p>
           <div class="foot-actions">
             <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
-            <a class="btn btn-wa" href={wa(waText || 'Hi SolarRequests, I would like to see what you would do with a few of our real inquiries.')} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
+            <a class="btn btn-wa" href={wa(waText || 'Hi SolarRequests, I would like a free setup call for my solar company.')} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
             <span class="foot-phone">WhatsApp <a class="num" href={wa(waText)} target="_blank" rel="noopener">{SITE.phoneDisplay}</a></span>
           </div>
           <p class="foot-note">No card. A price in rupees, in writing, before you pay anything.</p>
@@ -206,7 +211,7 @@ const JOBS = [
         </div>
         <div class="foot-base">
           <p>© {year} SolarRequests</p>
-          <p>Not affiliated with NEPRA, PPIB, any DISCO, K-Electric or Meta. Rules on this site last checked {SITE.rulesChecked}.</p>
+          <p>Not affiliated with NEPRA, PPIB, any DISCO, or K-Electric. Rules on this site last checked {SITE.rulesChecked}.</p>
         </div>
       </div>
     </footer>
@@ -225,48 +230,79 @@ const JOBS = [
   html.embed body { background: transparent !important; }
   html.embed .tp .tool-top { padding-top: 0.5rem !important; }
 
-  .site-head {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 60; color: var(--ink);
-    background: rgba(255, 253, 248, 0.97);
-    backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5);
-    box-shadow: 0 1px 0 var(--line); transition: box-shadow 0.4s;
-  }
-  .site-head.solid { box-shadow: 0 1px 0 var(--line), 0 14px 30px -24px rgba(10, 19, 48, 0.5); }
-  .sunprog { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, #ffd45e, #ffb000); box-shadow: 0 0 14px rgba(255, 176, 0, 0.9); }
-  .head-inner { display: flex; align-items: center; gap: 1.5rem; height: 72px; }
-  .brand { display: inline-flex; align-items: center; gap: 0.6rem; font: 700 1.3rem/1 var(--fd); letter-spacing: -0.04em; text-decoration: none; }
-  .nav-desktop { display: flex; gap: 0.2rem; margin-left: auto; }
-  .nav-desktop a { white-space: nowrap; text-decoration: none; color: var(--ink-2); font-weight: 560; font-size: 0.94rem; padding: 0.5rem 0.6rem; border-radius: 99px; transition: color 0.2s, background-color 0.2s; }
-  .nav-desktop a:hover { color: var(--ink); background: rgba(10, 19, 48, 0.07); }
-  .head-actions { display: flex; align-items: center; gap: 0.5rem; }
-  .login { white-space: nowrap; text-decoration: none; font-weight: 600; font-size: 0.94rem; color: var(--ink); padding: 0.5rem 0.8rem; border-radius: 99px; }
-  .login:hover { background: rgba(10, 19, 48, 0.07); }
-  .sheet-btns { display: grid; gap: 0.7rem; }
-  .nav-mobile { display: none; }
+  .site-head { position: fixed; top: 0; left: 0; right: 0; z-index: 60; color: var(--ink); padding: 0; transition: transform .55s var(--ease), padding .55s var(--ease); animation: headIn .9s var(--ease) both; }
+  @keyframes headIn { from { transform: translateY(-110%); } }
+  .head-shell { position: relative; max-width: 100%; margin: 0 auto; background: rgba(255,255,255,.95); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); box-shadow: 0 1px 0 var(--line); transition: max-width .6s var(--ease), border-radius .6s var(--ease), box-shadow .5s, background .4s; }
+  .head-inner { display: flex; align-items: center; gap: 1.2rem; height: 72px; padding-inline: var(--gutter); max-width: var(--max); margin: 0 auto; transition: height .5s var(--ease); }
+  .site-head.solid { padding: 10px 12px 0; }
+  .site-head.solid .head-shell { max-width: calc(var(--max) - 20px); border-radius: 20px; background: rgba(255,255,255,.985); box-shadow: 0 0 0 1px var(--line), 0 18px 40px -20px rgba(10,19,48,.45); }
+  .site-head.solid .head-inner { height: 60px; padding-inline: 1rem 0.7rem; }
+  .site-head.away { transform: translateY(-120%); }
+  .hprog { position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px; border-radius: 2px; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, var(--ink), var(--cell)); opacity: 0; transition: opacity .3s; }
+  .site-head.solid .hprog { opacity: 1; }
 
-  @media (max-width: 1180px) { .head-chat span { display: none; } .head-chat { padding-inline: 0.8rem; } }
-  @media (max-width: 960px) {
+  .brand { display: inline-flex; align-items: center; gap: 0.55rem; font: 700 1.25rem/1 var(--fd); letter-spacing: -0.04em; text-decoration: none; color: var(--ink); flex: none; }
+  .b-logo { display: grid; transition: transform .7s var(--ease); }
+  .brand:hover .b-logo { transform: rotate(-12deg) scale(1.08); }
+  .brand:hover { text-decoration: none; }
+
+  .nav-desktop { position: relative; display: flex; gap: 0.1rem; margin-left: auto; padding: 4px; border-radius: 99px; background: #eef1f6; }
+  .nav-desktop a { position: relative; z-index: 1; white-space: nowrap; text-decoration: none; color: var(--ink-2); font-weight: 580; font-size: 0.92rem; padding: 0.48rem 0.8rem; border-radius: 99px; transition: color .25s; animation: navIn .7s var(--ease) both; animation-delay: calc(var(--i) * 55ms + .25s); }
+  @keyframes navIn { from { opacity: 0; transform: translateY(-8px); } }
+  .nav-desktop a:hover, .nav-desktop a.on { color: var(--ink); }
+  .nav-desktop a.on { font-weight: 700; }
+  .nav-desktop a.on::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--cell); }
+  .nav-ink { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 99px; background: #fff; box-shadow: 0 1px 2px rgba(10,19,48,.12), 0 6px 16px -8px rgba(10,19,48,.35); opacity: 0; transition: transform .45s var(--ease), width .45s var(--ease), opacity .25s; pointer-events: none; }
+
+  .head-actions { display: flex; align-items: center; gap: 0.45rem; flex: none; }
+  .login { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; text-decoration: none; font-weight: 600; font-size: 0.92rem; color: var(--ink-2); padding: 0.5rem 0.7rem; border-radius: 99px; transition: color .2s, background .2s; }
+  .login:hover { color: var(--ink); background: rgba(10,19,48,.06); text-decoration: none; }
+  .head-call { --bg: var(--ink); --fg: #fff; gap: .45rem; }
+  .head-call svg { width: 17px; height: 17px; transition: transform .35s var(--ease); }
+  .head-call:hover svg { transform: translateX(3px); }
+  .head-wa { position: relative; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--wa); color: var(--wa-ink); flex: none; transition: transform .3s var(--ease); }
+  .head-wa::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 0 rgba(37,211,102,.55); animation: waPulse 2.6s ease-out infinite; }
+  .head-wa:hover { transform: scale(1.08); }
+  @keyframes waPulse { 70%, 100% { box-shadow: 0 0 0 12px rgba(37,211,102,0); } }
+
+  .burger { display: none; margin-left: auto; width: 46px; height: 46px; border-radius: 14px; border: 0; background: var(--ink); cursor: pointer; place-content: center; gap: 5px; padding: 0; }
+  .burger span { display: block; width: 20px; height: 2px; border-radius: 2px; background: #fff; transition: transform .45s var(--ease), opacity .25s, width .35s var(--ease); }
+  .burger span:nth-child(2) { width: 14px; justify-self: end; }
+  .burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; width: 0; }
+  .burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .msheet { position: fixed; inset: 0; z-index: 59; background: var(--night); color: var(--t-d1); padding: calc(84px + 1rem) var(--gutter) calc(2rem + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 1.8rem; overflow-y: auto; overscroll-behavior: contain; clip-path: circle(0 at calc(100% - 44px) 40px); transition: clip-path .7s var(--ease); }
+  .msheet[hidden] { display: none; }
+  .msheet.open { clip-path: circle(150% at calc(100% - 44px) 40px); }
+  .msheet nav { display: grid; }
+  .msheet nav a { display: flex; align-items: center; justify-content: space-between; font: 650 clamp(1.6rem, 1.2rem + 2vw, 2.2rem)/1.15 var(--fd); letter-spacing: -0.03em; text-decoration: none; padding: 0.75rem 0; border-bottom: 1px solid var(--line-d); color: var(--t-d1); }
+  .msheet nav a.on { color: var(--sun); }
+  .msheet nav a svg { opacity: .5; transition: transform .3s var(--ease), opacity .3s; }
+  .msheet nav a:active svg, .msheet nav a:hover svg { transform: translateX(6px); opacity: 1; }
+  .msheet nav a, .ms-jobs, .ms-btns { opacity: 0; transform: translateY(18px); transition: opacity .5s var(--ease), transform .6s var(--ease); transition-delay: calc(var(--i) * 45ms + .15s); }
+  .msheet.open nav a, .msheet.open .ms-jobs, .msheet.open .ms-btns { opacity: 1; transform: none; }
+  .ms-jobs p { font-size: var(--s-1); color: var(--t-d3); margin-bottom: .6rem; }
+  .ms-jobs ul { list-style: none; display: flex; flex-wrap: wrap; gap: .45rem; }
+  .ms-jobs a { display: inline-block; padding: .5rem .85rem; border-radius: 99px; border: 1px solid var(--line-d2); color: var(--t-d2); text-decoration: none; font-size: .92rem; font-weight: 560; }
+  .ms-btns { display: grid; gap: .7rem; margin-top: auto; }
+  .ms-btns > .btn { --bg: #fff; --fg: var(--ink); }
+  .ms-two { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+  .ms-two .btn-ghost { --fg: #fff; box-shadow: inset 0 0 0 1.5px var(--line-d2); }
+  .ms-trial { text-align: center; color: var(--t-d2); font-size: .92rem; padding-top: .3rem; }
+  html.menu-open .site-head .head-shell { background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  html.menu-open .brand { color: #fff; }
+  html.menu-open .burger { background: #fff; }
+  html.menu-open .burger span { background: var(--ink); }
+  html.menu-open, html.menu-open body { overflow: hidden; }
+
+  @media (max-width: 1240px) { .login svg { display: none; } }
+  @media (max-width: 1140px) { .login { display: none; } }
+  @media (max-width: 1020px) {
     .nav-desktop, .head-actions { display: none; }
-    .nav-mobile { display: block; margin-left: auto; }
-    .nav-mobile summary {
-      list-style: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-content: center; gap: 6px; cursor: pointer;
-      box-shadow: inset 0 0 0 1.5px var(--line-2);
-    }
-    .nav-mobile summary::-webkit-details-marker { display: none; }
-    .nav-mobile summary span { width: 18px; height: 2px; background: var(--ink); border-radius: 2px; transition: transform 0.3s var(--ease); }
-    .nav-mobile[open] summary span:first-child { transform: translateY(4px) rotate(45deg); }
-    .nav-mobile[open] summary span:last-child { transform: translateY(-4px) rotate(-45deg); }
-    .nav-sheet {
-      position: fixed; left: 0; right: 0; top: 72px; height: calc(100dvh - 72px);
-      background: var(--day); padding: 1.2rem var(--gutter) 2rem; display: flex; flex-direction: column; gap: 1.5rem;
-      overflow-y: auto; border-top: 1px solid var(--line); animation: sheet-in 0.35s var(--ease);
-    }
-    .nav-sheet nav { display: grid; }
-    .nav-sheet nav a { font: 650 var(--s2)/1.2 var(--fd); letter-spacing: -0.03em; text-decoration: none; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
-    .nav-sheet nav a.sub { font: 500 var(--s0)/1.4 var(--f); color: var(--ink-2); border: 0; padding: 0.45rem 0; letter-spacing: 0; }
-    .sheet-label { margin-top: 1.4rem; font-size: var(--s-1); color: var(--ink-3); }
+    .burger { display: grid; }
   }
-  @keyframes sheet-in { from { opacity: 0; transform: translateY(-8px); } }
+  @media (prefers-reduced-motion: reduce) { .site-head, .nav-desktop a { animation: none; } .msheet { transition: none; } .head-wa::before { animation: none; } }
 
   .site-foot { position: relative; overflow: hidden; padding: clamp(4.5rem, 3rem + 6vw, 8rem) 0 2rem; }
   .foot-glow {

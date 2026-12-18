@@ -14,6 +14,9 @@ ErrorDocument 404 /404.html
   RewriteRule ^ https://solarrequests.com%{REQUEST_URI} [L,R=301]
 
   # Form and visit counter go to the PHP versions of the Vercel functions
+  RewriteRule ^whatsapp-replies/?$ /customer-records [L,R=301]
+  RewriteRule ^battery-follow-up/?$ /follow-ups [L,R=301]
+  RewriteRule ^(solar-setup-checker|electricity-bill-checker|solar-quotation-maker|warranty-card-maker|load-extension-application|inverter-error-codes|solar-price-list-reader|free-tools)/?$ /free-checks [L,R=301]
   RewriteRule ^api/contact/?$ api/contact.php [L]
   RewriteRule ^api/trial/?$ api/trial.php [L]
   RewriteRule ^api/tool/?$ api/tool.php [L]

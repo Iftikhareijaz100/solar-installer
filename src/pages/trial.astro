@@ -6,15 +6,15 @@ import Icon from '../components/Icons.astro';
 import { wa, SITE } from '../site.js';
 
 const steps = [
-  ['A person messages you on WhatsApp', 'We confirm your details and ask what your team repeats most.'],
-  ['A setup call of about 20 minutes', 'Your prices, your approved wording, your service areas. We tell you which connections are ready and which still need approval from Meta.'],
-  ['Fourteen days on your own inquiries', 'Your team approves what goes out. You can stop at any time and ask us to delete what you gave us.'],
+  ['You send this form', 'A person from SolarRequests messages you on WhatsApp to fix a time.'],
+  ['A setup call of about 20 minutes', 'Your prices, your company name and the jobs to start with. We do all the setup work after the call.'],
+  ['Fourteen days on your real customers', 'Your owner login, the jobs we agreed and all five free checks. Stop at any time and ask us to delete what you gave us.'],
 ];
-const needs = ['Answering inquiries', 'Quotations', 'Battery follow-up', 'Net billing paperwork', 'After-sales', 'Not sure yet'];
+const needs = ['Quotations', 'Customer records', 'Follow-ups', 'Net metering files', 'Warranty and after-sales', 'The free checks', 'Not sure yet'];
 const volumes = ['Under 10', '10 to 30', '30 to 100', 'More than 100'];
 ---
-<Base title="Start your free 14-day trial" description="Try SolarRequests free for 14 days on your own inquiries. A person replies on WhatsApp and sets it up with you on a short call." path="/trial">
-  <PageHero kicker="Free trial" title="Try it for 14 days, on your own inquiries." lede="Tell us a little about your company. A person from SolarRequests replies on WhatsApp and sets it up with you. No card, and no price until you have seen it work." crumbs={[{ href: '/', label: 'Home' }, { label: 'Free trial' }]} />
+<Base title="Start your free 14-day trial" description="Try SolarRequests free for 14 days on your real customers. A person sets it up with you on a short call. No card, no contract." path="/trial">
+  <PageHero kicker="Free trial" title="Try it free for 14 days, on your real customers." lede="Tell us a little about your company. A person from SolarRequests replies on WhatsApp and sets it up with you. No card, and no price until you decide to continue." crumbs={[{ href: '/', label: 'Home' }, { label: 'Free trial' }]} />
   <section class="band tr-band">
     <div class="wrap tr-grid">
       <div class="tr-side">
@@ -24,7 +24,7 @@ const volumes = ['Under 10', '10 to 30', '30 to 100', 'More than 100'];
         </ol>
         <div class="tr-honest">
           <strong>An honest note.</strong>
-          <p>We are new and still connecting each company’s WhatsApp ourselves. Connecting a number to Meta can take a few days. The 14 days start when your first job is ready, not before.</p>
+          <p>We are a small, new team and set up every company by hand. Setup usually takes two to three days. Your 14 days start when your first job is ready, not before.</p>
         </div>
         <p class="tr-alt">Prefer to talk first? <a href={wa('Hi SolarRequests, I would like to start the free trial.')} target="_blank" rel="noopener">Chat with us on WhatsApp</a>.</p>
       </div>

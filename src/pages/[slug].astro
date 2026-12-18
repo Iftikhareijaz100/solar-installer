@@ -90,7 +90,7 @@ const schema = [
             </ul>
           </div>
         ) : (
-          <div class="phone-s report" data-reveal role="img" aria-label="Example evening report">
+          <div class="phone-s report" data-reveal role="img" aria-label={c.sample.title}>
             <div class="ps-bar"><i></i><b>SolarRequests</b><em>Example</em></div>
             <div class="ps-rep">
               {c.sample.lines.map(([k, a, b]) => k === 'head' ? <p class="rh">{a}</p> : k === 'row' ? <p class="rr"><span>{a}</span><b class="num">{b}</b></p> : <p class="ri">{a}</p>)}

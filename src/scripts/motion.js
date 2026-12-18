@@ -70,16 +70,65 @@ const foot = $('.site-foot');
 let footVisible = false;
 if (foot && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => { footVisible = e.isIntersecting; onScroll(); }).observe(foot);
 let ticking = false;
+let lastY = scrollY;
+const menuOpen = () => document.documentElement.classList.contains('menu-open');
 function onScroll() {
   const y = scrollY;
   head?.classList.toggle('solid', y > 24);
+  // Hide the bar while reading down, bring it back the moment the visitor scrolls up
+  if (head && !menuOpen() && !head.matches(':focus-within')) {
+    if (y > 420 && y > lastY + 6) head.classList.add('away');
+    else if (y < lastY - 6 || y < 420) head.classList.remove('away');
+  }
+  lastY = y;
   const show = y > innerHeight * 0.9 && !footVisible;
   if (mcta) { mcta.classList.toggle('show', show); mcta.setAttribute('aria-hidden', String(!show)); mcta.tabIndex = show ? 0 : -1; }
   ticking = false;
 }
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 onScroll();
-$$('.nav-mobile a').forEach((a) => a.addEventListener('click', () => a.closest('details')?.removeAttribute('open')));
+
+// Sliding marker behind the desktop links: follows the pointer, rests on the current page
+const navd = $('[data-navd]');
+const ink = $('[data-ink]');
+if (navd && ink) {
+  const to = (a) => {
+    if (!a) { ink.style.opacity = '0'; return; }
+    ink.style.width = a.offsetWidth + 'px';
+    ink.style.transform = `translateX(${a.offsetLeft}px)`;
+    ink.style.opacity = '1';
+  };
+  const rest = () => to($('a.on', navd));
+  $$('a', navd).forEach((a) => { a.addEventListener('pointerenter', () => to(a)); a.addEventListener('focus', () => to(a)); });
+  navd.addEventListener('pointerleave', rest);
+  navd.addEventListener('focusout', (e) => { if (!navd.contains(e.relatedTarget)) rest(); });
+  (document.fonts?.ready || Promise.resolve()).then(() => setTimeout(rest, 700));
+  addEventListener('resize', rest, { passive: true });
+}
+
+// Phone menu: opens as a circle from the button, closes on a link, Escape or the button
+const burger = $('[data-burger]');
+const sheet = $('[data-msheet]');
+if (burger && sheet) {
+  const setOpen = (open) => {
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    document.documentElement.classList.toggle('menu-open', open);
+    head?.classList.remove('away');
+    if (open) {
+      sheet.hidden = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add('open')));
+      setTimeout(() => $('a', sheet)?.focus({ preventScroll: true }), 350);
+    } else {
+      sheet.classList.remove('open');
+      setTimeout(() => { if (!sheet.classList.contains('open')) sheet.hidden = true; }, reduced ? 0 : 650);
+    }
+  };
+  burger.addEventListener('click', () => setOpen(burger.getAttribute('aria-expanded') !== 'true'));
+  $$('a', sheet).forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuOpen()) { setOpen(false); burger.focus(); } });
+  matchMedia('(min-width: 1021px)').addEventListener('change', (e) => { if (e.matches && menuOpen()) setOpen(false); });
+}
 
 // Pointer spotlight on cards
 if (matchMedia('(hover: hover)').matches) {

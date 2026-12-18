@@ -6,66 +6,22 @@ export const SITE = {
   rulesChecked: '9 December 2026',
 };
 
-export const wa = (text = 'Hi SolarRequests, I run a solar installation company and want to know more.') =>
+export const wa = (text = 'Hi SolarRequests, I run a solar company and want to know how you can help my office.') =>
   `https://wa.me/${SITE.waNumber}?text=${encodeURIComponent(text)}`;
 
 export const TOOLS = [
-  {
-    slug: 'whatsapp-replies',
-    short: 'Answering new inquiries',
-    title: 'Answering new inquiries on WhatsApp',
-    line: 'We reply to every new inquiry at any hour, collect the bill photo, sanctioned load and city, then hand a tidy chat to your team.',
-    group: 'win',
-    icon: 'inbox',
-  },
-  {
-    slug: 'battery-follow-up',
-    short: 'Battery follow-up',
-    title: 'Battery upgrade follow-up',
-    line: 'We message past customers who agreed to hear from you about batteries, answer their first questions and book a free assessment.',
-    group: 'win',
-    icon: 'bell',
-    isNew: true,
-  },
-  {
-    slug: 'quotes',
-    short: 'Preparing quotations',
-    title: 'Preparing quotations',
-    line: 'We prepare each quotation from your own per-watt rates and brand options. Nothing goes out until your team approves it.',
-    group: 'win',
-    icon: 'quote',
-  },
-  {
-    slug: 'net-billing-files',
-    short: 'Net billing paperwork',
-    title: 'Keeping net billing files moving',
-    line: 'We keep a document checklist for every customer, chase missing papers and show where each DISCO file stands.',
-    group: 'run',
-    icon: 'file',
-  },
-  {
-    slug: 'after-sales',
-    short: 'After-sales care',
-    title: 'After-sales care',
-    line: 'We keep the warranty register, send cleaning and check-up reminders, and take fault reports with the details your technician needs.',
-    group: 'run',
-    icon: 'wrench',
-  },
-  {
-    slug: 'owner-report',
-    short: 'Daily owner report',
-    title: 'Daily owner report',
-    line: 'One WhatsApp message each evening: what came in, what we answered, what is booked and who needs your call.',
-    group: 'know',
-    icon: 'chat',
-    isNew: true,
-  },
+  { slug: 'quotes', short: 'Quotations', title: 'Quotations in your name', line: 'Write the job in one line. A clean quotation with your rates and company name is ready to check and send.', group: 'win', icon: 'quote' },
+  { slug: 'customer-records', short: 'Customer records', title: 'Customer records from bill photos', line: 'Send a photo of the electricity bill. Name, reference, load and units are filled in for you.', group: 'win', icon: 'user' },
+  { slug: 'follow-ups', short: 'Follow-ups', title: 'Follow-ups that are not forgotten', line: 'One list each morning: who to call, whose quotation is waiting, who went quiet.', group: 'win', icon: 'bell' },
+  { slug: 'net-billing-files', short: 'Net metering files', title: 'Net metering files on track', line: 'Every customer’s papers in one checklist: what is in, what is missing, where the file stands.', group: 'run', icon: 'file' },
+  { slug: 'after-sales', short: 'Warranty and after-sales', title: 'Warranty and after-sales', line: 'Models, serial numbers and warranty dates saved with each customer, plus cleaning reminders.', group: 'run', icon: 'wrench' },
+  { slug: 'owner-report', short: 'Owner report', title: 'Evening report for the owner', line: 'The day in numbers: new customers, quotations sent, files moving, and who needs your call.', group: 'know', icon: 'inbox' },
 ];
 
 export const GROUPS = [
-  { id: 'win', title: 'Winning the customer', text: 'From the first message to a booked visit.' },
+  { id: 'win', title: 'Winning the customer', text: 'From the first price to a signed job.' },
   { id: 'run', title: 'Running the job', text: 'Papers, warranty and care after the sale.' },
-  { id: 'know', title: 'Knowing what happened', text: 'Without opening a single chat.' },
+  { id: 'know', title: 'Knowing what happened', text: 'Without asking anyone.' },
 ];
 
 export const APP_URL = '/app';

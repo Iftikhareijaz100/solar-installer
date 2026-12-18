@@ -1,49 +1,50 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import Use from '../components/Use.astro';
+import Starts from '../components/Starts.astro';
 import Way from '../components/Way.astro';
-import Proof from '../components/Proof.astro';
 import Faq from '../components/Faq.astro';
 import Icon from '../components/Icons.astro';
-import { wa, TRIAL_URL } from '../site.js';
+import { wa } from '../site.js';
 import { FAQ } from '../faq.js';
 
 const give = [
-  ['Your rate sheet', 'Per-watt panel rates, inverters, batteries, labour. Only used to prepare your quotations.'],
-  ['Wording you approve', 'How you greet a customer, how you explain net billing, what you never say.'],
-  ['A few old inquiries', 'With customer names and numbers removed, so we can show what we would have done.'],
-  ['Your past-customer list', 'Only if you want the battery follow-up. You mark who agreed to be contacted.'],
-  ['Your WhatsApp number', 'Last, and with our help. We never ask for your WhatsApp password.'],
+  ['Your rate sheet', 'Panels per watt, inverters, structure, cables, labour and batteries. Used only for your quotations.'],
+  ['Your company name and logo', 'So every quotation and letter looks like it came from you.'],
+  ['Your electricity company', 'So the net metering checklist matches its current list of papers.'],
+  ['A few current customers', 'Optional. A bill photo each is enough to start the list.'],
 ];
 const rules = [
-  ['Your prices only', 'Prices come from your rate sheet, never from us. Your team approves every quote.'],
-  ['Always says it is automatic', 'Every first message says it is an automatic assistant, and a person can take over any chat.'],
-  ['Only people who contacted you', 'Or past customers you marked as having agreed. Never bought or scraped lists.'],
+  ['Your prices only', 'Prices come from your rate sheet, never from us. A person on your team checks every quotation.'],
+  ['You press send', 'Messages are prepared, not sent. Your team sends them from your own WhatsApp.'],
+  ['Only your own customers', 'No bought lists, no messages to people who never contacted you.'],
   ['Nothing promised', 'No savings, no payback, no approval dates. Estimates are labelled as estimates.'],
-  ['A person decides', 'Prices, quotes, final answers and anything that commits the company.'],
-  ['You can stop it', 'Pause any job in one tap, or tell us to stop. Ask us to delete your data at any time.'],
+  ['A person decides', 'Prices, discounts, final answers and anything that commits the company.'],
+  ['You can stop it', 'No contract. Stop any time and ask us to delete your data.'],
 ];
 const safety = [
-  ['Kept for your company', 'Only your team and the people setting it up can reach it.'],
-  ['Never sold or shared', 'Not used for anyone else.'],
-  ['Samples without names', 'Remove names and numbers before you send examples.'],
+  ['Kept for your company', 'In a separate account. Only your team and the people setting it up can reach it.'],
+  ['Never sold or shared', 'Not used for anyone else, ever.'],
+  ['No passwords asked', 'Not for WhatsApp, and not for electricity company portals.'],
   ['Deleted on request', 'The privacy page says how.'],
 ];
 ---
-<Base title="How SolarRequests works" description="How you start, what we need from you, the safety rules built into everything we do, and how your customers’ data is handled." path="/how-it-works">
-  <PageHero kicker="How it works" title="Set up once. Then it runs." lede="Nothing to buy, learn or staff. We set it up with you on one call, check it with you once, and the repeat work runs by itself. You can change a price or a sentence whenever you like, and a person on your team decides anything that commits the company." crumbs={[{ href: '/', label: 'Home' }, { label: 'How it works' }]}>
-    <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
+<Base title="How SolarRequests works" description="How you start, what we need from you, the rules built into everything we do, and how your customers’ data is handled." path="/how-it-works">
+  <PageHero kicker="How it works" title="One call to start. Then it runs." lede="Nothing to buy, install or learn. We set it up with your prices on one call, you try it free for 14 days on your real customers, and your team only approves." crumbs={[{ href: '/', label: 'Home' }, { label: 'How it works' }]}>
+    <div class="h-cta">
+      <a class="btn btn-light" href="/contact">Get a free setup call <Icon name="arrow" /></a>
+      <a class="btn btn-wa" href={wa()} target="_blank" rel="noopener"><Icon name="chat" />WhatsApp us</a>
+    </div>
   </PageHero>
 
-  <Use />
+  <Starts />
 
   <section class="band give">
     <div class="wrap g-grid">
       <div class="head">
         <p class="kicker">What we need from you</p>
-        <h2>Five things, and never a password.</h2>
-        <p>Start with the first two. The rest can wait until you have seen it work.</p>
+        <h2>Four things, and never a password.</h2>
+        <p>The first two are enough to start. The rest can wait until you have seen it work.</p>
       </div>
       <ol class="g-list">
         {give.map(([h, p], i) => <li data-reveal style={`--d:${i}`}><b class="num">{i + 1}</b><div><h3>{h}</h3><p>{p}</p></div></li>)}
@@ -54,7 +55,7 @@ const safety = [
   <section class="band safe dark">
     <div class="wrap">
       <div class="head">
-        <p class="kicker">Safety rules</p>
+        <p class="kicker">Our rules</p>
         <h2>Built in from the start, not added later.</h2>
         <p>The full list is on the <a href="/limits">limits page</a>.</p>
       </div>
@@ -73,17 +74,17 @@ const safety = [
       <div class="d-cards">
         {safety.map(([t, d], i) => <div class="d-card" data-reveal style={`--d:${i}`}><Icon name="shield" width="22" height="22" /><h3>{t}</h3><p>{d}</p></div>)}
       </div>
-      <p class="d-ai"><strong>Where AI is used.</strong> AI services read bill photos and draft replies. Customer messages are sent to those services only for that job, and your team approves anything that commits the company. The <a href="/privacy">privacy page</a> lists what is shared.</p>
+      <p class="d-ai"><strong>Where automatic reading is used.</strong> Bill photos and inverter screens are read by an outside reading service, through our server, only to fill in the details. A person on your team checks anything that commits the company. The <a href="/privacy">privacy page</a> lists what is shared.</p>
     </div>
   </section>
 
-  <Proof />
   <Way />
   <Faq items={FAQ} filters id="faq" />
 </Base>
 
 <style>
-  .give { background: var(--day); }
+  .h-cta { display: flex; flex-wrap: wrap; gap: .8rem; }
+  .give { background: #fff; }
   .g-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(1.5rem, 1rem + 4vw, 5rem); align-items: start; }
   .give .head { margin-bottom: 0; }
   .g-list { list-style: none; display: grid; gap: 0.8rem; }
