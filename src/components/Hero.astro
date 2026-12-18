@@ -30,9 +30,9 @@ const terms = ['Quotations', 'Bill photos', 'Customer records', 'Net metering fi
     </defs>
     <g class="L" data-depth="-26"><g class="rise-sun"><g class="sunrig" transform="translate(1010 92)">
       <g class="rays">
-        {Array.from({ length: 16 }).map((_, i) => <rect x="-3" y="-92" width="6" height={i % 2 ? 16 : 26} rx="3" fill="#ffb000" transform={`rotate(${i * 22.5})`} />)}
+        {Array.from({ length: 16 }).map((_, i) => <rect x="-3" y="-92" width="6" height={i % 2 ? 16 : 26} rx="3" fill="#ffcf66" opacity=".75" transform={`rotate(${i * 22.5})`} />)}
       </g>
-      <circle r="54" fill="#ffd34d"/><circle r="40" fill="#fff4c2"/>
+      <circle r="54" fill="#ffdf8c"/><circle r="40" fill="#fff7de"/>
     </g></g></g>
     <g class="L" data-depth="18"><g class="cloud c1"><ellipse cx="220" cy="70" rx="62" ry="20" fill="#fff"/><ellipse cx="258" cy="58" rx="38" ry="22" fill="#fff"/><ellipse cx="190" cy="62" rx="30" ry="16" fill="#fff"/></g></g>
     <g class="L" data-depth="-12"><g class="cloud c2"><ellipse cx="640" cy="40" rx="50" ry="14" fill="#fff" opacity=".9"/><ellipse cx="668" cy="31" rx="28" ry="15" fill="#fff" opacity=".9"/></g></g>
@@ -41,9 +41,9 @@ const terms = ['Quotations', 'Bill photos', 'Customer records', 'Net metering fi
     <g transform="translate(300 96)">
       <path d="M-40 150 300 8l340 142Z" fill="#0a1330"/>
       <rect x="20" y="150" width="560" height="54" fill="#12204d"/>
-      <rect x="70" y="160" width="46" height="44" rx="3" fill="#ffd34d" opacity=".85"/>
-      <rect x="240" y="160" width="46" height="44" rx="3" fill="#ffd34d" opacity=".85"/>
-      <rect x="470" y="150" width="54" height="54" rx="4" fill="#ffb000"/>
+      <rect x="70" y="160" width="46" height="44" rx="3" fill="#cfdcff" opacity=".9"/>
+      <rect x="240" y="160" width="46" height="44" rx="3" fill="#cfdcff" opacity=".9"/>
+      <rect x="470" y="150" width="54" height="54" rx="4" fill="#3d6bff"/>
       <g class="panels">
         {[0, 1].map((r) => [0, 1, 2, 3, 4].map((c) => <rect class="pvp" style={`--i:${r * 5 + c}`} x={92 + c * 84} y={74 + r * 36} width="78" height="31" rx="3" fill="url(#pv)" stroke="#a9baff" stroke-width="1.5"/>))}
       </g>
@@ -75,9 +75,12 @@ const terms = ['Quotations', 'Bill photos', 'Customer records', 'Net metering fi
 <style>
   .hero {
     position: relative; overflow: clip; isolation: isolate; padding-top: 72px;
-    background: linear-gradient(180deg, #cfe2ff 0%, #eef2fd 45%, #ffeec8 100%);
+    background: radial-gradient(900px 420px at 82% 70%, rgba(255, 226, 160, .22), transparent 70%), linear-gradient(180deg, #d6e3ff 0%, #ebf1fc 48%, #f8fafc 100%);
     display: flex; flex-direction: column;
   }
+  .hero::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 8%; width: min(1100px, 120vw); height: 520px; margin-left: min(-550px, -60vw); background: radial-gradient(closest-side, rgba(61, 107, 255, .22), transparent 70%); filter: blur(10px); animation: aurora 14s ease-in-out infinite alternate; pointer-events: none; }
+  @keyframes aurora { 0% { transform: translate(-6%, 0) scale(1); } 100% { transform: translate(8%, 4%) scale(1.12); } }
+  @media (prefers-reduced-motion: reduce) { .hero::before { animation: none; } }
   .hero-in { display: grid; justify-items: center; text-align: center; gap: clamp(1rem, 0.7rem + 1vw, 1.5rem); padding-top: clamp(1.6rem, 1rem + 2.6vw, 3.4rem); will-change: transform; }
   h1 { font-size: clamp(2.3rem, 1rem + 4vw, 4.6rem); font-weight: 700; letter-spacing: -0.045em; line-height: 1.02; max-width: 17ch; color: var(--ink); text-wrap: balance; }
   .sub { font-size: var(--s1); color: var(--ink-2); max-width: 60ch; line-height: 1.5; }
@@ -85,7 +88,7 @@ const terms = ['Quotations', 'Bill photos', 'Customer records', 'Net metering fi
   .btn-ink { --bg: var(--ink); --fg: #fff; }
   .checks { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.6rem; color: var(--ink-2); font-size: var(--s-1); font-weight: 560; }
   .checks li { display: inline-flex; align-items: center; gap: 0.5rem; }
-  .checks svg { color: #e08a00; flex: none; }
+  .checks svg { color: var(--ok); flex: none; }
 
   .scene-wrap { position: relative; width: min(100%, 1100px); margin: clamp(0.4rem, 1.4vw, 1.2rem) auto 0; }
   .scene { display: block; width: 100%; height: auto; aspect-ratio: 4 / 1; }
@@ -117,7 +120,7 @@ const terms = ['Quotations', 'Bill photos', 'Customer records', 'Net metering fi
   .strip-track { display: flex; width: max-content; animation: marq 46s linear infinite; padding-block: 1.1rem; }
   .strip-set { display: flex; flex: none; gap: 2.6rem; padding-right: 2.6rem; }
   .strip-set span { white-space: nowrap; font-weight: 600; font-size: 1.02rem; display: inline-flex; align-items: center; gap: 2.6rem; }
-  .strip-set span::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 10px var(--sun); }
+  .strip-set span::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--sun-2); box-shadow: 0 0 10px rgba(157,181,255,.8); }
   @keyframes marq { to { transform: translateX(-50%); } }
   .strip-track.rev { animation-direction: reverse; animation-duration: 60s; padding-block: 0 1.1rem; margin-top: -0.2rem; }
   .strip-set.alt span { color: #8fa0cf; font-weight: 700; letter-spacing: .08em; font-size: .82rem; }
