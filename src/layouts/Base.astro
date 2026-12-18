@@ -29,13 +29,18 @@ const org = {
 const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, inLanguage: 'en-PK' };
 const ld = [org, site, ...schema];
 const nav = [
-  { href: '/tools', label: 'What we do' },
+  { href: '/#service', label: 'What we do' },
+  { href: '/#free', label: 'Free checks' },
   { href: '/how-it-works', label: 'How it works' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/rules', label: '2026 rules' },
   { href: '/contact', label: 'Contact' },
 ];
 const year = new Date().getFullYear();
+const JOBS = [
+  ['Quotations in your name', '/#service'], ['Customer records from bill photos', '/#service'], ['Follow-ups', '/#service'],
+  ['Net metering files', '/#service'], ['Warranty and after-sales', '/#service'], ['Free checks for installers', '/#free'],
+];
 ---
 <!doctype html>
 <html lang="en-PK">
@@ -141,7 +146,7 @@ const year = new Date().getFullYear();
             <nav aria-label="Mobile">
               {nav.map((n) => <a href={n.href}>{n.label}</a>)}
               <p class="sheet-label">What we do</p>
-              {TOOLS.map((t) => <a class="sub" href={`/${t.slug}`}>{t.title}</a>)}
+              {JOBS.map(([t, h]) => <a class="sub" href={h}>{t}</a>)}
             </nav>
             <div class="sheet-btns">
               <a class="btn btn-sun" href={TRIAL_URL}>Start free trial</a>
@@ -162,22 +167,22 @@ const year = new Date().getFullYear();
       <div class="foot-glow" aria-hidden="true"></div>
       <div class="wrap">
         <div class="foot-cta">
-          <p class="foot-big">Try it on your own inquiries. Free for 14 days.</p>
+          <p class="foot-big">Let us take the office work. Free for 14 days.</p>
           <div class="foot-actions">
             <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
             <a class="btn btn-wa" href={wa(waText || 'Hi SolarRequests, I would like to see what you would do with a few of our real inquiries.')} target="_blank" rel="noopener"><Icon name="chat" />Chat with us</a>
             <span class="foot-phone">WhatsApp <a class="num" href={wa(waText)} target="_blank" rel="noopener">{SITE.phoneDisplay}</a></span>
           </div>
-          <p class="foot-note">Remove your customers’ names and numbers before sharing anything.</p>
+          <p class="foot-note">No card. A price in rupees, in writing, before you pay anything.</p>
         </div>
         <div class="foot-grid">
           <div class="foot-brand">
             <a class="brand" href="/"><Icon name="logo" width="30" height="30" /><span>SolarRequests</span></a>
-            <p>We run the repeat work of solar installation companies in Pakistan. Set up once, with you. Your team decides what matters.</p>
+            <p>We set up and run the office work of solar installation companies in Pakistan. Your team only approves.</p>
           </div>
           <div>
             <p class="foot-h">What we do</p>
-            <ul>{TOOLS.map((t) => <li><a href={`/${t.slug}`}>{t.title}</a></li>)}</ul>
+            <ul>{JOBS.map(([t, h]) => <li><a href={h}>{t}</a></li>)}</ul>
           </div>
           <div>
             <p class="foot-h">Learn</p>

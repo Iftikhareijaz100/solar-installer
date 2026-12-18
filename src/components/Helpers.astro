@@ -1,0 +1,96 @@
+---
+import Icon from './Icons.astro';
+import { TRIAL_URL } from '../site.js';
+const items = [
+  ['Setup check', 'Will this panel string suit this inverter on a cold morning? Read from a photo of the labels.'],
+  ['Bill check', 'Do the units match the meter readings? A correction letter if they don’t.'],
+  ['Quotation in a minute', 'From one line about the job, with your own rates.'],
+  ['Inverter error meaning', 'What the code on the screen usually means, and what is safe to check first.'],
+  ['Load extension letter', 'A ready application to your electricity company for more load or three phase.'],
+];
+---
+<section class="band dark helpers" id="free" aria-labelledby="free-h">
+  <div class="wrap hg">
+    <div>
+      <div class="head">
+        <p class="kicker">Free for installers</p>
+        <h2 id="free-h">Five everyday checks, free in your account.</h2>
+        <p>Small jobs your team does every week, done in a minute. Included free from the first day of your trial.</p>
+      </div>
+      <ul class="hl">
+        {items.map(([t, d], i) => <li data-reveal style={`--d:${i}`}><Icon name="check" width="20" height="20" /><div><b>{t}</b><span>{d}</span></div></li>)}
+      </ul>
+      <a class="btn btn-sun" href={TRIAL_URL}>Get free access <Icon name="arrow" /></a>
+    </div>
+
+    <form class="try glass" data-try aria-labelledby="try-h" onsubmit="return false">
+      <p class="sample-tag">Try one now</p>
+      <h3 id="try-h">Is this string safe on a cold morning?</h3>
+      <div class="tf">
+        <label>Panel Voc<span class="in"><input name="voc" inputmode="decimal" value="52.5" /><em>V</em></span></label>
+        <label>Panels in series<span class="in"><input name="n" inputmode="numeric" value="10" /><em>pcs</em></span></label>
+        <label>Inverter max DC<span class="in"><input name="max" inputmode="decimal" value="500" /><em>V</em></span></label>
+      </div>
+      <div class="res" data-res aria-live="polite">
+        <div class="bar"><i data-fill></i><s data-lim></s></div>
+        <p class="big num" data-v>0 V</p>
+        <p class="say" data-say></p>
+      </div>
+      <p class="fine">Assumes 0 °C and a Voc rise of 0.30% per °C, which suits most panels. The full check in your account also tests current, the working range and the battery.</p>
+    </form>
+  </div>
+</section>
+
+<script>
+  const f = document.querySelector('[data-try]');
+  if (f) {
+    const q = (s) => f.querySelector(s);
+    const run = () => {
+      const voc = parseFloat(q('[name=voc]').value), n = parseInt(q('[name=n]').value, 10), max = parseFloat(q('[name=max]').value);
+      const res = q('[data-res]');
+      if (!(voc > 0 && n > 0 && max > 0)) { res.className = 'res'; q('[data-v]').textContent = '–'; q('[data-say]').textContent = 'Enter all three numbers.'; return; }
+      const cold = Math.round(voc * n * 1.075);
+      const ratio = cold / max, scale = Math.max(max * 1.2, cold * 1.05);
+      q('[data-fill]').style.width = `${(cold / scale) * 100}%`;
+      q('[data-lim]').style.left = `${(max / scale) * 100}%`;
+      q('[data-v]').textContent = `${cold} V`;
+      const fit = Math.floor(max / (voc * 1.075));
+      let k, t;
+      if (ratio > 1) { k = 'bad'; t = `Too high. On a cold morning this string reaches ${cold} V, above the ${max} V limit. Use ${fit} panels or fewer.`; }
+      else if (ratio > 0.95) { k = 'warn'; t = `Very close to the ${max} V limit. Safe on paper, with almost no room to spare.`; }
+      else { k = 'ok'; t = `Safe. ${cold} V on a cold morning, under the ${max} V limit.`; }
+      res.className = `res ${k}`;
+      q('[data-say]').textContent = t;
+    };
+    f.addEventListener('input', run);
+    run();
+  }
+</script>
+
+<style>
+  .helpers { overflow: hidden; }
+  .hg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: center; }
+  .hl { list-style: none; display: grid; gap: 0.9rem; margin-bottom: 2rem; }
+  .hl li { display: grid; grid-template-columns: 24px 1fr; gap: 0.8rem; }
+  .hl svg { color: var(--sun); margin-top: 0.2rem; }
+  .hl b { display: block; font: 650 var(--s1)/1.3 var(--fd); letter-spacing: -0.02em; }
+  .hl span { color: var(--t-d2); font-size: 0.96rem; }
+  .try { padding: clamp(1.4rem, 1rem + 1.4vw, 2.2rem); display: grid; gap: 1.1rem; position: relative; z-index: 1; }
+  .try h3 { font-size: var(--s2); color: var(--t-d1); }
+  .tf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; }
+  .tf label { display: grid; gap: 0.4rem; font-size: 0.84rem; font-weight: 600; color: var(--t-d2); }
+  .in { position: relative; display: block; }
+  .in input { width: 100%; min-height: 50px; border-radius: 14px; border: 1px solid var(--line-d2); background: rgba(255,255,255,.07); color: #fff; font: 600 1.1rem/1 var(--fm); padding: 0 2.6rem 0 0.9rem; }
+  .in input:focus { outline: none; border-color: var(--sun); box-shadow: 0 0 0 3px rgba(255,176,0,.25); }
+  .in em { position: absolute; right: 0.8rem; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 0.78rem; color: var(--t-d3); }
+  .res { --c: var(--t-d3); display: grid; gap: 0.5rem; padding: 1.1rem 1.2rem; border-radius: 16px; background: rgba(255,255,255,.05); box-shadow: inset 4px 0 0 var(--c); transition: box-shadow .3s; }
+  .res.ok { --c: #3ddc84; } .res.warn { --c: var(--sun); } .res.bad { --c: #ff6b6b; }
+  .bar { position: relative; height: 10px; border-radius: 99px; background: rgba(255,255,255,.1); }
+  .bar i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--c); transition: width .6s var(--ease), background .3s; }
+  .bar s { position: absolute; top: -6px; bottom: -6px; width: 2px; background: #fff; border-radius: 2px; transition: left .6s var(--ease); }
+  .big { font-size: var(--s3); font-weight: 600; color: #fff; line-height: 1.1; }
+  .say { color: var(--t-d1); font-weight: 560; }
+  .fine { font-size: 0.8rem; color: var(--t-d3); }
+  @media (max-width: 900px) { .hg { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .tf { grid-template-columns: 1fr 1fr; } .tf label:last-child { grid-column: 1 / -1; } }
+</style>

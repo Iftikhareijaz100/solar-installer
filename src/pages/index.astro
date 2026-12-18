@@ -2,29 +2,39 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Pains from '../components/Pains.astro';
-import Demo from '../components/Demo.astro';
-import ToolGrid from '../components/ToolGrid.astro';
-import Use from '../components/Use.astro';
+import Service from '../components/Service.astro';
+import Starts from '../components/Starts.astro';
+import Helpers from '../components/Helpers.astro';
 import Faq from '../components/Faq.astro';
+import ContactForm from '../components/ContactForm.astro';
 import Icon from '../components/Icons.astro';
 import { wa, SITE, TRIAL_URL } from '../site.js';
-import { HOME_FAQ } from '../faq.js';
 
 const nots = [
-  'Promise savings, payback or a zero bill',
-  'Promise DISCO approvals or meter dates',
-  'Design a system or diagnose a fault',
-  'Send a quote your team has not approved',
-  'Message people who never contacted you',
-  'Pretend to be a person',
+  ['Promise savings, payback or a zero bill', 'Savings depend on usage, tariff and exports. We explain them; we never promise a number.'],
+  ['Promise approvals or meter dates', 'Only the electricity company decides those.'],
+  ['Send a price your team has not approved', 'Every quotation waits for a person on your team.'],
+  ['Message people who never contacted you', 'No cold messages in your company’s name.'],
+  ['Ask for your DISCO portal passwords', 'We never log in to electricity company systems.'],
+  ['Sell or share your customers’ details', 'Your data is used only for your company, and deleted if you stop.'],
+];
+
+const faq = [
+  { c: 'tools', q: 'Do I need to buy software or hire someone?', a: 'No. We set it up with you on one call and keep it running. Your team uses it from a phone, and a person on your team still approves every price.' },
+  { c: 'tools', q: 'How much of my time does it take?', a: 'The setup call is about 20 minutes. After that, a few minutes a day to approve quotations and read the evening report. We will not promise it takes no time at all, because prices should stay with you.' },
+  { c: 'money', q: 'What does the free trial include?', a: 'Fourteen days on your real customers, with the jobs we agree on the call and all five free checks. No card and no contract.' },
+  { c: 'money', q: 'How much does it cost after the trial?', a: 'It depends on which jobs you hand over and how many customers you handle in a month. You get the price in rupees, in writing, before you pay anything.' },
+  { c: 'data', q: 'Is my customers’ information safe?', a: 'It is kept in a separate account for your company. We never sell it or use it for anyone else, and we delete it if you stop and ask us to.' },
+  { c: 'tools', q: 'My team is not good with computers. Will this work?', a: 'Yes. Everything works on a phone, in plain English. If a quotation or a bill photo needs fixing, you change it like a normal message.' },
+  { c: 'tools', q: 'Can I stop whenever I want?', a: 'Yes. There is no contract. Stop at any time, and ask us to delete everything you gave us.' },
 ];
 
 const schema = [
   {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    name: 'Done-for-you back office for solar installation companies',
-    provider: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    name: 'Done-for-you office work for solar installation companies',
+    provider: { '@type': 'Organization', name: SITE.name, url: SITE.url, telephone: '+92 315 2552692' },
     areaServed: { '@type': 'Country', name: 'Pakistan' },
     serviceType: 'Back-office work for solar installers',
     audience: { '@type': 'BusinessAudience', audienceType: 'Solar installation companies' },
@@ -32,80 +42,113 @@ const schema = [
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: HOME_FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   },
 ];
+const needs = ['Quotations', 'Customer records', 'Follow-ups', 'Net metering files', 'Warranty and after-sales', 'The free checks', 'Not sure yet'];
 ---
 <Base
-  title="Back Office for Solar Installers in Pakistan | SolarRequests"
-  description="We run the repeat work of your solar installation company in Pakistan: WhatsApp replies, quotations, battery follow-up, net billing paperwork, after-sales and a daily report. Set up once. Your team decides what matters."
+  title="Office Work Done for Solar Companies in Pakistan | SolarRequests"
+  description="We set up and run the daily office work of solar installation companies in Pakistan: quotations, customer records, follow-ups, net metering files and warranty dates. Free for 14 days, no card."
   path="/"
   schema={schema}
 >
   <Hero />
-  <Demo />
   <Pains />
+  <Service />
+  <Starts />
+  <Helpers />
 
-  <section class="band tools" id="product" aria-labelledby="tools-h">
+  <section class="band nots" aria-labelledby="nots-h">
     <div class="wrap">
       <div class="head">
-        <p class="kicker">What we do for you</p>
-        <h2 id="tools-h">Six jobs we take over for you.</h2>
-        <p>You do not buy software, learn a system or hire anyone to run it. We do the repeat work and keep one record of every customer, so nothing is typed twice. Start with the job that costs you the most time.</p>
-      </div>
-      <ToolGrid />
-      <p class="more-row"><a class="btn btn-ghost" href="/tools">See each job in detail <Icon name="arrow" /></a></p>
-    </div>
-  </section>
-
-  <Use compact />
-
-  <section class="band nots dark" aria-labelledby="nots-h">
-    <div class="wrap ngrid">
-      <div class="head">
-        <p class="kicker">Our limits</p>
-        <h2 id="nots-h">What we will never do for you.</h2>
-        <a class="btn btn-light" href="/limits">Read every limit <Icon name="arrow" /></a>
+        <p class="kicker">Our promises</p>
+        <h2 id="nots-h">What we will never do.</h2>
+        <p>Solar companies hear many big promises. Here are ours, in writing.</p>
       </div>
       <ul class="nlist">
-        {nots.map((n, i) => <li data-reveal style={`--d:${i}`}><span class="x" aria-hidden="true"><Icon name="cross" width="18" height="18" /></span>{n}</li>)}
+        {nots.map(([t, d], i) => <li data-reveal style={`--d:${i % 3}`}><span class="x" aria-hidden="true"><Icon name="cross" width="16" height="16" /></span><div><b>{t}</b><span>{d}</span></div></li>)}
       </ul>
+      <p class="nmore"><a href="/limits">Read every limit <Icon name="arrow" width="18" height="18" /></a></p>
     </div>
   </section>
 
-  <section class="band trial" aria-labelledby="trial-h">
-    <div class="wrap t-in">
-      <div class="head">
-        <p class="kicker">Pricing</p>
-        <h2 id="trial-h">Free for 14 days on your own inquiries. Then the price in writing.</h2>
-        <p>No card to start. You see the price in rupees, in writing, before you pay anything. Meta’s WhatsApp fees are separate, and we show them upfront.</p>
+  <section class="band price" aria-labelledby="price-h">
+    <div class="wrap p-in">
+      <div>
+        <p class="kicker">Price</p>
+        <h2 id="price-h">Free for 14 days. Then one price in rupees, in writing.</h2>
       </div>
-      <div class="t-btns">
-        <a class="btn btn-sun" href={TRIAL_URL}>Start free trial <Icon name="arrow" /></a>
-        <a class="btn btn-ghost" href="/pricing">See what is included</a>
+      <ul class="pfacts">
+        <li><b class="num">0</b><span>Rupees during the trial. No card.</span></li>
+        <li><b class="num">1</b><span>Written price before you pay anything.</span></li>
+        <li><b class="num">0</b><span>Contracts. Stop whenever you want.</span></li>
+      </ul>
+      <div class="p-btns">
+        <a class="btn" href="#contact">Get a free setup call <Icon name="arrow" /></a>
+        <a class="btn btn-ghost" href={TRIAL_URL}>Start the free trial</a>
       </div>
     </div>
   </section>
 
-  <Faq items={HOME_FAQ} id="faq" />
+  <Faq items={faq} id="faq" title="Questions owners ask us." />
+
+  <section class="band contact" id="contact" aria-labelledby="contact-h">
+    <div class="wrap c-grid">
+      <div class="c-side">
+        <div class="head">
+          <p class="kicker">Free setup call</p>
+          <h2 id="contact-h">Tell us about your company. We’ll show you what we can take off your plate.</h2>
+          <p>Takes one minute. A person from SolarRequests replies on WhatsApp. No sales pressure, no card.</p>
+        </div>
+        <ol class="c-steps">
+          <li><span>1</span>You send this form</li>
+          <li><span>2</span>We message you on WhatsApp to fix a time</li>
+          <li><span>3</span>A 20-minute call about your office work</li>
+        </ol>
+        <div class="c-wa">
+          <span>Prefer to talk now?</span>
+          <a class="btn btn-wa" href={wa('Hi SolarRequests, I run a solar company and want a free setup call.')} target="_blank" rel="noopener"><Icon name="chat" />WhatsApp <span class="num">{SITE.phoneDisplay}</span></a>
+        </div>
+      </div>
+      <div class="c-form">
+        <ContactForm id="home-form" heading="Request a free setup call" submit="Request my free call" legend="Which job would help you most?" needs={needs} doneNote="A person from SolarRequests will message you on WhatsApp to fix a time." />
+      </div>
+    </div>
+  </section>
 </Base>
 
 <style>
-  .tools { background: var(--day); }
-  .more-row { margin-top: 1.6rem; }
-  .nots { overflow: hidden; }
-  .ngrid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 1rem + 5vw, 6rem); align-items: start; }
-  .nots .head { margin-bottom: 0; justify-items: start; }
-  .nlist { list-style: none; display: grid; }
-  .nlist li { display: grid; grid-template-columns: 38px 1fr; gap: 1rem; align-items: center; padding: 1.15rem 0; border-bottom: 1px solid var(--line-d); font: 600 var(--s1)/1.3 var(--fd); letter-spacing: -0.015em; }
-  .nlist li:first-child { border-top: 1px solid var(--line-d); }
-  .x { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--sun); box-shadow: inset 0 0 0 1.5px rgba(255, 176, 0, 0.55); }
-  @media (max-width: 900px) { .ngrid { grid-template-columns: 1fr; } }
+  .nots { background: #fff; }
+  .nlist { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .nlist li { display: grid; grid-template-columns: 34px 1fr; gap: 0.8rem; padding: 1.3rem; border-radius: 18px; background: var(--day); box-shadow: inset 0 0 0 1px var(--line); }
+  .nlist b { display: block; font: 650 var(--s0)/1.3 var(--fd); letter-spacing: -0.015em; margin-bottom: 0.3rem; }
+  .nlist span:not(.x) { color: var(--ink-2); font-size: 0.93rem; line-height: 1.5; }
+  .x { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #c0392b; background: #fdecea; }
+  .nmore { margin-top: 1.4rem; }
+  .nmore a { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 650; text-decoration-color: var(--sun); text-decoration-thickness: 2px; }
+  @media (max-width: 980px) { .nlist { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .nlist { grid-template-columns: 1fr; } }
 
+  .price { background: var(--sun); }
+  .price .kicker { color: var(--ink); }
+  .price .kicker::before { background: var(--ink); box-shadow: none; animation: none; }
+  .p-in { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(1.6rem, 1rem + 3vw, 4rem); align-items: center; }
+  .p-in h2 { font-size: var(--s4); margin-top: 1rem; }
+  .pfacts { list-style: none; display: grid; gap: 0.7rem; }
+  .pfacts li { display: grid; grid-template-columns: 60px 1fr; align-items: center; gap: 0.9rem; padding: 0.8rem 1rem; border-radius: 16px; background: rgba(255,255,255,.55); font-weight: 600; }
+  .pfacts b { font-size: 2.2rem; line-height: 1; text-align: center; }
+  .p-btns { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .price .btn-ghost { box-shadow: inset 0 0 0 1.5px var(--ink); }
+  @media (max-width: 860px) { .p-in { grid-template-columns: 1fr; } .p-btns .btn { flex: 1 1 100%; } }
 
-  .trial { background: var(--day-2); }
-  .t-in { display: grid; grid-template-columns: minmax(0, 1.3fr) auto; gap: clamp(1.5rem, 1rem + 3vw, 4rem); align-items: center; }
-  .trial .head { margin-bottom: 0; }
-  .t-btns { display: grid; gap: 0.8rem; justify-items: stretch; }
-  @media (max-width: 860px) { .t-in { grid-template-columns: 1fr; } }
+  .contact { background: linear-gradient(180deg, var(--day) 0%, #ffeec8 100%); }
+  .c-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; }
+  .c-side .head h2 { font-size: var(--s3); }
+  .c-steps { list-style: none; display: grid; gap: 0.7rem; margin-bottom: 1.8rem; }
+  .c-steps li { display: grid; grid-template-columns: 34px 1fr; gap: 0.8rem; align-items: center; font-weight: 600; }
+  .c-steps span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--sun); font: 700 0.9rem/1 var(--fm); }
+  .c-wa { display: grid; gap: 0.6rem; justify-items: start; padding-top: 1.4rem; border-top: 1px solid var(--line-2); color: var(--ink-2); font-weight: 560; }
+  .c-form { box-shadow: 0 40px 80px -50px rgba(11, 15, 23, 0.55); border-radius: 22px; }
+  @media (max-width: 900px) { .c-grid { grid-template-columns: 1fr; } }
 </style>

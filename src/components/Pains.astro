@@ -1,16 +1,17 @@
 ---
 const pains = [
-  ['“Price for 10 kW?”', 'Arrives at 11 pm with no bill photo or city. Nobody replies until morning.'],
-  ['“Send that quotation again.”', 'Three versions in a phone gallery. Which rate was it?'],
-  ['“Where is my net metering file?”', 'Only one person knows, and they are on a site visit.'],
-  ['“My inverter stopped.”', 'The invoice, the warranty and the installer are in three different chats.'],
+  ['“Send me that quotation again.”', 'Three versions sit in a phone gallery. Nobody is sure which rate was final.'],
+  ['“Did anyone call Mr Bilal back?”', 'He asked for a price last week. It was on someone’s phone, and now he has gone to another installer.'],
+  ['“Where is my net metering file?”', 'Only one person knows which papers are missing, and he is on a roof in another city.'],
+  ['“My inverter shows an error.”', 'The invoice, the serial number and the warranty date are in three different chats.'],
 ];
 ---
 <section class="band pains" aria-labelledby="pains-h">
   <div class="wrap">
     <div class="head">
       <p class="kicker">Sound familiar?</p>
-      <h2 id="pains-h">Four messages every installer knows.</h2>
+      <h2 id="pains-h">Most solar companies lose customers in the office, not on the roof.</h2>
+      <p>The installation is the easy part. The work that slips is the paperwork around it: prices, calls back, files and warranty details kept on phones.</p>
     </div>
     <div class="grid">
       {pains.map(([q, a], i) => (
@@ -21,17 +22,19 @@ const pains = [
         </article>
       ))}
     </div>
+    <p class="turn" data-reveal>This is the work we take over. <a href="#service">See what we do</a></p>
   </div>
 </section>
 
 <style>
   .pains { background: var(--day-2); }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
-  .pain { background: #fff; border-radius: 22px; padding: clamp(1.6rem, 1rem + 2vw, 2.6rem); display: grid; gap: 0.9rem; align-content: start; box-shadow: inset 0 0 0 1px var(--line), 0 30px 60px -44px rgba(10, 19, 48, 0.5); overflow: hidden; transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease); }
-  .pain:hover { transform: translateY(-5px); box-shadow: inset 0 0 0 1px var(--line-2), 0 40px 70px -40px rgba(10, 19, 48, 0.6); }
-  .mark { position: absolute; right: 1.4rem; top: 0.4rem; font: 800 6.5rem/1 var(--fd); color: var(--sun); opacity: 0.22; pointer-events: none; transition: transform 0.7s var(--ease), opacity 0.7s; }
-  .pain:hover .mark { transform: translateY(8px) rotate(-6deg); opacity: 0.4; }
-  h3 { font-size: var(--s2); letter-spacing: -0.03em; max-width: 18ch; }
+  .pain { background: #fff; border-radius: 22px; padding: clamp(1.5rem, 1rem + 1.6vw, 2.3rem); display: grid; gap: 0.8rem; align-content: start; box-shadow: inset 0 0 0 1px var(--line), 0 30px 60px -44px rgba(10, 19, 48, 0.5); overflow: hidden; }
+  .mark { position: absolute; right: 1.4rem; top: 0.4rem; font: 800 6.5rem/1 var(--fd); color: var(--sun); opacity: 0.25; pointer-events: none; transition: transform 0.7s var(--ease), opacity 0.7s; }
+  .pain:hover .mark { transform: translateY(8px) rotate(-6deg); opacity: 0.45; }
+  h3 { font-size: var(--s2); letter-spacing: -0.03em; max-width: 19ch; }
   p { color: var(--ink-2); max-width: 46ch; }
+  .turn { margin-top: 1.8rem; font: 600 var(--s1)/1.4 var(--fd); color: var(--ink); }
+  .turn a { color: var(--ink); text-decoration-color: var(--sun); text-decoration-thickness: 3px; margin-left: .35rem; }
   @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
 </style>

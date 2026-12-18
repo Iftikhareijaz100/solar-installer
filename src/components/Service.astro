@@ -1,0 +1,53 @@
+---
+import Icon from './Icons.astro';
+const jobs = [
+  ['quote', 'Quotations in your name', 'Write the job in one line, in English or Roman Urdu. A clean quotation with your company name and your own rates is ready for you to check and send.', 'Ready in about a minute'],
+  ['user', 'Every customer in one list', 'Send a photo of the customer’s electricity bill. Name, reference number, load and units are filled in for you. No typing from bills.', 'No more typing'],
+  ['bell', 'Follow-ups that are not forgotten', 'Each morning, one list: who to call today, whose quotation is waiting, who went quiet. The WhatsApp message is ready to send in one tap.', 'Fewer lost customers'],
+  ['file', 'Net metering files on track', 'Every customer’s papers in one checklist: what is in, what is missing, and where the file stands with the electricity company.', 'Anyone in the team can answer'],
+  ['wrench', 'Warranty and after-sales', 'Panel and inverter models, serial numbers and warranty dates saved with each customer, plus cleaning and check-up reminders.', 'Answers in seconds'],
+  ['inbox', 'An evening report for the owner', 'The day in numbers: new customers, quotations sent, files moving, and the few people who need your call.', 'Know without asking'],
+];
+---
+<section class="band service" id="service" aria-labelledby="svc-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">What we do for you</p>
+      <h2 id="svc-h">We take the office work off your team.</h2>
+      <p>You do not buy software or hire anyone. We set it up around the way your company already works, keep it running, and fix it if something changes.</p>
+    </div>
+    <ul class="jobs">
+      {jobs.map(([icon, t, d, tag], i) => (
+        <li class="job spot" data-reveal style={`--d:${i % 3}`}>
+          <span class="ji"><Icon name={icon} width="24" height="24" /></span>
+          <h3>{t}</h3>
+          <p>{d}</p>
+          <span class="tag"><Icon name="check" width="15" height="15" />{tag}</span>
+        </li>
+      ))}
+      <li class="job more" data-reveal style="--d:0">
+        <div>
+          <h3>Something else takes your team hours every week?</h3>
+          <p>Tell us what it is. If the work repeats, we can usually set it up to run on its own. If we can’t, we will tell you that plainly.</p>
+        </div>
+        <a class="btn btn-sun" href="#contact">Tell us about it <Icon name="arrow" /></a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .service { background: #fff; }
+  .jobs { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .job { display: grid; grid-template-rows: auto auto 1fr auto; gap: 0.75rem; padding: clamp(1.4rem, 1rem + 1vw, 1.9rem); border-radius: 22px; background: var(--day); box-shadow: inset 0 0 0 1px var(--line); }
+  .ji { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; background: var(--ink); color: var(--sun); box-shadow: 0 12px 24px -14px rgba(10,19,48,.7); transition: transform .5s var(--ease); }
+  .job:hover .ji { transform: rotate(-6deg) scale(1.05); }
+  .job h3 { font-size: var(--s1); }
+  .job p { color: var(--ink-2); font-size: 0.98rem; line-height: 1.55; }
+  .tag { display: inline-flex; align-items: center; gap: 0.4rem; justify-self: start; font-size: 0.82rem; font-weight: 650; color: var(--ok); background: #e6f4ea; padding: 0.3rem 0.7rem; border-radius: 99px; }
+  .more { grid-column: 1 / -1; grid-template-rows: none; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; background: var(--night); color: var(--t-d1); box-shadow: none; }
+  .more h3 { font-size: var(--s2); max-width: 26ch; }
+  .more p { color: var(--t-d2); margin-top: 0.5rem; max-width: 60ch; }
+  @media (max-width: 980px) { .jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .jobs { grid-template-columns: 1fr; } .more { grid-template-columns: 1fr; } .more .btn { width: 100%; } }
+</style>
