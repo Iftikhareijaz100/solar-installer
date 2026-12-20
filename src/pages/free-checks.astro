@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import Helpers from '../components/Helpers.astro';
+import Workbench from '../components/Workbench.astro';
 import Icon from '../components/Icons.astro';
 import { TRIAL_URL, SITE } from '../site.js';
 
@@ -39,25 +39,31 @@ const schema = [
     </div>
   </PageHero>
 
-  <section class="band fc">
+  <div id="try"><Workbench heading={false} /></div>
+
+  <section class="band fc" aria-labelledby="fc-h">
     <div class="wrap">
+      <div class="head">
+        <p class="kicker">In your account</p>
+        <h2 id="fc-h">The full checks work from a photo.</h2>
+        <p>The samples above show the idea. In your account each check reads your own labels, bills and screens, and uses your company’s details.</p>
+      </div>
       <ul class="fc-list">
         {detail.map(([ic, t, d], i) => (
           <li class="spot" data-reveal style={`--d:${i % 3}`}>
             <span class="fi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={paths[ic]} /></svg></span>
-            <h2>{t}</h2>
+            <h3>{t}</h3>
             <p>{d}</p>
           </li>
         ))}
         <li class="fc-honest" data-reveal>
-          <h2>Before you use them</h2>
+          <h3>Before you use them</h3>
           <ul>{honest.map((h) => <li><Icon name="check" width="17" height="17" />{h}</li>)}</ul>
         </li>
       </ul>
     </div>
   </section>
 
-  <div id="try"><Helpers calcOnly /></div>
 
   <section class="band how-calc" aria-labelledby="calc-h">
     <div class="wrap hc-grid">
@@ -94,7 +100,7 @@ const schema = [
   .fc-list { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
   .fc-list > li { display: grid; gap: .7rem; align-content: start; padding: clamp(1.4rem, 1rem + 1vw, 1.9rem); border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
   .fi { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; background: linear-gradient(145deg, #172654, var(--ink)); color: var(--sun-2); }
-  .fc-list h2 { font-size: var(--s1); letter-spacing: -.02em; }
+  .fc-list h3 { font-size: var(--s1); letter-spacing: -.02em; }
   .fc-list p { color: var(--ink-2); line-height: 1.55; }
   .fc-honest { background: var(--day-2) !important; }
   .fc-honest ul { list-style: none; display: grid; gap: .6rem; }

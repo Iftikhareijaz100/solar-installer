@@ -1,0 +1,287 @@
+---
+import Icon from './Icons.astro';
+import { TRIAL_URL } from '../site.js';
+const { heading = true } = Astro.props;
+const tabs = [
+  ['setup', 'Setup check', 'Will this string suit this inverter on a cold morning?'],
+  ['bill', 'Bill check', 'Do the units match the meter readings?'],
+  ['quote', 'Quotation in a minute', 'From one line about the job, with your rates.'],
+  ['error', 'Inverter error meaning', 'What the message usually means, and what is safe to check.'],
+  ['load', 'Load extension letter', 'A ready application to your electricity company.'],
+];
+const discos = ['LESCO', 'K-Electric', 'IESCO', 'FESCO', 'GEPCO', 'MEPCO', 'PESCO', 'HESCO', 'SEPCO', 'QESCO', 'TESCO'];
+---
+<section class="band dark wb" id="free" aria-labelledby="free-h">
+  <div class="gridtex" aria-hidden="true"></div>
+  <div class="wrap">
+    {heading && (
+      <div class="head">
+        <p class="kicker">Free for installers</p>
+        <h2 id="free-h" data-split>{'Five everyday checks, free in your account.'.split(' ').map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}</h2>
+        <p>Small jobs your team does every week, done in a minute. Included from the first day of your trial. Try a sample of each one here.</p>
+      </div>
+    )}
+    {!heading && <h2 id="free-h" class="sr">Try a sample of each check</h2>}
+
+    <div class="wb-grid" data-wb>
+      <div class="wb-tabs" role="tablist" aria-label="Free checks" data-tabs>
+        {tabs.map(([k, t, d], i) => (
+          <button type="button" role="tab" id={`tab-${k}`} aria-controls={`pan-${k}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={k}>
+            <b>{t}</b><span>{d}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="wb-panels">
+        <!-- Setup check: a live calculator -->
+        <form class="pan" role="tabpanel" id="pan-setup" aria-labelledby="tab-setup" data-pan="setup" onsubmit="return false">
+          <p class="p-tag">Live, try your own numbers</p>
+          <h3>Is this string safe on a cold morning?</h3>
+          <div class="tf">
+            <label>Panel Voc<span class="in"><input name="voc" inputmode="decimal" value="52.5" /><em>V</em></span></label>
+            <label>Panels in series<span class="in"><input name="n" inputmode="numeric" value="10" /><em>pcs</em></span></label>
+            <label>Inverter max DC<span class="in"><input name="max" inputmode="decimal" value="500" /><em>V</em></span></label>
+          </div>
+          <div class="res" data-res aria-live="polite">
+            <div class="bar"><i data-bfill></i><s data-lim></s></div>
+            <p class="big num" data-v>0 V</p>
+            <p class="say" data-say></p>
+          </div>
+          <p class="fine">Assumes 0 °C and a Voc rise of 0.30% per °C, which suits most panels. The full check in your account reads the labels from a photo and also tests current and the working range.</p>
+        </form>
+
+        <!-- Bill check: a sample -->
+        <div class="pan" role="tabpanel" id="pan-bill" aria-labelledby="tab-bill" data-pan="bill" hidden>
+          <p class="p-tag">Sample bill</p>
+          <h3>Do the units match the meter readings?</h3>
+          <dl class="kv">
+            <div><dt>Previous reading</dt><dd class="num">18,240</dd></div>
+            <div><dt>Present reading</dt><dd class="num">18,650</dd></div>
+            <div><dt>Units from the readings</dt><dd class="num" data-bc="1">?</dd></div>
+            <div><dt>Units billed</dt><dd class="num">470</dd></div>
+          </dl>
+          <button class="btn btn-sun btn-sm" type="button" data-billgo>Check this bill</button>
+          <div class="res" data-billres aria-live="polite" hidden>
+            <p class="say"></p>
+            <details class="letter"><summary>See the correction letter</summary><p>To the SDO, LESCO.<br />Subject: Correction of units billed, reference 12 34567 0000001.<br />The present reading is 18,650 and the previous reading is 18,240, so 410 units were used. The bill charges 470 units. Please correct the bill to 410 units. Copies of the bill and a meter photo are attached.</p></details>
+          </div>
+          <p class="fine">In your account you add a bill photo; the readings and units are read from it, and the letter uses your customer’s details.</p>
+        </div>
+
+        <!-- Quotation: build from one line -->
+        <form class="pan" role="tabpanel" id="pan-quote" aria-labelledby="tab-quote" data-pan="quote" hidden onsubmit="return false">
+          <p class="p-tag">Sample, try your own line</p>
+          <h3>Write the job in one line.</h3>
+          <label class="one"><span class="sr">The job in one line</span><input name="line" value="10 kw on grid, 18 panels 585w, lahore" autocomplete="off" /></label>
+          <button class="btn btn-sun btn-sm" type="submit" data-qgo>Build the quotation</button>
+          <ul class="ql" data-ql aria-live="polite"></ul>
+          <p class="fine">Real quotations use your own rate sheet, your company name and your wording, and wait for your OK.</p>
+        </form>
+
+        <!-- Inverter error meaning -->
+        <div class="pan" role="tabpanel" id="pan-error" aria-labelledby="tab-error" data-pan="error" hidden>
+          <p class="p-tag">Common examples</p>
+          <h3>What does the message on the screen mean?</h3>
+          <div class="chips" role="group" aria-label="Pick a message" data-errs>
+            <button type="button" aria-pressed="true" data-e="0">Grid over voltage</button>
+            <button type="button" aria-pressed="false" data-e="1">Isolation fault</button>
+            <button type="button" aria-pressed="false" data-e="2">Over temperature</button>
+          </div>
+          <div class="err" data-err aria-live="polite"></div>
+          <p class="fine">Wording and codes differ by brand. In your account you add a photo of the screen. Anything that needs opening the inverter or touching panel cables is for a trained technician.</p>
+        </div>
+
+        <!-- Load extension letter -->
+        <form class="pan" role="tabpanel" id="pan-load" aria-labelledby="tab-load" data-pan="load" hidden onsubmit="return false">
+          <p class="p-tag">Sample letter, change the details</p>
+          <h3>Ask your electricity company for more load.</h3>
+          <div class="tf">
+            <label>Company<span class="in sel"><select name="disco">{discos.map((d) => <option>{d}</option>)}</select></span></label>
+            <label>Load now<span class="in"><input name="from" inputmode="decimal" value="3" /><em>kW</em></span></label>
+            <label>Load needed<span class="in"><input name="to" inputmode="decimal" value="6" /><em>kW</em></span></label>
+          </div>
+          <div class="paper" data-letter aria-live="polite"></div>
+          <p class="fine">Your electricity company may also ask for its own form, a test report and documents. The letter in your account fills in the customer’s details from their bill.</p>
+        </form>
+      </div>
+    </div>
+
+    <div class="wb-cta">
+      <a class="btn btn-light" href={TRIAL_URL}>Get free access <Icon name="arrow" /></a>
+      <span>Free from the first day of the trial. No card.</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  const wb = document.querySelector('[data-wb]') as HTMLElement | null;
+  if (wb) {
+    const q = <T extends Element = HTMLElement>(s: string, r: ParentNode = wb) => r.querySelector(s) as T;
+    const tabs = [...wb.querySelectorAll('[data-tab]')] as HTMLButtonElement[];
+    const pans = [...wb.querySelectorAll('[data-pan]')] as HTMLElement[];
+    const show = (k: string, focus = false) => {
+      tabs.forEach((t) => { const on = t.dataset.tab === k; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+      pans.forEach((p) => { p.hidden = p.dataset.pan !== k; if (!p.hidden) { p.classList.remove('in'); void p.offsetWidth; p.classList.add('in'); } });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(t.dataset.tab!));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { e.preventDefault(); show(tabs[(i + d + tabs.length) % tabs.length].dataset.tab!, true); }
+      });
+    });
+
+    // Setup check
+    const f = q<HTMLFormElement>('[data-pan="setup"]');
+    const val = (n: string, r: ParentNode = f) => parseFloat((q<HTMLInputElement>(`[name=${n}]`, r)).value);
+    const runSetup = () => {
+      const voc = val('voc'), n = Math.round(val('n')), max = val('max');
+      const res = q('[data-res]', f);
+      if (!(voc > 0 && n > 0 && max > 0)) { res.className = 'res'; q('[data-v]', f).textContent = '–'; q('[data-say]', f).textContent = 'Enter all three numbers.'; return; }
+      const cold = Math.round(voc * n * 1.075);
+      const ratio = cold / max, scale = Math.max(max * 1.2, cold * 1.05);
+      q('[data-bfill]', f).style.width = `${(cold / scale) * 100}%`;
+      q('[data-lim]', f).style.left = `${(max / scale) * 100}%`;
+      q('[data-v]', f).textContent = `${cold} V`;
+      const fit = Math.floor(max / (voc * 1.075));
+      let k: string, t: string;
+      if (ratio > 1) { k = 'bad'; t = `Too high. On a cold morning this string reaches ${cold} V, above the ${max} V limit. Use ${fit} panels or fewer.`; }
+      else if (ratio > 0.95) { k = 'warn'; t = `Very close to the ${max} V limit. Safe on paper, with almost no room to spare.`; }
+      else { k = 'ok'; t = `Safe. ${cold} V on a cold morning, under the ${max} V limit.`; }
+      res.className = `res ${k}`;
+      q('[data-say]', f).textContent = t;
+    };
+    f.addEventListener('input', runSetup); runSetup();
+
+    // Bill check
+    const bp = q('[data-pan="bill"]');
+    q('[data-billgo]', bp).addEventListener('click', (e) => {
+      (e.currentTarget as HTMLButtonElement).hidden = true;
+      q('[data-bc]', bp).textContent = '410';
+      const r = q('[data-billres]', bp); r.hidden = false; r.className = 'res warn';
+      q('.say', r).textContent = 'The bill charges 60 units more than the meter readings show. A correction letter is ready.';
+    });
+
+    // Quotation from one line
+    const qp = q<HTMLFormElement>('[data-pan="quote"]');
+    const buildQ = () => {
+      const line = q<HTMLInputElement>('[name=line]', qp).value.toLowerCase();
+      const kw = parseFloat((line.match(/(\d+(?:\.\d+)?)\s*kw/) || [])[1] || '5');
+      const w = parseInt((line.match(/(\d{3})\s*w\b/) || [])[1] || '585', 10);
+      const n = parseInt((line.match(/(\d+)\s*(?:panels?|plates?|pcs)/) || [])[1] || String(Math.round((kw * 1000) / w)), 10);
+      const hyb = /hybrid|battery/.test(line);
+      const city = (line.match(/lahore|karachi|islamabad|rawalpindi|faisalabad|multan|peshawar|quetta|sialkot|gujranwala|hyderabad/) || [])[0];
+      const items: [string, string][] = [
+        ['Solar panels', `${n} × ${w} W (${((n * w) / 1000).toFixed(2)} kW)`],
+        ['Inverter', `${kw} kW ${hyb ? 'hybrid' : 'on-grid'}`],
+        ['Mounting structure', `For ${n} panels`],
+        ['Cables, breakers, earthing', 'Included'],
+        ['Installation' + (city ? ` in ${city[0].toUpperCase() + city.slice(1)}` : ''), 'Included'],
+        ['Total', 'From your rate sheet'],
+      ];
+      const ul = q('[data-ql]', qp); ul.innerHTML = '';
+      items.forEach(([a, b], i) => { const li = document.createElement('li'); li.style.setProperty('--k', String(i)); const s1 = document.createElement('span'); s1.textContent = a; const s2 = document.createElement('b'); s2.textContent = b; li.append(s1, s2); ul.append(li); });
+    };
+    qp.addEventListener('submit', buildQ); buildQ();
+
+    // Inverter error meaning
+    const E = [
+      ['The grid voltage at the inverter went above its limit, so it stopped sending power for a while to stay safe. It often happens around midday, when many systems on the same line export.', 'Note the time it happens and the voltage the screen shows. It usually clears on its own.', 'If it happens every day, ask the electricity company to check the line, and have the cable size from the inverter checked.'],
+      ['The inverter measured a leak from the panel wiring to earth. It often shows after rain or because of a damaged cable or connector.', 'Do not touch the panel cables. Note whether it clears once the panels are dry.', 'If it stays after the panels dry, a technician should test each string.'],
+      ['The inverter got too hot and lowered its power to protect itself.', 'Check it is out of direct sun, the fan is not blocked and there is space around it.', 'If it keeps happening in the shade, the fan or the inverter may need service.'],
+    ];
+    const ep = q('[data-pan="error"]');
+    const showErr = (k: number) => {
+      ep.querySelectorAll('[data-e]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.e === String(k))));
+      const [m, s, c] = E[k];
+      const box = q('[data-err]', ep); box.innerHTML = '';
+      [['What it usually means', m], ['Safe to check first', s], ['When to call a technician', c]].forEach(([h, t], i) => { const d = document.createElement('div'); d.style.setProperty('--k', String(i)); const b = document.createElement('b'); b.textContent = h; const p = document.createElement('p'); p.textContent = t; d.append(b, p); box.append(d); });
+    };
+    ep.querySelectorAll('[data-e]').forEach((b) => b.addEventListener('click', () => showErr(+(b as HTMLElement).dataset.e!)));
+    showErr(0);
+
+    // Load extension letter
+    const lp = q<HTMLFormElement>('[data-pan="load"]');
+    const letter = () => {
+      const d = q<HTMLSelectElement>('[name=disco]', lp).value, a = val('from', lp), b = val('to', lp);
+      const box = q('[data-letter]', lp);
+      const ok = a > 0 && b > a;
+      box.innerHTML = '';
+      const lines = ok
+        ? [`To the SDO, ${d}`, `Subject: Extension of sanctioned load from ${a} kW to ${b} kW`, `Reference: 12 34567 0000001 (from the bill)`, `I request an extension of the sanctioned load at the above connection from ${a} kW to ${b} kW for a rooftop solar system and household use. I agree to pay the charges set by ${d}. Copies of my CNIC and the latest bill are attached.`]
+        : ['Enter the load now and a bigger load needed.'];
+      lines.forEach((t, i) => { const p = document.createElement('p'); if (i === 1) p.className = 'subj'; p.textContent = t; box.append(p); });
+    };
+    lp.addEventListener('input', letter); letter();
+  }
+</script>
+
+<style>
+  .wb { overflow: hidden; background: radial-gradient(900px 500px at 85% 15%, rgba(61,107,255,.25), transparent 65%), var(--night); }
+  .wb .wrap { position: relative; }
+  .wb-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(1.2rem, .6rem + 2.4vw, 3rem); align-items: start; }
+  .wb-tabs { display: grid; gap: .55rem; }
+  .wb-tabs button { position: relative; display: grid; gap: .2rem; text-align: left; padding: 1rem 1.2rem 1rem 1.4rem; border-radius: 18px; border: 0; cursor: pointer; font: inherit; color: var(--t-d2); background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px var(--line-d); transition: background .3s, color .3s, box-shadow .3s, translate .4s var(--ease); }
+  .wb-tabs button::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 3px; background: var(--sun-2); transform: scaleY(0); transition: transform .4s var(--ease); }
+  .wb-tabs button b { font: 650 var(--s1)/1.25 var(--fd); color: #fff; letter-spacing: -.02em; }
+  .wb-tabs button span { font-size: .9rem; }
+  .wb-tabs button:hover { background: rgba(255,255,255,.07); translate: 4px 0; }
+  .wb-tabs button[aria-selected='true'] { background: rgba(61,107,255,.2); box-shadow: inset 0 0 0 1px rgba(157,181,255,.45); color: var(--t-d1); }
+  .wb-tabs button[aria-selected='true']::before { transform: none; }
+  .pan { display: grid; gap: 1rem; padding: clamp(1.3rem, 1rem + 1.4vw, 2.2rem); border-radius: 24px; background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); box-shadow: inset 0 0 0 1px var(--line-d2), 0 40px 70px -40px rgba(0,0,0,.8); }
+  .pan[hidden] { display: none; }
+  .pan.in { animation: panin .5s var(--ease); }
+  @keyframes panin { from { opacity: 0; transform: translateY(12px); } }
+  .p-tag { font-size: .78rem; font-weight: 700; color: var(--sun-2); }
+  .pan h3 { font-size: var(--s2); color: #fff; letter-spacing: -.03em; }
+  .tf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+  .tf label { display: grid; gap: .4rem; font-size: .84rem; font-weight: 600; color: var(--t-d2); }
+  .in { position: relative; display: block; }
+  .in input, .in select, .one input { width: 100%; min-height: 50px; border-radius: 14px; border: 1px solid var(--line-d2); background: rgba(255,255,255,.07); color: #fff; font: 600 1.05rem/1 var(--fm); padding: 0 2.6rem 0 .9rem; }
+  .in select { font-family: var(--f); padding-right: .9rem; }
+  .in select option { color: var(--ink); }
+  .one input { font-family: var(--f); font-weight: 500; padding-right: .9rem; }
+  .in input:focus, .in select:focus, .one input:focus { outline: none; border-color: var(--sun-2); box-shadow: 0 0 0 3px rgba(157,181,255,.25); }
+  .in em { position: absolute; right: .8rem; top: 50%; transform: translateY(-50%); font-style: normal; font-size: .78rem; color: var(--t-d3); }
+  .res { --c: var(--t-d3); display: grid; gap: .5rem; padding: 1.1rem 1.2rem; border-radius: 16px; background: rgba(255,255,255,.05); box-shadow: inset 4px 0 0 var(--c); transition: box-shadow .3s; }
+  .res.ok { --c: #3ddc84; } .res.warn { --c: #ffb547; } .res.bad { --c: #ff6b6b; }
+  .bar { position: relative; height: 10px; border-radius: 99px; background: rgba(255,255,255,.1); }
+  .bar i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--c); transition: width .6s var(--ease), background .3s; }
+  .bar s { position: absolute; top: -6px; bottom: -6px; width: 2px; background: #fff; border-radius: 2px; transition: left .6s var(--ease); }
+  .big { font-size: var(--s3); font-weight: 600; color: #fff; line-height: 1.1; }
+  .say { color: var(--t-d1); font-weight: 560; }
+  .fine { font-size: .8rem; color: var(--t-d3); }
+  .kv { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: 0; }
+  .kv div { padding: .75rem .9rem; border-radius: 12px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px var(--line-d); }
+  .kv dt { font-size: .78rem; color: var(--t-d3); }
+  .kv dd { margin: 0; font-size: 1.2rem; color: #fff; }
+  .pan .btn-sm { justify-self: start; }
+  .letter summary { cursor: pointer; font-weight: 650; color: var(--sun-2); }
+  .letter p { margin-top: .6rem; padding: .9rem 1rem; border-radius: 12px; background: #fff; color: var(--ink); font-size: .88rem; line-height: 1.55; }
+  .ql { list-style: none; display: grid; gap: 4px; padding: .8rem 1rem; border-radius: 16px; background: #fff; color: var(--ink); }
+  .ql :global(li) { display: flex; justify-content: space-between; gap: .8rem; padding: .45rem 0; border-bottom: 1px dashed var(--line-2); font-size: .92rem; animation: panin .45s var(--ease) both; animation-delay: calc(var(--k) * 70ms); }
+  .ql :global(li:last-child) { border-bottom: 0; font-weight: 650; }
+  .ql :global(li span) { color: var(--ink-2); }
+  .ql :global(li b) { text-align: right; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .chips button { font: 600 .92rem/1 var(--f); padding: .7rem 1rem; border-radius: 99px; border: 0; cursor: pointer; color: var(--t-d1); background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1.5px var(--line-d2); transition: background .25s, color .25s, translate .25s; }
+  .chips button:hover { translate: 0 -2px; }
+  .chips button[aria-pressed='true'] { background: #fff; color: var(--ink); box-shadow: none; }
+  .err { display: grid; gap: .6rem; }
+  .err :global(div) { padding: .85rem 1rem; border-radius: 14px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px var(--line-d); animation: panin .45s var(--ease) both; animation-delay: calc(var(--k) * 90ms); }
+  .err :global(b) { display: block; color: var(--sun-2); font-size: .84rem; margin-bottom: .25rem; }
+  .err :global(p) { color: var(--t-d1); font-size: .95rem; }
+  .paper { padding: 1rem 1.1rem; border-radius: 14px; background: #fff; color: var(--ink); font-size: .9rem; line-height: 1.55; display: grid; gap: .45rem; box-shadow: 0 20px 40px -26px #000; }
+  .paper :global(.subj) { font-weight: 650; }
+  .wb-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.4rem; margin-top: 2rem; color: var(--t-d2); font-size: .95rem; }
+  @media (max-width: 900px) {
+    .wb-grid { grid-template-columns: 1fr; }
+    .wb-tabs { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; padding-bottom: .4rem; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+    .wb-tabs::-webkit-scrollbar { display: none; }
+    .wb-tabs button { scroll-snap-align: start; padding: .8rem 1rem; }
+    .wb-tabs button span { display: none; }
+    .wb-tabs button b { font-size: 1rem; }
+    .wb-tabs button:hover { translate: none; }
+  }
+  @media (max-width: 520px) { .tf { grid-template-columns: 1fr 1fr; } .tf label:last-child { grid-column: 1 / -1; } .kv { grid-template-columns: 1fr; } }
+</style>

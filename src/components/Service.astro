@@ -1,53 +1,76 @@
 ---
 import Icon from './Icons.astro';
 const jobs = [
-  ['quote', 'Quotations in your name', 'Write the job in one line, in English or Roman Urdu. A clean quotation with your company name and your own rates is ready for you to check and send.', 'Ready in about a minute'],
-  ['user', 'Every customer in one list', 'Send a photo of the customer’s electricity bill. Name, reference number, load and units are filled in for you. No typing from bills.', 'No more typing'],
-  ['bell', 'Follow-ups that are not forgotten', 'Each morning, one list: who to call today, whose quotation is waiting, who went quiet. The WhatsApp message is ready to send in one tap.', 'Fewer lost customers'],
-  ['file', 'Net metering files on track', 'Every customer’s papers in one checklist: what is in, what is missing, and where the file stands with the electricity company.', 'Anyone in the team can answer'],
+  ['quote', 'Quotations in your name', 'Write the job in one line, in English or Roman Urdu. A clean quotation with your company name and your own rates is ready to check and send.', 'About a minute'],
+  ['user', 'Every customer in one list', 'Add a photo of the customer’s electricity bill. Name, reference number, load and units are filled in for you.', 'No typing from bills'],
+  ['bell', 'Follow-ups that are not forgotten', 'Each morning, one list: who to call, whose quotation is waiting, who went quiet. The WhatsApp message is already written.', 'Fewer lost customers'],
+  ['file', 'Net metering files on track', 'Every customer’s papers in one checklist: what is in, what is missing, and where the file stands.', 'Anyone can answer'],
   ['wrench', 'Warranty and after-sales', 'Panel and inverter models, serial numbers and warranty dates saved with each customer, plus cleaning and check-up reminders.', 'Answers in seconds'],
-  ['inbox', 'An evening report for the owner', 'The day in numbers, ready in your account each evening: new customers, quotations sent, files moving, and the few people who need your call.', 'Know without asking'],
+  ['inbox', 'An evening report for the owner', 'The day in numbers, ready in your account each evening: new customers, quotations sent, files moving, and who needs your call.', 'Know without asking'],
 ];
 ---
 <section class="band service" id="service" aria-labelledby="svc-h">
   <div class="wrap">
-    <div class="head">
-      <p class="kicker">What we do for you</p>
-      <h2 id="svc-h">We take the office work off your team.</h2>
-      <p>You do not buy software or hire anyone. We set it up around the way your company already works, keep it running, and fix it if something changes.</p>
+    <div class="s-top">
+      <div class="head">
+        <p class="kicker">What we take over</p>
+        <h2 id="svc-h" data-split>{'Six jobs off your team’s plate.'.split(' ').map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}</h2>
+        <p>You do not buy software or hire anyone. We set each job up around the way your company already works, keep it running, and change it when you ask.</p>
+      </div>
+      <p class="s-note"><b>Done by us.</b> <span>Approved by your team.</span></p>
     </div>
-    <ul class="jobs">
-      {jobs.map(([icon, t, d, tag], i) => (
-        <li class="job spot" data-reveal style={`--d:${i % 3}`}>
-          <span class="ji"><Icon name={icon} width="24" height="24" /></span>
-          <h3>{t}</h3>
-          <p>{d}</p>
-          <span class="tag"><Icon name="check" width="15" height="15" />{tag}</span>
+    <ol class="rows" data-rows>
+      {jobs.map(([icon, t, d, tag]) => (
+        <li>
+          <a href="#contact" class="row">
+            <span class="r-i"><Icon name={icon} width="22" height="22" /></span>
+            <span class="r-t"><b>{t}</b><span class="r-tag">{tag}</span></span>
+            <span class="r-d">{d}</span>
+            <span class="r-go" aria-hidden="true"><Icon name="arrow" width="20" height="20" /></span>
+          </a>
         </li>
       ))}
-      <li class="job more" data-reveal style="--d:0">
-        <div>
-          <h3>Something else takes your team hours every week?</h3>
-          <p>Tell us what it is. If the work repeats, we can usually set it up to run on its own. If we can’t, we will tell you that plainly.</p>
-        </div>
-        <a class="btn btn-sun" href="#contact">Tell us about it <Icon name="arrow" /></a>
-      </li>
-    </ul>
+    </ol>
+    <div class="more">
+      <div>
+        <h3>Something else takes your team hours every week?</h3>
+        <p>Tell us what it is. If the work repeats, we can usually set it up. If we can’t, we will tell you plainly.</p>
+      </div>
+      <a class="btn btn-light" href="#contact">Tell us about it <Icon name="arrow" /></a>
+    </div>
   </div>
 </section>
 
 <style>
   .service { background: #fff; }
-  .jobs { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-  .job { display: grid; grid-template-rows: auto auto 1fr auto; gap: 0.75rem; padding: clamp(1.4rem, 1rem + 1vw, 1.9rem); border-radius: 22px; background: var(--day); box-shadow: inset 0 0 0 1px var(--line); }
-  .ji { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; background: linear-gradient(145deg, #172654, var(--ink)); color: var(--sun-2); box-shadow: 0 12px 24px -14px rgba(10,19,48,.7); transition: transform .5s var(--ease); }
-  .job:hover .ji { transform: rotate(-6deg) scale(1.05); }
-  .job h3 { font-size: var(--s1); }
-  .job p { color: var(--ink-2); font-size: 0.98rem; line-height: 1.55; }
-  .tag { display: inline-flex; align-items: center; gap: 0.4rem; justify-self: start; font-size: 0.82rem; font-weight: 650; color: var(--ok); background: #e6f4ea; padding: 0.3rem 0.7rem; border-radius: 99px; }
-  .more { grid-column: 1 / -1; grid-template-rows: none; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; background: radial-gradient(600px 300px at 100% 0%, rgba(61,107,255,.35), transparent 70%), var(--night); overflow: hidden; color: var(--t-d1); box-shadow: none; }
+  .s-top { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; }
+  .s-note { margin-bottom: clamp(2rem, 1.4rem + 2.4vw, 3.4rem); padding: .8rem 1.1rem; border-radius: 14px; background: var(--day-2); font-size: .95rem; color: var(--ink-2); }
+  .s-note b { color: var(--ink); }
+  .rows { list-style: none; border-top: 2px solid var(--ink); }
+  .row { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1.25fr) 44px; gap: clamp(.8rem, .4rem + 1.4vw, 1.8rem); align-items: center; padding: 1.35rem .6rem; border-bottom: 1px solid var(--line-2); color: var(--ink); text-decoration: none; isolation: isolate; transition: padding .45s var(--ease), color .35s; }
+  .row::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 18px; background: var(--night); transform: scaleY(.6); opacity: 0; transition: transform .45s var(--ease), opacity .35s; }
+  .row:hover, .row:focus-visible { padding-inline: 1.4rem 1rem; color: #fff; text-decoration: none; }
+  .row:hover::before, .row:focus-visible::before { transform: none; opacity: 1; }
+  .r-i { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--day-2); color: var(--sun-ink); transition: background .35s, color .35s, transform .5s var(--ease); }
+  .r-t { display: grid; gap: .35rem; justify-items: start; }
+  .r-t b { font: 650 var(--s1)/1.2 var(--fd); letter-spacing: -.02em; }
+  .r-tag { font-size: .78rem; font-weight: 650; color: #12672f; background: #e6f4ea; padding: .18rem .6rem; border-radius: 99px; transition: background .35s, color .35s; }
+  .r-d { color: var(--ink-2); font-size: .97rem; line-height: 1.5; transition: color .35s; }
+  .r-go { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--line-2); transition: background .35s, box-shadow .35s, transform .45s var(--ease); }
+  .row:hover .r-i, .row:focus-visible .r-i { background: var(--sun); color: #fff; transform: rotate(-8deg); }
+  .row:hover .r-d, .row:focus-visible .r-d { color: var(--t-d2); }
+  .row:hover .r-tag, .row:focus-visible .r-tag { background: rgba(61,220,132,.16); color: #7ff0b0; }
+  .row:hover .r-go, .row:focus-visible .r-go { background: #fff; color: var(--ink); box-shadow: none; transform: rotate(-45deg); }
+  .more { margin-top: 1.6rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; align-items: center; padding: clamp(1.4rem, 1rem + 1.4vw, 2.2rem); border-radius: 24px; color: var(--t-d1); background: radial-gradient(600px 300px at 100% 0%, rgba(61,107,255,.4), transparent 70%), var(--night); }
   .more h3 { font-size: var(--s2); max-width: 26ch; }
-  .more p { color: var(--t-d2); margin-top: 0.5rem; max-width: 60ch; }
-  @media (max-width: 980px) { .jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 640px) { .jobs { grid-template-columns: 1fr; } .more { grid-template-columns: 1fr; } .more .btn { width: 100%; } }
+  .more p { color: var(--t-d2); margin-top: .5rem; max-width: 60ch; }
+  @media (max-width: 900px) {
+    .row { grid-template-columns: 48px minmax(0, 1fr) 40px; grid-template-areas: 'i t go' 'i d d'; row-gap: .5rem; }
+    .r-i { grid-area: i; align-self: start; }
+    .r-t { grid-area: t; }
+    .r-d { grid-area: d; }
+    .r-go { grid-area: go; width: 40px; height: 40px; }
+    .more { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) { .more .btn { width: 100%; } .s-note { display: none; } }
 </style>

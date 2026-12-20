@@ -193,6 +193,7 @@ const callHref = here === '/' ? '#contact' : here === '/contact' ? '#contact-pag
 
     <footer class="site-foot dark">
       <div class="foot-glow" aria-hidden="true"></div>
+      <div class="foot-sunset" aria-hidden="true"><i class="fs-sun"></i><i class="fs-line"></i></div>
       <div class="wrap">
         <div class="foot-cta">
           <p class="foot-big fillwords" data-fill>{'Let us take the office work. Free for 14 days.'.split(' ').map((w) => <><span class="fw">{w}</span>{' '}</>)}</p>
@@ -233,6 +234,7 @@ const callHref = here === '/' ? '#contact' : here === '/contact' ? '#contact-pag
             </ul>
           </div>
         </div>
+        <p class="wordmark" data-wordmark aria-hidden="true">{'SolarRequests'.split('').map((c) => <span>{c}</span>)}</p>
         <div class="foot-base">
           <p>© {year} SolarRequests</p>
           <p>Not affiliated with NEPRA, PPIB, any DISCO, or K-Electric. Rules on this site last checked {SITE.rulesChecked}.</p>
@@ -255,7 +257,7 @@ const callHref = here === '/' ? '#contact' : here === '/contact' ? '#contact-pag
   html.embed .tp .tool-top { padding-top: 0.5rem !important; }
 
   .site-head { --hd-ink: var(--ink); --hd-ink2: var(--ink-2); --hd-line: var(--sun); position: fixed; top: 0; left: 0; right: 0; z-index: 60; color: var(--hd-ink); transition: transform .5s var(--ease); view-transition-name: site-head; }
-  body:has(main > .ph.dark:first-child) .site-head:not(.solid), html.menu-open .site-head { --hd-ink: #fff; --hd-ink2: rgba(255,255,255,.74); --hd-line: var(--sun-2); }
+  body:has(main > :is(.ph.dark, .hero):first-child) .site-head:not(.solid), html.menu-open .site-head { --hd-ink: #fff; --hd-ink2: rgba(255,255,255,.74); --hd-line: var(--sun-2); }
   .head-shell { position: relative; background: transparent; transition: background-color .4s, box-shadow .4s, backdrop-filter .4s; }
   .head-inner { display: flex; align-items: center; gap: 1.2rem; height: 76px; padding-inline: var(--gutter); max-width: var(--max); margin: 0 auto; transition: height .45s var(--ease); }
   .site-head.solid .head-shell { background: rgba(248, 250, 252, .93); backdrop-filter: blur(18px) saturate(1.8); -webkit-backdrop-filter: blur(18px) saturate(1.8); box-shadow: 0 1px 0 rgba(11, 21, 48, .07), 0 12px 32px -24px rgba(11, 21, 48, .45); }
@@ -308,8 +310,8 @@ const callHref = here === '/' ? '#contact' : here === '/contact' ? '#contact-pag
   .ms-two .btn-ghost { --fg: #fff; box-shadow: inset 0 0 0 1.5px var(--line-d2); }
   .ms-trial { text-align: center; color: var(--t-d2); font-size: .92rem; padding-top: .3rem; }
   html.menu-open .site-head .head-shell { background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-  body:has(main > .ph.dark:first-child) .site-head:not(.solid) .burger { background: #fff; }
-  body:has(main > .ph.dark:first-child) .site-head:not(.solid) .burger span { background: var(--ink); }
+  body:has(main > :is(.ph.dark, .hero):first-child) .site-head:not(.solid) .burger { background: #fff; }
+  body:has(main > :is(.ph.dark, .hero):first-child) .site-head:not(.solid) .burger span { background: var(--ink); }
   html.menu-open .burger { background: #fff; }
   html.menu-open .burger span { background: var(--ink); }
   html.menu-open, html.menu-open body { overflow: hidden; }
@@ -342,6 +344,12 @@ const callHref = here === '/' ? '#contact' : here === '/contact' ? '#contact-pag
   @media (pointer: coarse) { .foot-grid ul { gap: 0.15rem; } .foot-grid ul a, .foot-phone a { display: inline-block; padding-block: 0.45rem; } }
   .foot-grid ul a { text-decoration: none; color: var(--t-d1); }
   .foot-grid ul a:hover { text-decoration: underline; }
+  .foot-sunset { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; overflow: hidden; pointer-events: none; }
+  .fs-sun { position: absolute; left: 50%; bottom: -150px; width: 420px; height: 420px; margin-left: -210px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,140,.55), rgba(255,146,113,.22) 42%, transparent 68%); animation: sunset 14s ease-in-out infinite alternate; }
+  @keyframes sunset { from { transform: translateY(-30px); } to { transform: translateY(40px); } }
+  .fs-line { position: absolute; left: 0; right: 0; bottom: 34%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,214,140,.35), transparent); }
+  .wordmark { position: relative; display: flex; justify-content: center; overflow: hidden; margin: 1rem 0 .6rem; padding-bottom: .08em; font: 700 clamp(3rem, 1rem + 11.2vw, 12rem)/1 var(--fd); letter-spacing: -.06em; user-select: none; }
+  .wordmark span { display: inline-block; color: transparent; background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(157,181,255,.3)); -webkit-background-clip: text; background-clip: text; }
   .foot-base { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line-d); font-size: var(--s-1); color: var(--t-d3); }
   @media (max-width: 900px) { .foot-grid { grid-template-columns: 1fr 1fr; } .foot-brand { grid-column: 1 / -1; } }
 

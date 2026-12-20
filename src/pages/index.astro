@@ -1,11 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import Ticker from '../components/Ticker.astro';
+import Bench from '../components/Bench.astro';
 import Pains from '../components/Pains.astro';
+import Rules from '../components/Rules.astro';
+import DayStory from '../components/DayStory.astro';
 import Service from '../components/Service.astro';
+import Workbench from '../components/Workbench.astro';
+import Compare from '../components/Compare.astro';
 import Starts from '../components/Starts.astro';
-import Helpers from '../components/Helpers.astro';
-import Kinetic from '../components/Kinetic.astro';
 import LatestPosts from '../components/LatestPosts.astro';
 import Faq from '../components/Faq.astro';
 import ContactForm from '../components/ContactForm.astro';
@@ -61,11 +65,15 @@ const needs = ['Quotations', 'Customer records', 'Follow-ups', 'Net metering fil
   schema={schema}
 >
   <Hero />
+  <Ticker />
+  <Bench />
   <Pains />
+  <Rules />
+  <DayStory />
   <Service />
-  <Kinetic />
+  <Workbench />
+  <Compare />
   <Starts />
-  <Helpers />
 
   <section class="band nots" aria-labelledby="nots-h">
     <div class="wrap">
@@ -102,14 +110,18 @@ const needs = ['Quotations', 'Customer records', 'Follow-ups', 'Net metering fil
 
   <LatestPosts />
 
-  <Faq items={faq} id="faq" title="Questions owners ask us." />
+  <Faq items={faq} id="faq" title="Questions owners ask us." filters={true} />
 
-  <section class="band contact" id="contact" aria-labelledby="contact-h">
+  <section class="band contact dark" id="contact" aria-labelledby="contact-h">
+    <svg class="c-rays" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-20 600C240 470 420 690 660 540S1020 330 1220 400"/><path d="M-20 200C260 70 470 330 720 190S1060 60 1220 140"/><path d="M-20 680C320 700 620 590 1220 660"/>
+    </svg>
+    <div class="c-sun" aria-hidden="true"></div>
     <div class="wrap c-grid">
       <div class="c-side">
         <div class="head">
           <p class="kicker">Free setup call</p>
-          <h2 id="contact-h">Tell us about your company. We’ll show you what we can take off your plate.</h2>
+          <h2 id="contact-h" data-split>{'Tell us about your company. We’ll show you what we can take off your plate.'.split(' ').map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}</h2>
           <p>Takes one minute. A person from SolarRequests replies on WhatsApp. No sales pressure, no card.</p>
         </div>
         <ol class="c-steps">
@@ -157,13 +169,23 @@ const needs = ['Quotations', 'Customer records', 'Follow-ups', 'Net metering fil
   .price .btn-ghost:hover { box-shadow: inset 0 0 0 1.5px #fff; }
   @media (max-width: 860px) { .p-in { grid-template-columns: 1fr; } .p-btns .btn { flex: 1 1 100%; } }
 
-  .contact { background: linear-gradient(180deg, var(--day) 0%, #e3ebfb 100%); }
+  .contact { overflow: hidden; background: radial-gradient(70% 60% at 0% 0%, rgba(61,107,255,.3), transparent 65%), var(--night); }
+  .c-rays { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .45; pointer-events: none; }
+  .c-rays path { fill: none; stroke: #6f8cd8; stroke-width: 1.5; stroke-dasharray: 5 11; animation: rayflow 16s linear infinite; }
+  @keyframes rayflow { to { stroke-dashoffset: -320; } }
+  .c-sun { position: absolute; right: -140px; bottom: -220px; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(255,217,120,.35), rgba(255,182,72,.12) 45%, transparent 70%); pointer-events: none; }
+  .contact .c-grid { position: relative; }
+  .contact .c-steps li { color: var(--t-d1); }
+  .contact .c-steps span { background: var(--sun); color: #fff; }
+  .contact .c-wa { border-top-color: var(--line-d2); color: var(--t-d2); }
   .c-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; }
   .c-side .head h2 { font-size: var(--s3); }
   .c-steps { list-style: none; display: grid; gap: 0.7rem; margin-bottom: 1.8rem; }
   .c-steps li { display: grid; grid-template-columns: 34px 1fr; gap: 0.8rem; align-items: center; font-weight: 600; }
   .c-steps span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--sun-2); font: 700 0.9rem/1 var(--fm); }
   .c-wa { display: grid; gap: 0.6rem; justify-items: start; padding-top: 1.4rem; border-top: 1px solid var(--line-2); color: var(--ink-2); font-weight: 560; }
-  .c-form { box-shadow: 0 40px 80px -50px rgba(11, 15, 23, 0.55); border-radius: 22px; }
+  .c-form { box-shadow: 0 50px 90px -40px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(157,181,255,.25); border-radius: 22px; }
+  .contact .c-form :global(.form-top) { background: linear-gradient(100deg, var(--sun-ink), var(--sun) 70%, #5b7dff); }
+  .contact .c-form :global(.form-top span) { color: #dfe6ff; }
   @media (max-width: 900px) { .c-grid { grid-template-columns: 1fr; } }
 </style>

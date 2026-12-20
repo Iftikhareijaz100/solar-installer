@@ -1,0 +1,56 @@
+---
+import Icon from './Icons.astro';
+import { SITE } from '../site.js';
+const facts = [
+  ['Net billing replaced net metering on 9 February 2026.', 'Exports are now paid at the national average purchase price, not at your import rate.'],
+  ['System size is capped at the sanctioned load.', 'A bigger system needs a load extension first.'],
+  ['Under 25 kW, no generation licence and no Rs 1,000 per kW fee.', 'NEPRA withdrew both for small systems in 2026.'],
+  ['Agreements signed before 9 February 2026 keep their old terms.', 'Until they end.'],
+];
+---
+<section class="band rules dark" aria-labelledby="rules-h">
+  <div class="gridtex" aria-hidden="true"></div>
+  <div class="wrap r-grid">
+    <div class="stats">
+      <div class="stat" data-reveal>
+        <b class="big num"><span data-count="5">5</span></b>
+        <span>years: how long a new net billing agreement lasts</span>
+      </div>
+      <div class="stat" data-reveal style="--d:1">
+        <b class="big num"><span data-count="25">25</span><em>kW</em></b>
+        <span>the size below which no generation licence is needed</span>
+      </div>
+    </div>
+    <div>
+      <div class="head">
+        <p class="kicker">The 2026 rules</p>
+        <h2 id="rules-h" data-split>{'New rules changed the numbers in every quotation.'.split(' ').map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}</h2>
+      </div>
+      <ul class="facts">
+        {facts.map(([t, d], i) => <li data-reveal style={`--d:${i}`}><span class="dot" aria-hidden="true"></span><div><b>{t}</b> <span>{d}</span></div></li>)}
+      </ul>
+      <p class="r-foot">We build these rules into your quotations and customer files, so your team does not have to remember them. <a href="/blog/net-billing-rules-2026-pakistan">Read the full guide <Icon name="arrow" width="16" height="16" /></a></p>
+      <p class="r-src">Checked {SITE.rulesChecked} against NEPRA’s published regulations and amendment. Rules can change; the guide shows its sources.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .rules { overflow: hidden; background: radial-gradient(70% 60% at 15% 30%, rgba(61,107,255,.28), transparent 70%), var(--night); }
+  .r-grid { position: relative; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: center; }
+  .stats { display: grid; gap: 1.4rem; }
+  .stat { display: grid; gap: .3rem; padding-bottom: 1.4rem; border-bottom: 1px solid var(--line-d2); }
+  .stat:last-child { border-bottom: 0; }
+  .big { display: flex; align-items: baseline; gap: .1em; font-size: clamp(5.5rem, 3rem + 9vw, 10rem); line-height: .9; font-weight: 600; letter-spacing: -.06em; background: linear-gradient(180deg, #fff 20%, #9db5ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .big em { font-style: normal; font-size: .32em; letter-spacing: -.02em; }
+  .stat > span { color: var(--t-d2); font-weight: 560; max-width: 30ch; }
+  .facts { list-style: none; display: grid; gap: .9rem; }
+  .facts li { display: grid; grid-template-columns: 14px 1fr; gap: .9rem; padding: 1rem 1.1rem; border-radius: 16px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px var(--line-d); }
+  .facts .dot { width: 10px; height: 10px; margin-top: .45rem; border-radius: 50%; background: var(--sun-2); box-shadow: 0 0 0 4px rgba(157,181,255,.15); }
+  .facts b { color: #fff; font-weight: 650; }
+  .facts span { color: var(--t-d2); }
+  .r-foot { margin-top: 1.6rem; color: var(--t-d2); max-width: 60ch; }
+  .r-foot a { color: #fff; font-weight: 650; display: inline-flex; align-items: center; gap: .3rem; text-decoration-color: var(--sun-2); }
+  .r-src { margin-top: .8rem; font-size: .82rem; color: var(--t-d3); }
+  @media (max-width: 900px) { .r-grid { grid-template-columns: 1fr; gap: 1.6rem; } .r-grid > div:last-child { display: contents; } .r-grid .head { order: 1; } .stats { order: 2; } .facts { order: 3; } .r-foot { order: 4; } .r-src { order: 5; } .stats { grid-template-columns: 1fr 1fr; } .stat { border-bottom: 0; } }
+</style>

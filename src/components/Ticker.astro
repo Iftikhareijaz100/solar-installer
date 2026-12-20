@@ -1,0 +1,28 @@
+---
+const items = ['Quotations in your name', 'Bill photos read', 'Customer records', 'Follow-up lists', 'Net metering files', 'Warranty dates', 'Serial numbers', 'Cleaning reminders', 'Load extension letters', 'Inverter error help', 'Evening owner report'];
+---
+<div class="ticker" aria-label="Office work we take over">
+  <svg class="tk-arc" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 C 360 0, 1080 0, 1440 60 Z" /></svg>
+  <div class="tk-band">
+    <div class="strip-track"><div class="tk-track">
+      {[0, 1].map((k) => (
+        <ul aria-hidden={k === 1 ? 'true' : undefined}>
+          {items.map((t) => <li>{t}<span class="sun" aria-hidden="true"></span></li>)}
+        </ul>
+      ))}
+    </div></div>
+  </div>
+</div>
+
+<style>
+  .ticker { position: relative; z-index: 2; margin-top: -58px; }
+  .tk-arc { display: block; width: 100%; height: 60px; fill: var(--sun); }
+  .tk-band { background: var(--sun); color: #fff; overflow: hidden; padding: .2rem 0 1.15rem; }
+  .tk-track { display: flex; width: max-content; animation: tk 48s linear infinite; }
+  .tk-track ul { list-style: none; display: flex; }
+  .tk-track li { display: inline-flex; align-items: center; white-space: nowrap; font: 650 clamp(1rem, .9rem + .5vw, 1.3rem)/1 var(--fd); letter-spacing: -.02em; }
+  .sun { width: 12px; height: 12px; margin: 0 clamp(1.2rem, 2.2vw, 2.2rem); border-radius: 50%; background: radial-gradient(circle, #fff7de 0 35%, #ffd978 60%); box-shadow: 0 0 12px rgba(255,217,120,.9); }
+  @keyframes tk { to { transform: translateX(-50%); } }
+  .ticker:hover .tk-track { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .tk-track { animation: none; } }
+</style>

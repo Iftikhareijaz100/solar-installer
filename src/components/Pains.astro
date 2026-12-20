@@ -1,43 +1,51 @@
 ---
 const pains = [
-  ['“Send me that quotation again.”', 'Three versions sit in a phone gallery. Nobody is sure which rate was final.'],
-  ['“Did anyone call Mr Bilal back?”', 'He asked for a price last week. It was on someone’s phone, and now he has gone to another installer.'],
-  ['“Where is my net metering file?”', 'Only one person knows which papers are missing, and he is on a roof in another city.'],
-  ['“My inverter shows an error.”', 'The invoice, the serial number and the warranty date are in three different chats.'],
+  ['Customer, 9:41 pm', 'Send me that quotation again.', 'Three versions sit in a phone gallery. Nobody is sure which rate was final.', 'quote'],
+  ['Owner, 11:05 am', 'Did anyone call Mr Bilal back?', 'He asked for a price last week. It was on someone’s phone, and now he has gone to another installer.', 'call'],
+  ['Customer, 4:20 pm', 'Where is my net metering file?', 'Only one person knows which papers are missing, and he is on a roof in another city.', 'file'],
+  ['Customer, 8:02 am', 'My inverter shows an error.', 'The invoice, the serial number and the warranty date are in three different chats.', 'error'],
 ];
 ---
 <section class="band pains" aria-labelledby="pains-h">
-  <div class="wrap">
+  <div class="wrap p-grid">
     <div class="head">
       <p class="kicker">Sound familiar?</p>
-      <h2 id="pains-h">Most solar companies lose customers in the office, not on the roof.</h2>
-      <p>The installation is the easy part. The work that slips is the paperwork around it: prices, calls back, files and warranty details kept on phones.</p>
+      <h2 id="pains-h" data-split>{'Solar companies lose customers in the office, not on the roof.'.split(' ').map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}</h2>
+      <p>The installation is the easy part. What slips is the paperwork around it: prices, calls back, files and warranty details kept on phones.</p>
+      <p class="turn">This is the work we take over. <a href="#service">See the full list</a></p>
     </div>
-    <div class="grid">
-      {pains.map(([q, a], i) => (
-        <article class="pain spot" data-reveal style={`--d:${i % 2}`}>
-          <span class="mark" aria-hidden="true">“</span>
-          <h3>{q}</h3>
+    <div class="chat" role="list">
+      {pains.map(([who, q, a], i) => (
+        <article class="bub" role="listitem" data-reveal style={`--d:${i}`}>
+          <small>{who}</small>
+          <h3>“{q}”</h3>
           <p>{a}</p>
         </article>
       ))}
     </div>
-    <p class="turn" data-reveal>This is the work we take over. <a href="#service">See what we do</a></p>
   </div>
 </section>
 
 <style>
-  .pains { background: var(--day-2); }
-  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
-  .pain { background: #fff; border-radius: 22px; padding: clamp(1.5rem, 1rem + 1.6vw, 2.3rem); display: grid; gap: 0.8rem; align-content: start; box-shadow: inset 0 0 0 1px var(--line), 0 30px 60px -44px rgba(10, 19, 48, 0.5); overflow: hidden; }
-  .mark { position: absolute; right: 1.4rem; top: 0.4rem; font: 800 6.5rem/1 var(--fd); color: var(--sun); opacity: 0.14; pointer-events: none; transition: transform 0.7s var(--ease), opacity 0.7s; }
-  .pain:hover .mark { transform: translateY(8px) rotate(-6deg); opacity: 0.3; }
-  h3 { font-size: var(--s2); letter-spacing: -0.03em; max-width: 19ch; }
-  p { color: var(--ink-2); max-width: 46ch; }
-  .turn { margin-top: 1.8rem; font: 600 var(--s1)/1.4 var(--fd); color: var(--ink); }
-  .turn a { color: var(--ink); text-decoration-color: var(--sun); text-decoration-thickness: 3px; margin-left: .35rem; }
-  .js .pain[data-reveal] { transition: opacity 1s var(--ease), translate 1.2s var(--ease), rotate 1.2s var(--ease), scale 1.1s var(--ease), filter .9s var(--ease); }
-  .js .pain[data-reveal]:not(.in):nth-child(odd) { translate: -60px 30px; rotate: -2deg; }
-  .js .pain[data-reveal]:not(.in):nth-child(even) { translate: 60px 30px; rotate: 2deg; }
-  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .js .pain[data-reveal]:not(.in):nth-child(n) { translate: 0 30px; rotate: none; } }
+  .pains { background: #fff; }
+  .p-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; }
+  .p-grid .head { position: sticky; top: 110px; margin-bottom: 0; }
+  .turn { font: 650 var(--s1)/1.4 var(--fd); color: var(--ink) !important; }
+  .turn a { color: var(--sun-ink); text-decoration-color: var(--sun); text-decoration-thickness: 2px; margin-left: .3rem; }
+  .chat { display: grid; gap: 1.1rem; padding: clamp(1rem, .6rem + 1.6vw, 2rem); border-radius: 30px; background: #e9eef8 radial-gradient(rgba(10,19,48,.06) 1px, transparent 1.4px) 0 0 / 22px 22px; }
+  .bub { position: relative; max-width: 88%; padding: 1rem 1.2rem 1.05rem; border-radius: 20px 20px 20px 6px; background: #fff; box-shadow: 0 1px 1px rgba(10,19,48,.08), 0 20px 40px -30px rgba(10,19,48,.5); display: grid; gap: .45rem; transition: translate .4s var(--ease), box-shadow .4s var(--ease); }
+  .bub:nth-child(even) { justify-self: end; border-radius: 20px 20px 6px 20px; background: #dfe8ff; }
+  .bub:hover { translate: 0 -4px; box-shadow: 0 1px 1px rgba(10,19,48,.08), 0 26px 44px -26px rgba(10,19,48,.55); }
+  .bub small { font-size: .76rem; font-weight: 700; color: var(--sun-ink); }
+  .bub h3 { font-size: var(--s2); letter-spacing: -.03em; }
+  .bub p { color: var(--ink-2); font-size: .96rem; max-width: 44ch; }
+  .js .bub[data-reveal]:not(.in) { translate: 0 30px; scale: .94; }
+  .js .bub[data-reveal]:not(.in):nth-child(odd) { translate: -40px 24px; }
+  .js .bub[data-reveal]:not(.in):nth-child(even) { translate: 40px 24px; }
+  @media (max-width: 900px) {
+    .p-grid { grid-template-columns: 1fr; }
+    .p-grid .head { position: static; }
+    .bub { max-width: 94%; }
+    .js .bub[data-reveal]:not(.in):nth-child(n) { translate: 0 24px; }
+  }
 </style>

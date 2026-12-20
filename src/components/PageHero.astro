@@ -5,6 +5,15 @@ const hasAside = Astro.slots.has('aside');
 <section class="ph dark">
   <div class="ph-glow" aria-hidden="true"></div>
   <div class="ph-grid-bg" aria-hidden="true"></div>
+  <svg class="ph-sky" viewBox="0 0 600 300" aria-hidden="true">
+    <path id="phArc" d="M20 280 C 140 20, 460 20, 580 280" fill="none" stroke="rgba(157,181,255,.4)" stroke-width="1.5" stroke-dasharray="3 9"><animate attributeName="stroke-dashoffset" from="0" to="-240" dur="14s" repeatCount="indefinite"/></path>
+    <g class="ph-sun"><circle r="40" fill="url(#phGlow)"/><circle r="15" fill="url(#phCore)"/><animateMotion dur="26s" repeatCount="indefinite" keyPoints="0.08;0.92;0.08" keyTimes="0;0.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"><mpath href="#phArc"/></animateMotion></g>
+    <path d="M0 290 H70 l18 -14 18 14 H190 V276 h46 v14 H330 l22 -16 22 16 H470 V280 h40 v10 H600" fill="none" stroke="rgba(157,181,255,.35)" stroke-width="1.5"/>
+    <defs>
+      <radialGradient id="phGlow"><stop offset="0" stop-color="#ffd978" stop-opacity=".55"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient>
+      <radialGradient id="phCore" cx=".4" cy=".4"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#ffd978"/><stop offset="1" stop-color="#ffb648"/></radialGradient>
+    </defs>
+  </svg>
   <div class="wrap">
     {crumbs.length > 0 && (
       <nav class="crumbs" aria-label="Breadcrumb">
@@ -19,7 +28,7 @@ const hasAside = Astro.slots.has('aside');
     <div class={`ph-inner${hasAside ? ' two' : ''}`}>
       <div class="ph-copy">
         {kicker && <p class="kicker">{kicker}</p>}
-        <h1>{title}</h1>
+        <h1 data-split>{title.split(' ').map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}</h1>
         {lede && <p class="lede">{lede}</p>}
         <slot />
       </div>
@@ -28,8 +37,15 @@ const hasAside = Astro.slots.has('aside');
   </div>
 </section>
 
+<script>
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll<SVGSVGElement>('.ph-sky').forEach((s) => { s.pauseAnimations(); s.setCurrentTime(13); });
+</script>
+
 <style>
-  .ph { position: relative; overflow: hidden; padding: clamp(7rem, 5.5rem + 4vw, 9rem) 0 clamp(3.5rem, 2.5rem + 4vw, 6rem); }
+  .ph { position: relative; overflow: hidden; padding: clamp(7rem, 5.5rem + 4vw, 9rem) 0 clamp(4rem, 3rem + 4vw, 6.5rem); border-radius: 0 0 50% 0 / 0 0 clamp(18px, 4vw, 56px) 0; }
+  .ph-sky { position: absolute; right: max(-60px, calc((100vw - 1320px) / 2 - 60px)); bottom: 0; width: min(56vw, 640px); height: auto; pointer-events: none; opacity: .9; }
+  .ph-inner.two ~ .ph-sky, .ph:has(.ph-inner.two) .ph-sky { opacity: .35; }
+  @media (max-width: 900px) { .ph-sky { width: 80vw; right: -16vw; opacity: .3; } }
   .ph-glow { position: absolute; right: -10%; top: -50%; width: 1000px; height: 900px; background: radial-gradient(closest-side, rgba(80,120,255,0.36), rgba(80,120,255,0.12) 38%, transparent 72%); pointer-events: none; }
   .ph-grid-bg { position: absolute; inset: 0; background-image: linear-gradient(rgba(143,169,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(143,169,255,0.06) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(ellipse at 70% 20%, #000, transparent 70%); -webkit-mask-image: radial-gradient(ellipse at 70% 20%, #000, transparent 70%); pointer-events: none; }
   .wrap { position: relative; }

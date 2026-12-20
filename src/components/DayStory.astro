@@ -1,0 +1,186 @@
+---
+import Icon from './Icons.astro';
+const steps = [
+  { time: '8:30', ap: 'am', t: 'Bill photos become customer records.', d: 'Your team adds a customer’s electricity bill photo. Name, DISCO, sanctioned load and monthly units fill in by themselves.', you: 'Add the photo. That is all.' },
+  { time: '11:00', ap: 'am', t: 'Quotations are prepared in your name.', d: 'From one line of text, with your rates, your company name and the 2026 size rules already checked.', you: 'Check the price and approve.' },
+  { time: '2:00', ap: 'pm', t: 'Follow-ups are ready to send.', d: 'Who to call, whose quotation is waiting, who went quiet. Each WhatsApp message is already written.', you: 'Press send.' },
+  { time: '4:30', ap: 'pm', t: 'Net metering files keep moving.', d: 'Every file has a checklist. Missing papers are listed, with a polite message ready to ask for them.', you: 'Send the reminder.' },
+  { time: '7:00', ap: 'pm', t: 'Your evening report is waiting.', d: 'The day in numbers, and the few customers who need your call tomorrow.', you: 'Read it in two minutes.' },
+];
+---
+<section class="day" id="how" data-day aria-labelledby="day-h" style={`--n:${steps.length}`}>
+  <div class="wrap d-head">
+    <p class="kicker">How it works</p>
+    <h2 id="day-h" data-split>{'A day at your company, with the paperwork done.'.split(' ').map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}</h2>
+    <p>Scroll through one working day. This is what we set up for you, and the small part your team still does.</p>
+  </div>
+
+  <div class="d-track" data-dtrack>
+    <div class="d-stage">
+      <div class="d-sky" aria-hidden="true">
+        <svg class="d-arc" viewBox="0 0 1000 400" preserveAspectRatio="none"><path data-darc d="M-20 400 C 160 -70, 840 -70, 1020 400" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-dasharray="3 10" vector-effect="non-scaling-stroke"/></svg>
+        <div class="d-sun" data-dsun><i></i></div>
+        <svg class="d-town" viewBox="0 0 1440 160" preserveAspectRatio="xMidYMax slice">
+          <path d="M0 160V96h70l40-30 40 30h60V70h90v26h40l50-40 50 40h70V80h120v16h60l40-34 40 34h50V60h100v36h70l45-32 45 32h60V84h110v12h60l40-28 40 28h45V160Z" fill="#0b1530"/>
+          {[[96, 78], [380, 70], [700, 66], [1020, 72], [1290, 74]].map(([x, y]) => <g class="d-pv"><rect x={x} y={y} width="54" height="10" rx="2" fill="#3d6bff" transform={`skewX(-25) translate(${y * 0.47} 0)`} /></g>)}
+        </svg>
+      </div>
+
+      <div class="wrap d-body">
+        <ol class="d-steps" data-dsteps>
+          {steps.map((s, i) => (
+            <li class={`d-step${i === 0 ? ' on' : ''}`} data-dstep>
+              <div class="d-copy">
+                <p class="d-time"><span class="num">{s.time}</span> {s.ap}</p>
+                <h3>{s.t}</h3>
+                <p class="d-d">{s.d}</p>
+                <p class="d-you"><Icon name="user" width="16" height="16" /><span><b>Your team:</b> {s.you}</span></p>
+              </div>
+              <div class="d-phone" aria-hidden="true">
+                <div class="ph-top"><span>SolarRequests</span><span class="num">{s.time} {s.ap}</span></div>
+                <div class="ph-body">
+                  {i === 0 && (
+                    <>
+                      <p class="ph-h">New customers today</p>
+                      {[['Mr Raza', 'LESCO', '5 kW'], ['Mrs Sana', 'K-Electric', '3 kW'], ['Al-Noor Textiles', 'FESCO', '30 kW']].map(([n, d, l], k) => (
+                        <div class="ph-row" style={`--k:${k}`}><span class="av">{n[0]}{n.split(' ')[1]?.[0] ?? ''}</span><span><b>{n}</b><small>{d} · {l}</small></span><em class="ok">Bill read</em></div>
+                      ))}
+                      <p class="ph-more">2 more bill photos being read</p>
+                    </>
+                  )}
+                  {i === 1 && (
+                    <>
+                      <p class="ph-h">Quotation for Mr Raza</p>
+                      <div class="ph-q">
+                        {[['Solar panels', '8 × 585 W'], ['Inverter', '5 kW on-grid'], ['Structure', 'Included'], ['Net billing file', 'Included']].map(([a, b], k) => <p style={`--k:${k}`}><span>{a}</span><b>{b}</b></p>)}
+                        <p class="ph-note">4.68 kW, inside the 5 kW sanctioned load</p>
+                      </div>
+                      <span class="ph-btn">Approve</span>
+                    </>
+                  )}
+                  {i === 2 && (
+                    <>
+                      <p class="ph-h">Follow-ups for today</p>
+                      {[['Bilal Ahmed', 'Quotation sent 5 days ago'], ['Hina Akhtar', 'Asked about batteries'], ['Usman Ali', 'Site survey not booked']].map(([n, w], k) => (
+                        <div class="ph-row" style={`--k:${k}`}><span class="av">{n[0]}{n.split(' ')[1][0]}</span><span><b>{n}</b><small>{w}</small></span><em class="wa">Send</em></div>
+                      ))}
+                    </>
+                  )}
+                  {i === 3 && (
+                    <>
+                      <p class="ph-h">Imran Sheikh: net metering file</p>
+                      <ul class="ph-ck">
+                        {[['Application form', 1], ['CNIC copy', 0], ['Latest bill', 1], ['Equipment details', 1], ['Single line diagram', 1]].map(([t, ok], k) => <li class={ok ? 'y' : 'n'} style={`--k:${k}`}><i>{ok ? '✓' : '!'}</i>{t}{!ok && <em>Missing</em>}</li>)}
+                      </ul>
+                      <span class="ph-btn wa">Ask for the CNIC copy</span>
+                    </>
+                  )}
+                  {i === 4 && (
+                    <>
+                      <p class="ph-h">Evening report</p>
+                      <div class="ph-stats">
+                        {[['6', 'new customers'], ['4', 'quotations sent'], ['9', 'follow-ups done'], ['3', 'files moved']].map(([n, l], k) => <p style={`--k:${k}`}><b class="num">{n}</b><span>{l}</span></p>)}
+                      </div>
+                      <p class="ph-call">2 customers need your call tomorrow</p>
+                    </>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <ol class="d-dots" aria-hidden="true">
+          {steps.map((s, i) => <li class={i === 0 ? 'on' : undefined}><i></i><span class="num">{s.time} {s.ap}</span></li>)}
+        </ol>
+      </div>
+    </div>
+  </div>
+  <p class="wrap d-sample">Example day with made-up customers.</p>
+</section>
+
+<style>
+  .day { position: relative; background: var(--day); padding-top: clamp(3.5rem, 2.4rem + 5vw, 7rem); }
+  .d-head { display: grid; gap: 1.1rem; max-width: 860px; margin-bottom: clamp(1.6rem, 1rem + 2vw, 2.6rem); }
+  .d-head h2 { font-size: var(--s4); }
+  .d-head p:not(.kicker) { font-size: var(--s1); color: var(--ink-2); max-width: 56ch; }
+  .d-sample { padding-block: 1rem 3rem; font-size: .82rem; color: var(--ink-3); }
+
+  /* Default (phones, reduced motion, no motion layer): a stacked list */
+  .d-sky { display: none; }
+  .d-steps { list-style: none; display: grid; gap: 1.2rem; }
+  .d-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 1.4rem; align-items: center; padding: clamp(1rem, .6rem + 1.4vw, 1.8rem); border-radius: 24px; background: linear-gradient(160deg, #dfe9ff, #f3f6fc); box-shadow: inset 0 0 0 1px var(--line); }
+  .d-dots { display: none; }
+  .d-copy { display: grid; gap: .7rem; }
+  .d-time { font-weight: 650; color: var(--sun-ink); font-size: 1rem; }
+  .d-time .num { font-size: 2.2rem; letter-spacing: -.04em; color: var(--ink); margin-right: .1rem; }
+  .d-step h3 { font-size: var(--s2); letter-spacing: -.03em; }
+  .d-d { color: var(--ink-2); max-width: 46ch; }
+  .d-you { display: inline-flex; gap: .5rem; align-items: flex-start; justify-self: start; padding: .5rem .85rem; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); font-size: .92rem; color: var(--ink-2); }
+  .d-you svg { margin-top: .15rem; color: var(--sun-ink); flex: none; }
+  .d-you b { color: var(--ink); }
+
+  .d-phone { border-radius: 30px; padding: 9px; background: #0b1530; box-shadow: 0 30px 60px -30px rgba(11,21,48,.8); }
+  .ph-top { display: flex; justify-content: space-between; padding: .55rem .9rem; color: #fff; font-size: .78rem; font-weight: 650; }
+  .ph-top span:last-child { color: var(--t-d3); }
+  .ph-body { background: #f4f7fd; border-radius: 22px; padding: .9rem; min-height: 290px; display: grid; align-content: start; gap: .5rem; }
+  .ph-h { font: 650 .95rem/1.2 var(--fd); letter-spacing: -.01em; margin-bottom: .2rem; }
+  .ph-row { display: grid; grid-template-columns: 30px 1fr auto; gap: .55rem; align-items: center; padding: .5rem .6rem; background: #fff; border-radius: 12px; box-shadow: 0 1px 2px rgba(10,19,48,.06); }
+  .ph-row b { display: block; font-size: .8rem; }
+  .ph-row small { display: block; font-size: .7rem; color: var(--ink-3); }
+  .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #dfe8ff; color: var(--sun-ink); font: 700 .7rem/1 var(--f); }
+  .ph-row em { font-style: normal; font-size: .66rem; font-weight: 700; padding: .2rem .5rem; border-radius: 99px; }
+  .ph-row em.ok { background: #e3f5ea; color: #136b33; }
+  .ph-row em.wa { background: var(--wa); color: var(--wa-ink); }
+  .ph-more { font-size: .72rem; color: var(--ink-3); padding-left: .2rem; }
+  .ph-q { background: #fff; border-radius: 12px; padding: .5rem .7rem; box-shadow: 0 1px 2px rgba(10,19,48,.06); }
+  .ph-q p { display: flex; justify-content: space-between; gap: .5rem; padding: .32rem 0; border-bottom: 1px dashed var(--line-2); font-size: .74rem; }
+  .ph-q p span { color: var(--ink-3); }
+  .ph-q .ph-note { border: 0; color: #136b33; font-weight: 650; }
+  .ph-btn { justify-self: start; margin-top: .2rem; padding: .45rem .9rem; border-radius: 99px; background: var(--sun); color: #fff; font-size: .74rem; font-weight: 700; }
+  .ph-btn.wa { background: var(--wa); color: var(--wa-ink); }
+  .ph-ck { list-style: none; display: grid; gap: .35rem; }
+  .ph-ck li { display: flex; align-items: center; gap: .5rem; padding: .42rem .6rem; background: #fff; border-radius: 10px; font-size: .74rem; }
+  .ph-ck i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: .62rem; font-weight: 800; background: #e3f5ea; color: #136b33; flex: none; }
+  .ph-ck li.n { box-shadow: inset 0 0 0 1.5px #f3a57a; }
+  .ph-ck li.n i { background: #ffe8d9; color: #a64b0c; }
+  .ph-ck em { margin-left: auto; font-style: normal; font-size: .64rem; font-weight: 700; color: #a64b0c; }
+  .ph-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
+  .ph-stats p { background: #fff; border-radius: 12px; padding: .6rem .7rem; display: grid; box-shadow: 0 1px 2px rgba(10,19,48,.06); }
+  .ph-stats b { font-size: 1.5rem; line-height: 1.1; letter-spacing: -.04em; color: var(--sun-ink); }
+  .ph-stats span { font-size: .68rem; color: var(--ink-3); }
+  .ph-call { margin-top: .2rem; padding: .55rem .7rem; border-radius: 12px; background: #fff3ea; color: #8a3d08; font-size: .74rem; font-weight: 650; }
+
+  @media (max-width: 720px) {
+    .d-step { grid-template-columns: 1fr; }
+    .d-phone { max-width: 320px; width: 100%; justify-self: center; }
+  }
+
+  /* Pinned mode (set by fx.js on wide screens with motion): the sky holds still and the day moves */
+  .day.pin .d-track { height: calc(var(--n) * 85vh + 100vh); }
+  .day.pin .d-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; align-items: center; }
+  .day.pin .d-sky { display: block; position: absolute; inset: 0; background: linear-gradient(180deg, var(--sky-a, #4f86e8) 0%, var(--sky-b, #cfe2ff) 82%); }
+  .day.pin .d-sky::after { content: ''; position: absolute; inset: 0; background: radial-gradient(40% 50% at var(--sx, 50%) var(--sy, 30%), rgba(255,236,190,var(--glow, .5)), transparent 70%); pointer-events: none; }
+  .d-arc { position: absolute; left: 3%; right: 3%; top: 3%; width: 94%; height: 64%; }
+  .d-sun { position: absolute; left: 0; top: 0; width: 84px; height: 84px; margin: -42px 0 0 -42px; transform: translate(var(--sunx, 50vw), var(--suny, 30vh)); z-index: 1; }
+  .d-sun::before { content: ''; position: absolute; inset: -60%; border-radius: 50%; background: radial-gradient(circle, rgba(255,217,120,.55), transparent 65%); }
+  .d-sun i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fffaf0, #ffd978 55%, #ffb648); box-shadow: 0 0 40px rgba(255,200,100,.8); }
+  .d-town { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 160px; }
+  .d-pv rect { opacity: calc(.35 + var(--noon, .5) * .65); }
+  .day.pin .d-body { position: relative; z-index: 2; width: 100%; }
+  .day.pin .d-steps { display: block; position: relative; height: min(560px, 72vh); }
+  .day.pin .d-step { position: absolute; inset: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 330px); gap: clamp(2rem, 1rem + 5vw, 7rem); padding: 0; background: none; box-shadow: none; pointer-events: none; }
+  .day.pin .d-step.on { pointer-events: auto; }
+  .day.pin .d-copy { padding: clamp(1.4rem, 1rem + 1.4vw, 2.2rem); border-radius: 26px; background: rgba(255,255,255,.9); backdrop-filter: blur(14px) saturate(1.3); box-shadow: 0 30px 60px -36px rgba(11,21,48,.6); max-width: 560px; opacity: 0; translate: 0 50px; transition: opacity .55s var(--ease), translate .8s var(--ease); }
+  .day.pin .d-phone { opacity: 0; translate: 60px 30px; rotate: 4deg; transition: opacity .55s var(--ease), translate .9s var(--ease), rotate .9s var(--ease); }
+  .day.pin .d-step.on .d-copy { opacity: 1; translate: none; transition-delay: .05s; }
+  .day.pin .d-step.on .d-phone { opacity: 1; translate: none; rotate: -2deg; transition-delay: .12s; }
+  .day.pin .d-step.on .ph-row, .day.pin .d-step.on .ph-q p, .day.pin .d-step.on .ph-ck li, .day.pin .d-step.on .ph-stats p { animation: phin .6s var(--ease) both; animation-delay: calc(.35s + var(--k, 0) * .12s); }
+  @keyframes phin { from { opacity: 0; transform: translateY(10px); } }
+  .day.pin .d-time .num { font-size: clamp(2.6rem, 1.6rem + 2.4vw, 4rem); }
+  .day.pin .d-dots { display: flex; position: absolute; left: 50%; bottom: clamp(1.4rem, 3vh, 2.4rem); translate: -50% 0; z-index: 3; list-style: none; gap: .5rem; padding: .45rem; border-radius: 99px; background: rgba(11,21,48,.55); backdrop-filter: blur(10px); }
+  .d-dots li { display: flex; align-items: center; gap: .4rem; padding: .3rem .7rem; border-radius: 99px; color: var(--t-d2); font-size: .78rem; font-weight: 600; transition: background .35s, color .35s; }
+  .d-dots i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .6; }
+  .d-dots li.on { background: #fff; color: var(--ink); }
+  .d-dots li.on i { background: var(--sun); opacity: 1; }
+  .day.pin .d-sample { position: relative; margin-top: 0; }
+</style>

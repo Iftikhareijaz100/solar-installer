@@ -204,31 +204,63 @@ if (!reduced) {
     });
   }
 
-  // "How it starts": on large screens the section holds still while the three steps light up in turn
-  const steps = document.querySelector('[data-steps]');
-  if (steps) {
-    const rail = document.querySelector('[data-srail]');
-    mm.add('(min-width: 900px) and (min-height: 700px)', () => {
-      const items = [...steps.children];
-      steps.classList.add('pinmode');
-      const wrap = steps.closest('.wrap');
-      const st = ScrollTrigger.create({
-        trigger: wrap, start: 'top 90px', end: '+=' + Math.round(innerHeight * 1.1), pin: true, pinSpacing: true, scrub: true, anticipatePin: 1,
-        onUpdate: (self) => {
-          const p = self.progress;
-          if (rail) rail.style.transform = `scaleX(${p})`;
-          const k = Math.min(items.length - 1, Math.floor(p * items.length * 0.999));
-          items.forEach((li, i) => { li.classList.toggle('now', i === k); li.classList.toggle('done', i < k); });
-        },
-      });
-      return () => { st.kill(); steps.classList.remove('pinmode'); items.forEach((li) => li.classList.remove('now', 'done')); if (rail) rail.style.transform = ''; };
-    });
-    mm.add('(max-width: 899px), (max-height: 699px)', () => {
-      if (!rail) return;
-      const t = gsap.to(rail, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: steps, start: 'top 80%', end: 'bottom 50%', scrub: true } });
-      return () => t.kill();
+  // A day at your company: the section holds still while the sun crosses the sky and the day moves on
+  const day = document.querySelector('[data-day]');
+  if (day) {
+    mm.add('(min-width: 900px) and (min-height: 620px)', () => {
+      day.classList.add('pin');
+      const track = day.querySelector('[data-dtrack]');
+      const stage = day.querySelector('.d-stage');
+      const steps = [...day.querySelectorAll('[data-dstep]')];
+      const dots = [...day.querySelectorAll('.d-dots li')];
+      const path = day.querySelector('[data-darc]');
+      const arc = day.querySelector('.d-arc');
+      const len = path.getTotalLength();
+      const n = steps.length;
+      // sky colours through the day: top, horizon
+      const keys = [[0, '#22306b', '#f4a988'], [0.25, '#3c70dc', '#cfe0ff'], [0.5, '#2c69ec', '#e6f0ff'], [0.75, '#4a67c9', '#ffd2a3'], [1, '#1d2056', '#ff9271']];
+      const hex = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
+      const mix = (a, b, t) => { const x = hex(a), y = hex(b); return `rgb(${x.map((v, k) => Math.round(v + (y[k] - v) * t)).join(',')})`; };
+      let cur = -1;
+      const set = (p) => {
+        let k = 0; while (k < keys.length - 2 && p > keys[k + 1][0]) k++;
+        const [p0, a0, b0] = keys[k], [p1, a1, b1] = keys[k + 1], t = Math.min(1, Math.max(0, (p - p0) / (p1 - p0)));
+        day.style.setProperty('--sky-a', mix(a0, a1, t));
+        day.style.setProperty('--sky-b', mix(b0, b1, t));
+        const pt = path.getPointAtLength(len * (0.06 + 0.88 * p));
+        const ar = arc.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+        const x = ar.left - sr.left + (pt.x / 1000) * ar.width, y = ar.top - sr.top + (pt.y / 400) * ar.height;
+        day.style.setProperty('--sunx', x.toFixed(1) + 'px');
+        day.style.setProperty('--suny', y.toFixed(1) + 'px');
+        day.style.setProperty('--sx', ((x / sr.width) * 100).toFixed(1) + '%');
+        day.style.setProperty('--sy', ((y / sr.height) * 100).toFixed(1) + '%');
+        const noon = Math.sin(Math.PI * p);
+        day.style.setProperty('--noon', noon.toFixed(3));
+        day.style.setProperty('--glow', (0.25 + 0.4 * noon).toFixed(3));
+        const i = Math.min(n - 1, Math.floor(p * n * 0.999));
+        if (i !== cur) { cur = i; steps.forEach((s, j) => s.classList.toggle('on', j === i)); dots.forEach((d, j) => d.classList.toggle('on', j === i)); }
+      };
+      const st = ScrollTrigger.create({ trigger: track, start: 'top top', end: 'bottom bottom', onUpdate: (self) => set(self.progress), onRefresh: (self) => set(self.progress) });
+      set(0);
+      return () => { st.kill(); day.classList.remove('pin'); steps.forEach((s, j) => s.classList.toggle('on', j === 0)); ['--sky-a', '--sky-b', '--sunx', '--suny', '--sx', '--sy', '--noon', '--glow'].forEach((v) => day.style.removeProperty(v)); };
     });
   }
+
+  // Big numbers count up when they come into view
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    const end = +el.dataset.count;
+    const o = { v: 0 };
+    gsap.to(o, { v: end, duration: 1.6, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 85%', once: true }, onUpdate: () => { el.textContent = Math.round(o.v); } });
+  });
+
+  // Footer wordmark: letters rise one by one
+  const mark = document.querySelector('[data-wordmark]');
+  if (mark) gsap.from(mark.querySelectorAll('span'), { yPercent: 110, duration: 1, ease: 'power4.out', stagger: 0.05, scrollTrigger: { trigger: mark, start: 'top 95%', once: true } });
+
+  // Service rows slide in from the side
+  document.querySelectorAll('[data-rows] > li').forEach((li, i) => {
+    gsap.from(li, { x: i % 2 ? 40 : -40, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: li, start: 'top 90%', once: true } });
+  });
 }
 
 ScrollTrigger.refresh();
