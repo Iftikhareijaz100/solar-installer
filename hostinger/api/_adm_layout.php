@@ -134,6 +134,48 @@ details.lead summary::-webkit-details-marker{display:none}.lead .who b{font-fami
 .kbd{font:.72rem 'Geist Mono';border:1px solid var(--line);border-radius:6px;padding:.05rem .35rem;color:var(--ink3)}
 .preview{border-radius:12px;padding:.7rem 1rem;background:#0f1a2e;color:#fff;display:flex;gap:.8rem;align-items:center;justify-content:space-between;font-size:.9rem}.preview a{color:#4d74ff;font-weight:600}
 @media(max-width:760px){.formgrid{grid-template-columns:1fr}.themebar button span{display:none}}
+/* ===== Website look (Dec 2026) ===== */
+:root{--navy:#0b1530;--sky:radial-gradient(520px 260px at 88% 125%,rgba(255,200,110,.26),transparent 60%),radial-gradient(620px 320px at 100% -10%,rgba(61,107,255,.5),transparent 65%),linear-gradient(135deg,#101d44,#0b1530 60%)}
+html[data-theme=light]{--bg:#f6f8fc;--line:#e1e7f2}
+.side{background:radial-gradient(240px 200px at 50% 106%,rgba(255,200,110,.22),transparent 70%),radial-gradient(380px 300px at 0% 0%,rgba(61,107,255,.3),transparent 70%),linear-gradient(180deg,#0f1b40,#0a1229);border-right:0;color:#dfe6ff;backdrop-filter:none}
+.side:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(1.2px 1.2px at 22% 18%,#fff,transparent),radial-gradient(1px 1px at 72% 9%,#fff,transparent),radial-gradient(1.2px 1.2px at 84% 31%,#fff,transparent),radial-gradient(1px 1px at 14% 44%,#fff,transparent),radial-gradient(1px 1px at 63% 58%,#fff,transparent),radial-gradient(1px 1px at 88% 66%,#fff,transparent);animation:twinkle 5s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.2}}
+.side>*{position:relative}.side .brand{color:#fff}
+.nav a{color:#b4c0e4}.nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav a.on{background:rgba(61,107,255,.26);color:#fff;box-shadow:inset 0 0 0 1px rgba(157,181,255,.25)}
+.nav a.on:before{left:auto;right:.85rem;top:50%;bottom:auto;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ffd978;box-shadow:0 0 0 3px rgba(255,217,120,.18),0 0 12px #ffc04d}
+.nav .pill{background:#ffd978;color:#3b2a00}.nav a.on .pill{margin-right:1.1rem}
+.side .foot{color:#9fb0d8}.side .live{background:rgba(53,214,160,.1);border-color:rgba(53,214,160,.3);color:#7ff0c8}
+.side .themebar{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}.side .themebar button{color:#a9b6db}.side .themebar button[aria-pressed=true]{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
+.side .btn.ghost{color:#dfe6ff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.top{position:relative;overflow:hidden;align-items:flex-start;padding:1.5rem 1.7rem 1.9rem;border-radius:26px;background:var(--sky);color:#fff;box-shadow:0 30px 60px -40px rgba(0,0,0,.8),inset 0 0 0 1px rgba(157,181,255,.12);animation:rise .7s var(--ease) both}
+.top>:not(.sky){position:relative;z-index:1}
+.top h1{color:#fff;font-size:clamp(1.7rem,1.2rem + 1.6vw,2.45rem);letter-spacing:-.035em}.top p{color:#b9c5e8}
+.top .seg{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}.top .seg a{color:#c9d3f0}.top .seg a.on{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.top .btn.ghost{color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.sky{position:absolute;right:-6px;bottom:-4px;width:min(42%,430px);height:auto;pointer-events:none;z-index:0}
+.card{border-radius:20px}
+.btn{position:relative;isolation:isolate;overflow:hidden;border-radius:99px;padding:.62rem 1.2rem;transition:translate .35s var(--ease),scale .2s var(--ease),box-shadow .35s var(--ease)}
+.btn:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 140% at 50% 130%,rgba(255,255,255,.35),transparent 62%);opacity:0;translate:0 35%;transition:opacity .5s var(--ease),translate .6s var(--ease)}
+.btn:hover{transform:none;filter:none;translate:0 -2px}.btn:hover:before{opacity:1;translate:0 0}.btn:active{transform:none;translate:0 0;scale:.97}
+.btn.sm{border-radius:99px;padding:.4rem .85rem}
+input[type=text],input[type=password],input[type=email],input[type=search],input[type=number],input[type=date],select,textarea{border-radius:13px;min-height:44px}
+/* sign in */
+.gate2{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.g-sky{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:2rem;padding:clamp(1.4rem,3vw,2.8rem);background:radial-gradient(600px 380px at 30% 108%,rgba(255,190,100,.3),transparent 62%),radial-gradient(700px 420px at 100% 0%,rgba(61,107,255,.42),transparent 65%),linear-gradient(160deg,#122152,#0b1530 55%,#080f24);color:#fff}
+.g-sky .brand{position:relative;z-index:1;color:#fff}
+.g-scene{position:absolute;inset:auto 0 0 0;width:100%;height:auto;pointer-events:none}
+.g-copy{position:relative;z-index:1;max-width:30rem}
+.g-copy h2{font-size:clamp(1.9rem,1.2rem + 2.4vw,3rem);line-height:1.02;letter-spacing:-.04em;margin-bottom:1.2rem}
+.g-copy ul{list-style:none;display:grid;gap:.7rem;padding:0}
+.g-copy li{display:flex;gap:.7rem;align-items:center;color:#c9d3f0;animation:rise .7s var(--ease) both}.g-copy li:nth-child(2){animation-delay:.12s}.g-copy li:nth-child(3){animation-delay:.24s}
+.g-copy li i{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(61,107,255,.35);box-shadow:inset 0 0 0 1px rgba(157,181,255,.4)}
+.g-copy li i:after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.gate2 .gate{min-height:0;padding:clamp(1.2rem,3vw,3rem)}
+.gate2 .box{border-radius:26px;background:var(--card)}
+@media(max-width:900px){.gate2{grid-template-columns:1fr}.g-sky{min-height:240px;padding-bottom:6rem}.g-copy ul{display:none}.g-copy h2{margin:0;font-size:1.8rem}.gate2 .gate{padding-top:0;margin-top:-4rem;position:relative;z-index:2}.gate-theme .themebar span{display:none}}
+@media(max-width:760px){.top{padding:1.2rem 1.2rem 1.4rem;border-radius:22px}.sky{width:min(62%,300px);opacity:.6}.side{background:linear-gradient(180deg,#0f1b40,#0a1229)}}
+@media(prefers-reduced-motion:reduce){.sky animate,.sky animateMotion,.g-scene animate,.g-scene animateMotion{display:none}}
 CSS;
 }
 
@@ -167,10 +209,26 @@ function adm_head(string $title): void {
        . '<script>' . adm_theme_boot() . '</script><link rel="icon" href="/favicon.svg"><link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><style>' . adm_css() . '</style></head>';
 }
 
+function adm_sky(): string {
+    return '<svg class="sky" viewBox="0 0 420 170" aria-hidden="true"><defs><radialGradient id="asG"><stop offset="0" stop-color="#ffd978" stop-opacity=".6"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient><radialGradient id="asC" cx=".4" cy=".4"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#ffd978"/><stop offset="1" stop-color="#ffb648"/></radialGradient></defs>'
+        . '<path id="asArc" d="M20 165 C 110 10, 310 10, 400 165" fill="none" stroke="rgba(157,181,255,.38)" stroke-width="1.4" stroke-dasharray="3 8"><animate attributeName="stroke-dashoffset" from="0" to="-220" dur="14s" repeatCount="indefinite"/></path>'
+        . '<g><circle r="30" fill="url(#asG)"/><circle r="11" fill="url(#asC)"/><animateMotion dur="30s" repeatCount="indefinite" keyPoints="0.12;0.88;0.12" keyTimes="0;0.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"><mpath href="#asArc"/></animateMotion></g>'
+        . '<path d="M0 168 H60 l14 -11 14 11 H150 V157 h36 v11 H260 l17 -12 17 12 H360 V160 h30 v8 H420" fill="none" stroke="rgba(157,181,255,.4)" stroke-width="1.4"/></svg>';
+}
+function adm_scene(): string {
+    $stars = '';
+    foreach ([[60, 60], [140, 30], [250, 80], [390, 40], [520, 70], [560, 20], [330, 18], [460, 120], [90, 140]] as $k => [$x, $y]) $stars .= '<circle cx="' . $x . '" cy="' . $y . '" r="' . ($k % 3 ? 1 : 1.5) . '" fill="#fff"><animate attributeName="opacity" values="1;.25;1" dur="' . (3 + $k % 4) . 's" repeatCount="indefinite"/></circle>';
+    return '<svg class="g-scene" viewBox="0 0 600 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="agG"><stop offset="0" stop-color="#ffd978" stop-opacity=".55"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient><radialGradient id="agC" cx=".4" cy=".4"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#ffd978"/><stop offset="1" stop-color="#ffb648"/></radialGradient></defs>'
+        . $stars . '<path id="agArc" d="M-10 330 C 120 60, 480 60, 610 330" fill="none" stroke="rgba(157,181,255,.35)" stroke-width="1.5" stroke-dasharray="3 9"><animate attributeName="stroke-dashoffset" from="0" to="-240" dur="14s" repeatCount="indefinite"/></path>'
+        . '<g><circle r="56" fill="url(#agG)"/><circle r="20" fill="url(#agC)"/><animateMotion dur="28s" repeatCount="indefinite" keyPoints="0.15;0.85;0.15" keyTimes="0;0.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"><mpath href="#agArc"/></animateMotion></g>'
+        . '<path d="M0 340 V310 H40 l30 -22 30 22 H160 V292 h60 v18 H300 l35 -26 35 26 H430 V296 h50 v14 H530 l25 -18 25 18 H600 V340z" fill="#070d20"/></svg>';
+}
+
 function adm_page_login(string $err, string $stage, string $ok = '', string $csrf = '', string $masked = ''): void {
     if ($csrf === '') $csrf = (string) ($_SESSION['csrf'] ?? '');
     adm_head('Sign in');
-    echo '<body><div class="gate-theme">' . adm_themebar() . '</div><main class="gate"><div class="box"><div class="sun"><img src="data:image/svg+xml,' . rawurlencode(ADM_LOGO) . '" alt="" width="46" height="46"></div>';
+    echo '<body><div class="gate-theme">' . adm_themebar() . '</div><div class="gate2"><section class="g-sky"><div class="brand"><span class="sun"><img src="data:image/svg+xml,' . rawurlencode(ADM_LOGO) . '" alt="" width="34" height="34"></span>SolarRequests</div>'
+       . '<div class="g-copy"><h2>Owner console.</h2><ul><li><i aria-hidden="true"></i>Requests from the website.</li><li><i aria-hidden="true"></i>Companies and their trials.</li><li><i aria-hidden="true"></i>A code by email for every new device.</li></ul></div>' . adm_scene() . '</section><main class="gate"><div class="box"><div class="sun"><img src="data:image/svg+xml,' . rawurlencode(ADM_LOGO) . '" alt="" width="46" height="46"></div>';
     echo '<div class="steps"><i class="on"></i><i class="' . ($stage === 'code' ? 'on' : '') . '"></i></div>';
     if ($err) echo '<div class="msg err" role="alert">' . h($err) . '</div>';
     if ($ok) echo '<div class="msg ok" role="status">' . h($ok) . '</div>';
@@ -183,13 +241,13 @@ function adm_page_login(string $err, string $stage, string $ok = '', string $csr
            . '<button class="btn ghost sm" name="action" value="resend">Send a new code</button><button class="btn ghost sm" name="action" value="cancel">Start over</button></form>'
            . '<p class="fine">The code works once and expires in 10 minutes. After this, this device and address sign in with the password only.</p>';
     } else {
-        echo '<h1>SolarRequests</h1><p class="s">Owner sign-in. Private page.</p>'
+        echo '<h1>Sign in</h1><p class="s">Owner sign-in. Private page.</p>'
            . '<form method="post" autocomplete="off"><input type="hidden" name="csrf" value="' . h($csrf) . '"><input type="hidden" name="action" value="login">'
            . '<label class="f">Password<input type="password" name="password" autocomplete="current-password" required autofocus maxlength="200"></label>'
            . '<button class="btn" type="submit">Continue</button></form>'
            . '<p class="fine">Signing in from a new device or address also needs a code we email to you.</p>';
     }
-    echo '</div></main></body></html>';
+    echo '</div></main></div></body></html>';
 }
 
 function adm_shell_start(string $page, array $ctx, array $badges): void {

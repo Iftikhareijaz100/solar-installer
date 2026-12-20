@@ -215,6 +215,97 @@ body.demo .main{padding-bottom:1rem}
 @media(max-width:560px){.crow{grid-template-columns:38px minmax(0,1fr);}.crow .end{grid-column:2;justify-items:start;display:flex;gap:.4rem;flex-wrap:wrap}}
 .mbar{display:none}
 @media(max-width:860px){.mbar{display:flex;align-items:center;gap:.6rem;margin-bottom:.9rem}.mbar .brand{padding:0}.mbar .chip{margin-left:auto}}
+/* ===== Website look (Dec 2026): navy sky, the sun, the blue accent, the same motion ===== */
+:root{--navy:#0b1530;--navy2:#13204a;--bg:#f6f8fc;--line:#e1e7f2;--shadow:0 24px 48px -34px rgba(11,21,48,.45);--sky:radial-gradient(520px 260px at 88% 125%,rgba(255,200,110,.26),transparent 60%),radial-gradient(620px 320px at 100% -10%,rgba(61,107,255,.5),transparent 65%),linear-gradient(135deg,#101d44,#0b1530 60%)}
+html[data-theme=dark]{--bg:#060a16;--line:#1c2947;--shadow:0 30px 60px -32px #000}
+body{background:var(--bg);background-image:radial-gradient(1100px 520px at 100% -12%,rgba(61,107,255,.10),transparent 60%);background-attachment:fixed}
+::selection{background:#cdd9ff;color:#0f1a2e}
+/* sidebar: always the night sky */
+.side{background:radial-gradient(240px 200px at 50% 106%,rgba(255,200,110,.24),transparent 70%),radial-gradient(380px 300px at 0% 0%,rgba(61,107,255,.3),transparent 70%),linear-gradient(180deg,#0f1b40,#0a1229);border-right:0;color:#dfe6ff;backdrop-filter:none;-webkit-backdrop-filter:none}
+.side:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(1.2px 1.2px at 22% 18%,#fff,transparent),radial-gradient(1px 1px at 72% 9%,#fff,transparent),radial-gradient(1.2px 1.2px at 84% 31%,#fff,transparent),radial-gradient(1px 1px at 14% 44%,#fff,transparent),radial-gradient(1px 1px at 63% 58%,#fff,transparent),radial-gradient(1.2px 1.2px at 35% 71%,#fff,transparent),radial-gradient(1px 1px at 88% 66%,#fff,transparent);animation:twinkle 5s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.25}}
+.side>*{position:relative}
+.side .brand{color:#fff}
+.nav a{color:#b4c0e4}
+.nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav a.on{background:rgba(61,107,255,.26);color:#fff;box-shadow:inset 0 0 0 1px rgba(157,181,255,.25)}
+.nav a.on:before{left:auto;right:.85rem;top:50%;bottom:auto;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ffd978;box-shadow:0 0 0 3px rgba(255,217,120,.18),0 0 12px #ffc04d}
+.nav .pill{background:#ffd978;color:#3b2a00}
+.nav a.on .pill{margin-right:1.1rem}
+.side .themebar{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.side .themebar button{color:#a9b6db}
+.side .themebar button[aria-pressed=true]{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
+.side .who{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.side .who b{color:#fff}.side .who span{color:#9fb0d8}.side .who a{color:#c9d3f0}.side .who a:hover{color:#ff9a9a}
+.side .who .av{background:rgba(157,181,255,.2);color:#fff}
+/* page header: a small sky with the sun crossing it */
+.top{position:relative;overflow:hidden;align-items:flex-start;padding:1.5rem 1.7rem 1.9rem;border-radius:26px;background:var(--sky);color:#fff;box-shadow:0 30px 60px -40px rgba(11,21,48,.85);animation:rise .7s var(--ease) both}
+html[data-theme=dark] .top{box-shadow:inset 0 0 0 1px rgba(157,181,255,.14)}
+.top>:not(.sky){position:relative;z-index:1}
+.top h1{color:#fff;font-size:clamp(1.7rem,1.2rem + 1.6vw,2.45rem);letter-spacing:-.035em}
+.top p{color:#b9c5e8;max-width:56ch}
+.top .conn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(6px)}
+.top .conn:hover{background:rgba(255,255,255,.16)}
+.sky{position:absolute;right:-6px;bottom:-4px;width:min(46%,430px);height:auto;pointer-events:none;z-index:0}
+/* everything on the page rises in, one after another */
+.main>:not(.toast):not(.top):not(.mbar){animation:rise .65s var(--ease) both;animation-delay:.12s}
+.grid>*,.items>*,.clist>*{animation:rise .6s var(--ease) both}
+.grid>:nth-child(2),.items>:nth-child(2),.clist>:nth-child(2){animation-delay:.07s}.grid>:nth-child(3),.items>:nth-child(3),.clist>:nth-child(3){animation-delay:.14s}.grid>:nth-child(4),.items>:nth-child(4),.clist>:nth-child(4){animation-delay:.21s}.grid>:nth-child(n+5),.items>:nth-child(n+5),.clist>:nth-child(n+5){animation-delay:.28s}
+/* cards */
+.card{background:var(--card);border-radius:22px;transition:border-color .3s,box-shadow .4s var(--ease),translate .4s var(--ease)}
+html[data-theme=dark] .card{background:linear-gradient(180deg,var(--card),var(--card2))}
+.card:hover{border-color:var(--line2)}
+.card h2{font-size:1.18rem;letter-spacing:-.025em}
+/* buttons: pill shaped, a light rises on hover like a small sunrise */
+.btn{position:relative;isolation:isolate;overflow:hidden;border-radius:99px;padding:.62rem 1.25rem;min-height:42px;transition:translate .35s var(--ease),scale .2s var(--ease),box-shadow .35s var(--ease),filter .2s}
+.btn:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 140% at 50% 130%,rgba(255,255,255,.35),transparent 62%);opacity:0;translate:0 35%;transition:opacity .5s var(--ease),translate .6s var(--ease)}
+.btn:hover{transform:none;translate:0 -2px;filter:none}.btn:hover:before{opacity:1;translate:0 0}
+.btn:active{transform:none;translate:0 0;scale:.97}
+.btn.sm{border-radius:99px;padding:.36rem .85rem}
+.btn.ghost:before{background:radial-gradient(120% 140% at 50% 130%,rgba(47,91,255,.16),transparent 62%)}
+/* fields */
+input[type=text],input[type=password],input[type=email],input[type=search],input[type=number],input[type=date],input[type=tel],select,textarea{border-radius:13px;min-height:46px}
+/* tabs inside a section */
+.subtabs a.on{background:var(--navy);border-color:var(--navy);color:#fff}
+html[data-theme=dark] .subtabs a.on{background:#2f5bff;border-color:#2f5bff}
+.fchips a.on{background:var(--navy);border-color:var(--navy);color:#fff}
+/* the assistant on Your day gets the same sky header */
+.as-top{position:relative;overflow:hidden;padding:1.2rem 1.4rem;border-radius:24px;background:var(--sky);color:#fff;margin-bottom:1rem;box-shadow:0 30px 60px -40px rgba(11,21,48,.85);animation:rise .7s var(--ease) both}
+.as-top>:not(.sky){position:relative;z-index:1}
+.as-top .as-st{color:#b9c5e8}.as-top .conn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff}
+.as-top .sky{width:min(52%,380px);opacity:.85}
+/* phone */
+.mbar{background:var(--sky);color:#fff;padding:.55rem .7rem;border-radius:18px;box-shadow:0 20px 40px -30px rgba(11,21,48,.8)}
+.mbar .brand{color:#fff}.mbar .chip{background:rgba(255,255,255,.12);color:#fff}
+@media(max-width:860px){
+ .tabs{background:rgba(11,21,48,.94);border-color:rgba(255,255,255,.1);box-shadow:0 20px 40px -18px rgba(0,0,0,.6)}
+ .tabs a{color:#9fb0d8;transition:color .2s,background .25s}.tabs a.on{color:#fff;background:rgba(61,107,255,.32)}
+ .top{padding:1.2rem 1.2rem 1.4rem;border-radius:22px}.sky{width:min(62%,300px);opacity:.6}
+}
+/* ===== Log in ===== */
+.gate2{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:var(--bg)}
+.g-sky{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:2rem;padding:clamp(1.4rem,3vw,2.8rem);background:radial-gradient(600px 380px at 30% 108%,rgba(255,190,100,.3),transparent 62%),radial-gradient(700px 420px at 100% 0%,rgba(61,107,255,.42),transparent 65%),linear-gradient(160deg,#122152,#0b1530 55%,#080f24);color:#fff}
+.g-sky .brand{color:#fff;position:relative;z-index:1}
+.g-scene{position:absolute;inset:auto 0 0 0;width:100%;height:auto;pointer-events:none}
+.g-copy{position:relative;z-index:1;max-width:30rem}
+.g-copy h2{font-size:clamp(1.9rem,1.2rem + 2.4vw,3rem);line-height:1.02;letter-spacing:-.04em;margin-bottom:1.2rem}
+.g-copy ul{list-style:none;display:grid;gap:.7rem;padding:0}
+.g-copy li{display:flex;gap:.7rem;align-items:center;color:#c9d3f0;animation:rise .7s var(--ease) both}
+.g-copy li:nth-child(2){animation-delay:.12s}.g-copy li:nth-child(3){animation-delay:.24s}
+.g-copy li i{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(61,107,255,.35);box-shadow:inset 0 0 0 1px rgba(157,181,255,.4)}
+.g-copy li i:after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.g-spacer{flex:1}
+.g-form{display:grid;place-items:center;padding:clamp(1.2rem,3vw,3rem);position:relative}
+.g-form .box{width:min(430px,100%);background:var(--card);border:1px solid var(--line);border-radius:26px;padding:2.1rem 1.9rem;box-shadow:0 40px 80px -50px rgba(11,21,48,.6);position:relative;overflow:hidden;animation:rise .8s var(--ease) both}
+.g-form .box:before{content:"";position:absolute;inset:-1px;border-radius:26px;padding:1.5px;background:conic-gradient(from var(--a,0deg),transparent 0 70%,rgba(47,91,255,.85) 85%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite;pointer-events:none}
+.g-form h1{font-size:2rem;letter-spacing:-.035em;margin-bottom:.3rem}
+.g-form form{display:grid;gap:1rem;margin-top:1.3rem}
+.g-form .btn{min-height:50px;font-size:1rem}
+.g-form .help{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-top:1.3rem;font-size:.86rem}.g-form .help a{color:var(--ink2);text-underline-offset:.2em}.g-form .help a:hover{color:var(--sunText)}
+.pw{position:relative}.pw input{padding-right:4.6rem}
+.pw button{position:absolute;right:.45rem;top:50%;transform:translateY(-50%);border:0;background:var(--accBg);color:var(--sunText);border-radius:99px;padding:.3rem .7rem;font-size:.8rem;font-weight:600;cursor:pointer}
+@media(max-width:900px){.gate2{grid-template-columns:1fr}.g-sky{min-height:260px;gap:1.2rem;padding-bottom:7rem}.g-copy ul{display:none}.g-copy h2{margin:0;font-size:1.8rem}.g-form{padding-top:0;margin-top:-4.5rem;z-index:2}.gate-theme{width:auto}.gate-theme .themebar span{display:none}.gate-theme .themebar button{padding:.35rem .55rem}}
+@media(prefers-reduced-motion:reduce){.sky animate,.sky animateMotion,.g-scene animate,.g-scene animateMotion{display:none}}
 CSS;
 }
 
@@ -232,19 +323,47 @@ function ap_themebar(): string {
     return $o . '</div><script>srTheme(document.documentElement.dataset.pref||"auto")</script>';
 }
 
+function ap_sky(): string {
+    static $n = 0; $n++; $id = 'skyarc' . $n;
+    return '<svg class="sky" viewBox="0 0 420 170" aria-hidden="true"><defs><radialGradient id="' . $id . 'g"><stop offset="0" stop-color="#ffd978" stop-opacity=".6"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient><radialGradient id="' . $id . 'c" cx=".4" cy=".4"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#ffd978"/><stop offset="1" stop-color="#ffb648"/></radialGradient></defs>'
+        . '<path id="' . $id . '" d="M20 165 C 110 10, 310 10, 400 165" fill="none" stroke="rgba(157,181,255,.38)" stroke-width="1.4" stroke-dasharray="3 8"><animate attributeName="stroke-dashoffset" from="0" to="-220" dur="14s" repeatCount="indefinite"/></path>'
+        . '<g><circle r="30" fill="url(#' . $id . 'g)"/><circle r="11" fill="url(#' . $id . 'c)"/><animateMotion dur="30s" repeatCount="indefinite" keyPoints="0.12;0.88;0.12" keyTimes="0;0.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"><mpath href="#' . $id . '"/></animateMotion></g>'
+        . '<path d="M0 168 H60 l14 -11 14 11 H150 V157 h36 v11 H260 l17 -12 17 12 H360 V160 h30 v8 H420" fill="none" stroke="rgba(157,181,255,.4)" stroke-width="1.4"/>'
+        . '<g fill="rgba(110,150,255,.55)"><path d="M64 160l10-7 3 2-10 7z"/><path d="M265 160l12-8 3 2-12 8z"/></g></svg>';
+}
+
 function ap_head(string $title): string {
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f3f5fa"><title>' . h($title) . ' · SolarRequests</title><link rel="icon" href="/favicon.svg"><script>' . ap_theme_js() . '</script><style>' . ap_css() . '</style></head>';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1530"><title>' . h($title) . ' · SolarRequests</title><link rel="icon" href="/favicon.svg"><script>' . ap_theme_js() . '</script><style>' . ap_css() . '</style></head>';
 }
 
 function ap_login_page(?string $err = null, string $email = ''): void {
-    echo ap_head('Log in') . '<body><div class="gate-theme">' . ap_themebar() . '</div><main class="gate"><div class="box"><div class="sun" aria-hidden="true"></div><h1>Log in</h1><p class="muted">The SolarRequests app for your company.</p>';
+    echo ap_head('Log in') . '<body><div class="gate-theme">' . ap_themebar() . '</div><main class="gate2">'
+        . '<section class="g-sky"><a class="brand" href="/"><span class="sun" aria-hidden="true"></span>SolarRequests</a>'
+        . '<div class="g-copy"><h2>Your office, ready for the day.</h2><ul><li><i aria-hidden="true"></i>Bill photos become customer records.</li><li><i aria-hidden="true"></i>Quotations wait for your OK.</li><li><i aria-hidden="true"></i>Your follow-up list is ready each morning.</li></ul></div>'
+        . '<div class="g-spacer"></div>' . ap_login_scene() . '</section>'
+        . '<section class="g-form"><div class="box"><h1>Log in</h1><p class="muted">The SolarRequests app for your company.</p>';
     if ($err) echo '<div class="notice err" role="alert" style="margin-top:1rem">' . h($err) . '</div>';
     echo '<form method="post" action="/app" autocomplete="on"><input type="hidden" name="a" value="login">'
         . '<label class="f">Email<input type="email" name="email" value="' . h($email) . '" required autocomplete="username" autofocus></label>'
-        . '<label class="f">Password<input type="password" name="password" required autocomplete="current-password"></label>'
+        . '<label class="f">Password<span class="pw"><input type="password" name="password" id="ap-pw" required autocomplete="current-password"><button type="button" aria-controls="ap-pw" aria-pressed="false" onclick="var i=document.getElementById(\'ap-pw\'),s=i.type===\'password\';i.type=s?\'text\':\'password\';this.textContent=s?\'Hide\':\'Show\';this.setAttribute(\'aria-pressed\',String(s))">Show</button></span></label>'
         . '<button class="btn" type="submit">Log in</button></form>'
         . '<div class="help"><a href="/contact">Get a free setup call</a><a href="https://wa.me/923152552692?text=' . rawurlencode('Hi SolarRequests, I need help with my login.') . '" rel="noopener">Login help on WhatsApp</a><a href="/">Back to the website</a></div>'
-        . '<p class="muted small" style="margin-top:1rem">Logins are created by us during setup. We never ask for your password on WhatsApp.</p></div></main></body></html>';
+        . '<p class="muted small" style="margin-top:1rem">Logins are created by us during setup. We never ask for your password on WhatsApp.</p></div></section></main></body></html>';
+}
+
+function ap_login_scene(): string {
+    $panels = '';
+    foreach ([[70, 300], [190, 290], [330, 305], [450, 292]] as [$x, $y]) {
+        for ($i = 0; $i < 3; $i++) $panels .= '<path d="M' . ($x + $i * 16) . ' ' . ($y - 4) . 'l14 -9 6 3 -14 9z" fill="rgba(90,130,255,' . (0.55 + $i * 0.12) . ')"/>';
+    }
+    $stars = '';
+    foreach ([[60, 60], [140, 30], [250, 80], [390, 40], [520, 70], [560, 20], [330, 18], [460, 120], [90, 140]] as $k => [$x, $y]) $stars .= '<circle cx="' . $x . '" cy="' . $y . '" r="' . ($k % 3 ? 1 : 1.5) . '" fill="#fff"><animate attributeName="opacity" values="1;.25;1" dur="' . (3 + $k % 4) . 's" repeatCount="indefinite"/></circle>';
+    return '<svg class="g-scene" viewBox="0 0 600 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="lgG"><stop offset="0" stop-color="#ffd978" stop-opacity=".55"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient><radialGradient id="lgC" cx=".4" cy=".4"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#ffd978"/><stop offset="1" stop-color="#ffb648"/></radialGradient></defs>'
+        . $stars
+        . '<path id="lgArc" d="M-10 330 C 120 60, 480 60, 610 330" fill="none" stroke="rgba(157,181,255,.35)" stroke-width="1.5" stroke-dasharray="3 9"><animate attributeName="stroke-dashoffset" from="0" to="-240" dur="14s" repeatCount="indefinite"/></path>'
+        . '<g><circle r="56" fill="url(#lgG)"/><circle r="20" fill="url(#lgC)"/><animateMotion dur="28s" repeatCount="indefinite" keyPoints="0.15;0.85;0.15" keyTimes="0;0.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"><mpath href="#lgArc"/></animateMotion></g>'
+        . '<path d="M0 340 V310 H40 l30 -22 30 22 H160 V292 h60 v18 H300 l35 -26 35 26 H430 V296 h50 v14 H530 l25 -18 25 18 H600 V340z" fill="#070d20"/>'
+        . $panels . '</svg>';
 }
 
 function ap_shell_paused(array $me): void {
@@ -285,7 +404,7 @@ function ap_page(array $me, string $view, array $v, PDO $db, string $csrf): void
         echo '<div class="notice" style="margin-bottom:1rem">Your 14-day trial ended on ' . h($me['trial_ends']) . '. Message us on WhatsApp to continue. Your data stays safe.</div>';
     }
     if ($me['must_change']) echo '<div class="notice" style="margin-bottom:1rem">Choose your own password to continue. The one we gave you was temporary.</div>';
-    echo '<header class="top"><div><h1>' . h($v['title']) . '</h1>' . (!empty($v['sub']) ? '<p>' . h($v['sub']) . '</p>' : '') . '</div>'
+    echo '<header class="top">' . ap_sky() . '<div><h1>' . h($v['title']) . '</h1>' . (!empty($v['sub']) ? '<p>' . h($v['sub']) . '</p>' : '') . '</div>'
         . '<a class="conn ' . ($ready ? 'on' : 'wait') . '" href="' . ap_url('settings') . '"><i></i>' . ($ready ? 'Photo reader on' : 'Getting set up') . '</a></header>';
     echo ap_subtabs($view);
     ($v['render'])($db, $me, $csrf);

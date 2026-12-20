@@ -1,13 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import Faq from '../components/Faq.astro';
 import Icon from '../components/Icons.astro';
-import { wa, TRIAL_URL, SITE } from '../site.js';
+import { wa, SITE } from '../site.js';
 
 const plans = [
   {
     name: 'Free trial',
     tag: '14 days',
+    icon: 'flag',
     line: 'On your real customers, set up for you by a person.',
     items: ['The jobs we agree on the call', 'All five free checks', 'Set up with you on one call', 'No card, no contract'],
     cta: ['Get a free setup call', '/contact', 'sun'],
@@ -15,6 +17,7 @@ const plans = [
   {
     name: 'Starter',
     tag: 'Price in writing',
+    icon: 'quote',
     line: 'For a company that wants tidy quotations and one customer list.',
     items: ['Quotations in your name', 'Customer records from bill photos', 'The evening owner report', 'All five free checks'],
     cta: ['Ask for the price', wa('Hi SolarRequests, I would like the written price for Starter.'), 'wa'],
@@ -22,6 +25,7 @@ const plans = [
   {
     name: 'Growth',
     tag: 'Price in writing',
+    icon: 'bell',
     line: 'For a company that wants every customer followed to the end.',
     items: ['Everything in Starter', 'Daily follow-up list', 'Net metering file tracking', 'Warranty and after-sales'],
     cta: ['Ask for the price', wa('Hi SolarRequests, I would like the written price for Growth.'), 'wa'],
@@ -30,6 +34,7 @@ const plans = [
   {
     name: 'Custom work',
     tag: 'Quoted per job',
+    icon: 'wrench',
     line: 'Something else in your office that repeats every week.',
     items: ['We look at the work with you first', 'We tell you plainly if we can’t do it', 'A fixed price in writing before we start'],
     cta: ['Tell us about it', wa('Hi SolarRequests, I have a different job in my office I would like to automate.'), 'wa'],
@@ -39,6 +44,27 @@ const faq = [
   ['Why is there no price on this page?', 'Prices depend on which jobs you hand over and how many customers you handle in a month. You get the price in rupees, in writing, before you pay anything.'],
   ['Is there a contract?', 'No. You can stop at any time and ask us to delete your data.'],
   ['What else will I pay for?', 'Nothing hidden. If a job ever needs an outside service with its own cost, you see the amount in writing before it is switched on.'],
+];
+const path = [
+  ['Day 1', 'A short call', 'You tell us which office jobs take the most time.'],
+  ['Days 2 to 3', 'We set it up', 'With your rates, your company name and your wording.'],
+  ['14 days', 'You try it free', 'On your real customers. No card.'],
+  ['Day 15', 'The price, in writing', 'In rupees. Keep it, or stop. Your data is deleted if you ask.'],
+];
+const jobs = [
+  ['q', 'Quotations in your name', 's'],
+  ['r', 'Customer records from bill photos', 's'],
+  ['e', 'The evening owner report', 's'],
+  ['f', 'Daily follow-up list', 'g'],
+  ['n', 'Net metering file tracking', 'g'],
+  ['w', 'Warranty and after-sales', 'g'],
+  ['x', 'Something else that repeats', 'c'],
+];
+const always = [
+  ['shield', 'No card', 'Nothing to pay during the trial, and no card asked for.'],
+  ['file', 'No contract', 'Stop whenever you want. The terms are written in plain words.'],
+  ['quote', 'Price before payment', 'You see the amount in rupees, in writing, before you pay anything.'],
+  ['user', 'Your data stays yours', 'Used only for your company, and deleted when you ask.'],
 ];
 const schema = [
   {
@@ -53,14 +79,63 @@ const schema = [
 ];
 ---
 <Base title="Pricing: 14-Day Free Trial, Price in Rupees" description="Try SolarRequests free for 14 days on your real customers. Then one written price in rupees before you pay anything. No card and no contract." path="/pricing" ogImage="/og/pricing.jpg" crumb="Pricing" schema={schema}>
-  <PageHero kicker="Pricing" title="Free first. Then the price in writing." lede="Fourteen days on your real customers. If you want to continue, you get the price in rupees, in writing, before you pay anything." crumbs={[{ href: '/', label: 'Home' }, { label: 'Pricing' }]} />
+  <PageHero kicker="Pricing" title="Free first. Then the price in writing." lede="Fourteen days on your real customers. If you want to continue, you get the price in rupees, in writing, before you pay anything." crumbs={[{ href: '/', label: 'Home' }, { label: 'Pricing' }]}>
+    <div class="ph-btns">
+      <a class="btn btn-light" href="/contact">Get a free setup call <Icon name="arrow" /></a>
+      <a class="btn btn-ghost" href="#fit">Which plan fits me?</a>
+    </div>
+    <div slot="aside" class="slip-wrap" aria-hidden="true">
+      <div class="slip">
+        <div class="s-head"><span class="s-logo"><Icon name="logo" width="26" height="26" /></span><b>SolarRequests</b><em class="num">Written price</em></div>
+        <dl>
+          <div style="--k:0"><dt>For</dt><dd>Your company</dd></div>
+          <div style="--k:1"><dt>Jobs</dt><dd>The ones you choose</dd></div>
+          <div style="--k:2"><dt>Customers a month</dt><dd>About as many as yours</dd></div>
+          <div style="--k:3" class="s-total"><dt>Price</dt><dd>In rupees, after your trial</dd></div>
+        </dl>
+        <p class="s-foot">Sent on WhatsApp before you pay anything.</p>
+        <span class="stamp">No card<br />No contract</span>
+      </div>
+    </div>
+  </PageHero>
 
-  <section class="band plans">
+  <section class="band route" aria-labelledby="route-h">
     <div class="wrap">
+      <div class="head">
+        <p class="kicker">How the price works</p>
+        <h2 id="route-h">You see the price after you have seen the work.</h2>
+      </div>
+      <div class="r-wrap">
+      <span class="r-track" aria-hidden="true"><i class="r-sun"></i></span>
+      <ol class="r-line" data-route>
+        {path.map(([when, t, d], i) => (
+          <li data-reveal style={`--d:${i}`}>
+            <span class="r-node" aria-hidden="true"></span>
+            <span class="r-when num">{when}</span>
+            <h3>{t}</h3>
+            <p>{d}</p>
+          </li>
+        ))}
+      </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="band plans" aria-labelledby="plans-h">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Plans</p>
+        <h2 id="plans-h">Start small. Add jobs when you trust them.</h2>
+      </div>
       <ul class="plan-grid">
         {plans.map((p, i) => (
-          <li class={`plan spot${p.mid ? ' mid glowline' : ''}`} data-reveal style={`--d:${i % 4}`}>
-            <div class="p-top"><h2>{p.name}</h2><span class="tag">{p.tag}</span></div>
+          <li class={`plan${p.mid ? ' mid glowline' : ''}`} data-plan={p.name} data-reveal style={`--d:${i % 4}`}>
+            {p.mid && <span class="p-flag">Most companies pick this</span>}
+            <div class="p-top">
+              <span class="p-ic" aria-hidden="true"><Icon name={p.icon} width="20" height="20" /></span>
+              <h3>{p.name}</h3>
+              <span class="tag">{p.tag}</span>
+            </div>
             <p class="p-line">{p.line}</p>
             <ul class="p-items">{p.items.map((x) => <li><Icon name="check" width="18" height="18" />{x}</li>)}</ul>
             <a class={`btn btn-${p.cta[2]}`} href={p.cta[1]} {...(p.cta[2] === 'wa' ? { target: '_blank', rel: 'noopener' } : {})}>{p.cta[2] === 'wa' && <Icon name="chat" />}{p.cta[0]}</a>
@@ -70,63 +145,181 @@ const schema = [
     </div>
   </section>
 
-  <section class="band fees">
-    <div class="wrap f-grid">
+  <section class="band dark fit curve-t curve-b" id="fit" aria-labelledby="fit-h">
+    <div class="gridtex" aria-hidden="true"></div>
+    <div class="wrap fit-grid">
       <div class="head">
-        <p class="kicker">What the price depends on</p>
-        <h2>Three things, and nothing hidden.</h2>
+        <p class="kicker">Which plan fits me?</p>
+        <h2 id="fit-h">Tick the jobs you would hand over.</h2>
+        <p>The plan that covers them lights up. Then ask for the written price for exactly those jobs.</p>
       </div>
-      <ul class="f-box">
-        <li><b>Which jobs you hand over.</b> Start with one or two. Add more when you trust them.</li>
-        <li><b>How many customers you handle.</b> A small shop and a large company pay differently.</li>
-        <li><b>Any custom work.</b> Quoted separately, at a fixed price, before we start.</li>
+      <form class="picker" data-picker onsubmit="return false">
+        <fieldset>
+          <legend class="sr">Office jobs</legend>
+          {jobs.map(([k, t, tier]) => (
+            <label class="job"><input type="checkbox" name="job" value={k} data-tier={tier} data-label={t} /><span class="box" aria-hidden="true"><Icon name="check" width="14" height="14" /></span><span>{t}</span></label>
+          ))}
+        </fieldset>
+        <div class="verdict" data-verdict aria-live="polite">
+          <p class="v-pre">Fits</p>
+          <p class="v-name" data-vname>Tick a job to start</p>
+          <p class="v-why" data-vwhy>Most companies start with one or two jobs and add more later.</p>
+          <a class="btn btn-wa" data-vlink href={wa('Hi SolarRequests, I would like a written price.')} target="_blank" rel="noopener"><Icon name="chat" />Ask for this price</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="band always" aria-labelledby="always-h">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">On every plan</p>
+        <h2 id="always-h">Four things that are always true.</h2>
+      </div>
+      <ul class="a-grid">
+        {always.map(([ic, t, d], i) => (
+          <li data-reveal style={`--d:${i}`}><span class="a-ic" aria-hidden="true"><Icon name={ic} width="22" height="22" /></span><h3>{t}</h3><p>{d}{t === 'No contract' && <> <a href="/terms">Read the terms</a>.</>}</p></li>
+        ))}
       </ul>
     </div>
   </section>
 
-  <section class="band pfaq">
-    <div class="wrap">
-      <div class="head"><h2>Questions about the price</h2></div>
-      <dl class="pq">
-        {faq.map(([q, a], i) => <div data-reveal style={`--d:${i}`}><dt>{q}</dt><dd>{a}{q === 'Is there a contract?' && <> The <a href="/terms">terms</a> are written in plain words.</>}</dd></div>)}
-      </dl>
-    </div>
-  </section>
+  <Faq items={faq.map(([q, a]) => ({ q, a, c: 'money' }))} id="pfaq" kicker="Price" title="Questions about the price" />
 </Base>
 
+<script>
+  const f = document.querySelector('[data-picker]') as HTMLFormElement | null;
+  if (f) {
+    const name = f.querySelector('[data-vname]')!, why = f.querySelector('[data-vwhy]')!, link = f.querySelector('[data-vlink]') as HTMLAnchorElement, box = f.querySelector('[data-verdict]')!;
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-plan]')];
+    const run = () => {
+      const on = [...f.querySelectorAll<HTMLInputElement>('input[name=job]:checked')];
+      const tiers = new Set(on.map((i) => i.dataset.tier));
+      const std = on.filter((i) => i.dataset.tier !== 'c');
+      let plan = '', text = '';
+      if (!on.length) { plan = ''; text = 'Most companies start with one or two jobs and add more later.'; }
+      else if (tiers.has('g')) { plan = 'Growth'; text = 'Growth covers follow-ups, net metering files and after-sales, plus everything in Starter.'; }
+      else if (std.length) { plan = 'Starter'; text = 'Starter covers quotations, customer records and the evening report.'; }
+      else { plan = 'Custom work'; text = 'We look at the job with you first, then give a fixed price in writing.'; }
+      if (plan && plan !== 'Custom work' && tiers.has('c')) text += ' The other job is quoted separately, before we start.';
+      name.textContent = plan || 'Tick a job to start';
+      why.textContent = text;
+      box.classList.toggle('on', !!plan);
+      cards.forEach((c) => c.classList.toggle('picked', c.dataset.plan === plan));
+      const list = on.map((i) => i.dataset.label).join(', ');
+      const msg = plan ? `Hi SolarRequests, I would like the written price for ${plan}. The jobs: ${list}.` : 'Hi SolarRequests, I would like a written price.';
+      link.href = 'https://wa.me/923152552692?text=' + encodeURIComponent(msg);
+    };
+    f.addEventListener('change', run);
+  }
+</script>
+
 <style>
-  .plans { background: var(--day); }
+  .ph-btns { display: flex; flex-wrap: wrap; gap: .8rem; }
+
+  /* The written-price slip beside the title */
+  .slip-wrap { perspective: 1200px; display: grid; justify-items: center; padding-block: 1rem; }
+  .slip { position: relative; width: min(100%, 380px); padding: 1.4rem 1.4rem 1.2rem; border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 0 50px 80px -40px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.4); transform: rotate(-2.5deg); animation: slipin 1.1s var(--ease) .35s both, float 7s ease-in-out 1.6s infinite; }
+  .slip::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; border-radius: 20px 20px 0 0; background: linear-gradient(90deg, var(--sun), var(--sun-2)); }
+  @keyframes slipin { from { opacity: 0; transform: translateY(40px) rotate(4deg) scale(.94); } }
+  @keyframes float { 50% { transform: rotate(-1.5deg) translateY(-8px); } }
+  .s-head { display: flex; align-items: center; gap: .55rem; padding-bottom: .9rem; border-bottom: 1.5px solid var(--ink); }
+  .s-head b { font: 700 1.02rem/1 var(--fd); letter-spacing: -.02em; }
+  .s-head em { margin-left: auto; font-style: normal; font-size: .76rem; color: var(--sun-ink); }
+  .s-logo { display: grid; }
+  .slip dl { margin: .4rem 0 0; display: grid; }
+  .slip dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .62rem 0; border-bottom: 1px dashed var(--line-2); font-size: .9rem; animation: line .6s var(--ease) both; animation-delay: calc(.9s + var(--k) * .22s); }
+  @keyframes line { from { opacity: 0; transform: translateX(-10px); } }
+  .slip dt { color: var(--ink-3); }
+  .slip dd { margin: 0; font-weight: 600; text-align: right; }
+  .s-total { border-bottom: 0 !important; font-size: 1rem !important; }
+  .s-total dd { color: var(--sun-ink); }
+  .s-foot { margin-top: .5rem; font-size: .8rem; color: var(--ink-3); }
+  .stamp { position: absolute; right: -14px; bottom: -22px; padding: .55rem .8rem; border: 2.5px solid #12803d; border-radius: 12px; color: #12803d; background: rgba(255,255,255,.92); font: 700 .78rem/1.15 var(--fd); text-align: center; letter-spacing: .02em; transform: rotate(-9deg); animation: stamp .5s cubic-bezier(.3,1.6,.5,1) 2s both; }
+  @keyframes stamp { from { opacity: 0; transform: rotate(-9deg) scale(1.8); } }
+
+  /* The path to the price, with a sun that travels along it as you scroll */
+  .route { background: var(--day); }
+  .r-wrap { position: relative; }
+  .r-line { position: relative; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, .5rem + 2vw, 2rem); }
+  .r-track { position: absolute; left: 14px; right: 14px; top: 13px; height: 3px; border-radius: 3px; background: repeating-linear-gradient(90deg, var(--sun) 0 10px, transparent 10px 18px); opacity: .45; }
+  .r-sun { position: absolute; top: 50%; left: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fffaf0, #ffd978 55%, #ffb648); box-shadow: 0 0 0 6px rgba(255,217,120,.25), 0 0 26px rgba(255,190,90,.8); opacity: 1; }
+  @supports (animation-timeline: view()) {
+    .r-sun { animation: travel linear both; animation-timeline: view(); animation-range: entry 60% cover 55%; }
+    @keyframes travel { from { left: 0; } to { left: 100%; } }
+  }
+  .r-line li { position: relative; display: grid; gap: .5rem; align-content: start; padding-top: 2.6rem; }
+  .r-node { position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 3px var(--sun); }
+  .r-when { justify-self: start; font-size: .8rem; font-weight: 600; color: var(--sun-ink); background: var(--sun-hot); padding: .3rem .65rem; border-radius: 99px; }
+  .r-line h3 { font-size: var(--s1); letter-spacing: -.02em; }
+  .r-line p { color: var(--ink-2); font-size: .96rem; }
+  .r-line li:last-child h3 { color: var(--sun-ink); }
+
+  /* Plans */
+  .plans { background: #fff; }
   .plan-grid { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
-  .plan { background: #fff; border-radius: 24px; padding: 1.6rem; display: flex; flex-direction: column; gap: 1rem; box-shadow: inset 0 0 0 1px var(--line); transition: transform 0.45s var(--ease), box-shadow 0.45s; }
-  .plan:hover { transform: translateY(-5px); box-shadow: inset 0 0 0 1px var(--line-2), 0 36px 60px -44px rgba(10, 19, 48, 0.6); }
-  .plan.mid { background: var(--ink); color: #fff; }
-  .plan.mid .btn-wa { --bg: var(--wa); }
-  .plan.mid .p-line, .plan.mid .p-items li { color: var(--t-d2); }
-  .p-top { display: grid; gap: 0.5rem; }
-  .p-top h2 { font: 700 var(--s2)/1.1 var(--fd); letter-spacing: -0.03em; }
-  .tag { justify-self: start; font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.65rem; border-radius: 99px; background: var(--sun-hot); color: var(--sun-ink); }
+  .plan { position: relative; background: var(--day); border-radius: 24px; padding: 1.6rem; display: flex; flex-direction: column; gap: 1rem; box-shadow: inset 0 0 0 1px var(--line); transition: translate .45s var(--ease), box-shadow .45s var(--ease); }
+  .plan:hover { translate: 0 -6px; box-shadow: inset 0 0 0 1px var(--line-2), 0 36px 60px -44px rgba(10, 19, 48, .6); }
+  .plan.mid { background: radial-gradient(400px 260px at 100% 0%, rgba(61,107,255,.45), transparent 70%), var(--night); color: #fff; }
+  .plan.picked { box-shadow: inset 0 0 0 2px var(--sun), 0 30px 60px -30px rgba(47,91,255,.6); translate: 0 -6px; }
+  .p-flag { position: absolute; top: -12px; left: 1.6rem; padding: .3rem .7rem; border-radius: 99px; background: linear-gradient(135deg, #3d6bff, #2349e8); color: #fff; font-size: .74rem; font-weight: 700; box-shadow: 0 10px 24px -10px rgba(47,91,255,.9); }
+  .p-top { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .5rem .7rem; }
+  .p-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--sun-hot); color: var(--sun-ink); transition: transform .5s var(--ease); }
+  .plan:hover .p-ic { transform: rotate(-8deg) scale(1.06); }
+  .plan.mid .p-ic { background: rgba(157,181,255,.16); color: var(--sun-2); }
+  .p-top h3 { font: 700 var(--s2)/1.1 var(--fd); letter-spacing: -.03em; }
+  .tag { grid-column: 1 / -1; justify-self: start; font-size: .78rem; font-weight: 700; padding: .25rem .65rem; border-radius: 99px; background: #fff; color: var(--sun-ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .plan.mid .tag { background: rgba(255,255,255,.1); color: var(--sun-2); box-shadow: none; }
   .p-line { color: var(--ink-2); min-height: 3.2em; }
-  .p-items { list-style: none; display: grid; gap: 0.6rem; }
-  .p-items li { display: grid; grid-template-columns: 20px 1fr; gap: 0.6rem; color: var(--ink-2); font-size: 0.97rem; line-height: 1.4; }
+  .plan.mid .p-line, .plan.mid .p-items li { color: var(--t-d2); }
+  .p-items { list-style: none; display: grid; gap: .6rem; margin-bottom: .6rem; }
+  .p-items li { display: grid; grid-template-columns: 20px 1fr; gap: .6rem; color: var(--ink-2); font-size: .97rem; line-height: 1.4; }
   .p-items svg { color: var(--ok); margin-top: 2px; }
   .plan.mid .p-items svg { color: var(--sun-2); }
-  .plan .btn { margin-top: auto; align-self: stretch; justify-content: center; }
-  .p-items { margin-bottom: 0.6rem; }
-  .pq dd a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-  .fees { background: var(--day-2); }
-  .f-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 1rem + 4vw, 5rem); align-items: start; }
-  .fees .head { margin-bottom: 0; }
-  .f-box { list-style: none; display: grid; gap: .8rem; font-size: var(--s0); color: var(--ink-2); line-height: 1.55; }
-  .f-box li { padding: 1.1rem 1.3rem; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
-  .f-box b { display: block; margin-bottom: .2rem; }
-  .btn-ink { --bg: var(--ink); --fg: #fff; }
-  .f-box b { color: var(--ink); }
-  .pfaq { background: var(--day); }
-  .pq { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pq > div { background: #fff; border-radius: 18px; padding: 1.3rem 1.4rem; box-shadow: inset 0 0 0 1px var(--line); }
-  .pq dt { font-weight: 650; font-size: 1.08rem; margin-bottom: 0.4rem; }
-  .pq dd { margin: 0; color: var(--ink-2); }
-  @media (max-width: 1080px) { .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 860px) { .f-grid, .pq { grid-template-columns: 1fr; } }
-  @media (max-width: 600px) { .plan-grid { grid-template-columns: 1fr; } .p-line { min-height: 0; } }
+  .plan .btn { margin-top: auto; align-self: stretch; }
+
+  /* Plan picker */
+  .fit { background: radial-gradient(800px 500px at 90% 20%, rgba(61,107,255,.25), transparent 65%), var(--night); }
+  .fit .wrap { position: relative; }
+  .fit-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(1.6rem, 1rem + 4vw, 4.5rem); align-items: start; }
+  .fit .head { margin-bottom: 0; }
+  .picker { display: grid; gap: 1rem; }
+  .picker fieldset { border: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .job { position: relative; display: grid; grid-template-columns: 24px 1fr; align-items: center; gap: .75rem; padding: .9rem 1rem; border-radius: 16px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px var(--line-d); cursor: pointer; color: var(--t-d1); font-weight: 560; transition: background .3s, box-shadow .3s, translate .35s var(--ease); }
+  .job:hover { background: rgba(255,255,255,.08); translate: 0 -2px; }
+  .job input { position: absolute; opacity: 0; pointer-events: none; }
+  .box { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--line-d2); color: transparent; transition: background .25s, color .25s, box-shadow .25s, transform .3s cubic-bezier(.3,1.6,.5,1); }
+  .job:has(input:checked) { background: rgba(61,107,255,.2); box-shadow: inset 0 0 0 1.5px rgba(157,181,255,.55); }
+  .job:has(input:checked) .box { background: var(--sun); color: #fff; box-shadow: none; transform: scale(1.08); }
+  .job:has(input:focus-visible) { outline: 2.5px solid var(--sun-2); outline-offset: 2px; }
+  .job:last-child { grid-column: 1 / -1; }
+  .verdict { display: grid; gap: .35rem; padding: 1.3rem 1.4rem; border-radius: 20px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px var(--line-d2); transition: background .4s, box-shadow .4s; }
+  .verdict.on { background: linear-gradient(135deg, rgba(61,107,255,.35), rgba(61,107,255,.1)); box-shadow: inset 0 0 0 1.5px rgba(157,181,255,.6); }
+  .v-pre { font-size: .8rem; font-weight: 700; color: var(--sun-2); }
+  .v-name { font: 700 var(--s3)/1.05 var(--fd); letter-spacing: -.035em; color: #fff; }
+  .verdict:not(.on) .v-name { font-size: var(--s1); color: var(--t-d2); }
+  .v-why { color: var(--t-d2); }
+  .verdict .btn { justify-self: start; margin-top: .6rem; }
+
+  /* Always true */
+  .always { background: var(--day); }
+  .a-grid { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  .a-grid li { display: grid; gap: .5rem; align-content: start; padding: 1.4rem; border-radius: 20px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); transition: translate .4s var(--ease), box-shadow .4s var(--ease); }
+  .a-grid li:hover { translate: 0 -4px; box-shadow: inset 0 0 0 1px var(--line-2), 0 24px 44px -30px rgba(10,19,48,.45); }
+  .a-ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; margin-bottom: .4rem; background: var(--night); color: var(--sun-2); }
+  .a-grid h3 { font-size: var(--s1); letter-spacing: -.02em; }
+  .a-grid p { color: var(--ink-2); font-size: .95rem; }
+  .a-grid a { color: var(--sun-ink); font-weight: 600; }
+
+  @media (max-width: 1080px) { .plan-grid, .a-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .plan-grid { row-gap: 1.6rem; } }
+  @media (max-width: 900px) {
+    .fit-grid { grid-template-columns: 1fr; }
+    .r-line { grid-template-columns: 1fr; gap: 1.6rem; }
+    .r-track { left: 13px; right: auto; top: 14px; bottom: 14px; width: 3px; height: auto; background: repeating-linear-gradient(180deg, var(--sun) 0 10px, transparent 10px 18px); }
+    .r-sun { display: none; }
+    .r-line li { padding: 0 0 0 3rem; }
+    .r-node { top: 2px; left: 4px; }
+  }
+  @media (max-width: 600px) { .plan-grid, .a-grid, .picker fieldset { grid-template-columns: 1fr; } .p-line { min-height: 0; } .slip { transform: none; } .stamp { right: 6px; } }
+  @media (prefers-reduced-motion: reduce) { .slip, .slip dl div, .stamp, .r-sun { animation: none; } }
 </style>

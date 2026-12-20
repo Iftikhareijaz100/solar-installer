@@ -39,7 +39,7 @@ function adm_badges(PDO $db): array {
 }
 
 function adm_topbar(string $title, string $sub, string $extra = ''): void {
-    echo '<div class="top"><div><button class="btn ghost sm menu-btn" data-menu type="button" style="margin-bottom:.7rem">Menu</button><h1>' . h($title) . '</h1><p>' . h($sub) . '</p></div>' . $extra . '</div>';
+    echo '<div class="top">' . adm_sky() . '<div><button class="btn ghost sm menu-btn" data-menu type="button" style="margin-bottom:.7rem">Menu</button><h1>' . h($title) . '</h1><p>' . h($sub) . '</p></div>' . $extra . '</div>';
 }
 function adm_rangebar(string $page, int $r): string {
     $o = '<div class="seg" role="group" aria-label="Date range">';

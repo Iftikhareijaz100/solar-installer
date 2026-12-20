@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Workbench from '../components/Workbench.astro';
+import Faq from '../components/Faq.astro';
 import Icon from '../components/Icons.astro';
 import { TRIAL_URL, SITE } from '../site.js';
 
@@ -11,6 +12,18 @@ const detail = [
   ['doc', 'Quotation in a minute', 'Describe the job in your own words. A quotation with your company name and your own rates is laid out for you to check, print or send.'],
   ['terminal', 'Inverter error meaning', 'Type the code or photograph the screen. See what it usually means on that brand, the usual causes, and what is safe to check first. Answers in English or Urdu.'],
   ['bolt', 'Load extension letter', 'Enter the load you want, or choose three phase. The application to the electricity company writes itself, ready to print with a copy of the bill.'],
+];
+const io = {
+  'Setup check': ['Panel and inverter labels', 'Safe or not safe, with the numbers'],
+  'Bill check': ['A customer’s bill photo', 'The sums checked, and a correction letter'],
+  'Quotation in a minute': ['The job in your own words', 'A quotation with your name and rates'],
+  'Inverter error meaning': ['A photo of the screen', 'What it means and what is safe to check'],
+  'Load extension letter': ['The load you want', 'An application ready to print'],
+};
+const guides = [
+  ['/blog/read-electricity-bill-for-solar', 'Reading an electricity bill', 'The numbers a solar installer needs from a LESCO, K-Electric or IESCO bill.'],
+  ['/blog/solar-quotation-checklist', 'What a good quotation includes', 'Eight things every solar quotation should show.'],
+  ['/blog/net-billing-rules-2026-pakistan', 'Net billing rules 2026', 'What changed on 9 February 2026, in plain words.'],
 ];
 const paths = { sliders: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 4v6M7 14v6', receipt: 'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM8 8h8M8 12h8M8 16h4', doc: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5', terminal: 'M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zM7 10l2.5 2L7 14M12 15h5', bolt: 'M13 3L5 14h6l-1 7 8-11h-6z' };
 const honest = [
@@ -37,6 +50,11 @@ const schema = [
       <a class="btn btn-light" href={TRIAL_URL}>Get free access <Icon name="arrow" /></a>
       <a class="btn btn-ghost" href="#try">Try one now</a>
     </div>
+    <div slot="aside" class="res-stack" aria-hidden="true">
+      <div class="rs rs-bad" style="--k:0"><small>Setup check</small><b class="num">564 V</b><span>Above the 500 V limit. Use 8 panels.</span></div>
+      <div class="rs rs-warn" style="--k:1"><small>Bill check</small><b class="num">+60 units</b><span>Correction letter ready.</span></div>
+      <div class="rs rs-ok" style="--k:2"><small>Quotation</small><b>Ready to check</b><span>10 × 585 W, 5 kW on-grid.</span></div>
+    </div>
   </PageHero>
 
   <div id="try"><Workbench heading={false} joined /></div>
@@ -48,22 +66,32 @@ const schema = [
         <h2 id="fc-h">The full checks work from a photo.</h2>
         <p>The samples above show the idea. In your account each check reads your own labels, bills and screens, and uses your company’s details.</p>
       </div>
-      <ul class="fc-list">
+      <ol class="flow">
         {detail.map(([ic, t, d], i) => (
-          <li class="spot" data-reveal style={`--d:${i % 3}`}>
-            <span class="fi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={paths[ic]} /></svg></span>
-            <h3>{t}</h3>
-            <p>{d}</p>
+          <li data-reveal style={`--d:${i % 3}`}>
+            <span class="fi" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={paths[ic]} /></svg></span>
+            <div class="f-copy"><h3>{t}</h3><p>{d}</p></div>
+            <div class="f-io" aria-label={`${io[t][0]}, then ${io[t][1]}`}>
+              <span class="in">{io[t][0]}</span>
+              <span class="pipe" aria-hidden="true"><i></i></span>
+              <span class="out">{io[t][1]}</span>
+            </div>
           </li>
         ))}
-        <li class="fc-honest" data-reveal>
-          <h3>Before you use them</h3>
-          <ul>{honest.map((h) => <li><Icon name="check" width="17" height="17" />{h}</li>)}</ul>
-        </li>
-      </ul>
+      </ol>
     </div>
   </section>
 
+  <section class="band dark honest curve-t curve-b" aria-labelledby="hon-h">
+    <div class="gridtex" aria-hidden="true"></div>
+    <div class="wrap h-grid">
+      <div class="head">
+        <p class="kicker">Before you use them</p>
+        <h2 id="hon-h">Useful, and honest about their limits.</h2>
+      </div>
+      <ul class="h-list">{honest.map((h, i) => <li data-reveal style={`--d:${i}`}><span class="h-ic" aria-hidden="true"><Icon name="check" width="18" height="18" /></span>{h}</li>)}</ul>
+    </div>
+  </section>
 
   <section class="band how-calc" aria-labelledby="calc-h">
     <div class="wrap hc-grid">
@@ -75,37 +103,74 @@ const schema = [
       <div class="hc-box">
         <p class="hc-f">Cold string voltage = Voc × (1 + coefficient × (25 − coldest °C) ÷ 100) × panels in series</p>
         <ol class="hc-ex">
-          <li><b>Example panel:</b> Voc 52.5&nbsp;V, coefficient 0.30&nbsp;% per&nbsp;°C</li>
-          <li><b>Coldest morning:</b> 0&nbsp;°C, so the voltage rises 0.30&nbsp;×&nbsp;25&nbsp;=&nbsp;7.5&nbsp;%</li>
-          <li><b>One panel when cold:</b> 52.5&nbsp;×&nbsp;1.075&nbsp;=&nbsp;56.4&nbsp;V</li>
-          <li><b>Ten in series:</b> 564&nbsp;V, too high for a 500&nbsp;V inverter. Eight in series gives 452&nbsp;V. These are the numbers in the calculator above.</li>
+          <li style="--k:0"><b>Example panel:</b> Voc 52.5&nbsp;V, coefficient 0.30&nbsp;% per&nbsp;°C</li>
+          <li style="--k:1"><b>Coldest morning:</b> 0&nbsp;°C, so the voltage rises 0.30&nbsp;×&nbsp;25&nbsp;=&nbsp;7.5&nbsp;%</li>
+          <li style="--k:2"><b>One panel when cold:</b> 52.5&nbsp;×&nbsp;1.075&nbsp;=&nbsp;56.4&nbsp;V</li>
+          <li style="--k:3"><b>Ten in series:</b> 564&nbsp;V, too high for a 500&nbsp;V inverter. Eight in series gives 452&nbsp;V. These are the numbers in the calculator above.</li>
         </ol>
+        <div class="hc-bar" aria-hidden="true"><i class="b-ok" style="--w:75%"><span>8 panels, 452 V</span></i><i class="b-bad" style="--w:94%"><span>10 panels, 564 V</span></i><s></s><em>500 V limit</em></div>
         <a class="hc-more" href="/blog/solar-string-voltage-cold-morning">Read the full guide with the current and MPPT checks <Icon name="arrow" width="18" height="18" /></a>
       </div>
     </div>
   </section>
 
-  <section class="band fc-faq" aria-labelledby="fcq-h">
+  <Faq items={fcfaq.map(([q, a]) => ({ q, a, c: 'tools' }))} id="fcq" kicker="Questions" title="Questions about the free checks" />
+
+  <section class="band guides" aria-labelledby="gd-h">
     <div class="wrap">
-      <h2 id="fcq-h">Questions about the free checks</h2>
-      <div class="fq">{fcfaq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div>
-      <p class="fc-links">Related guides: <a href="/blog/read-electricity-bill-for-solar">reading an electricity bill</a>, <a href="/blog/solar-quotation-checklist">what a good quotation includes</a>, <a href="/blog/net-billing-rules-2026-pakistan">net billing rules 2026</a>.</p>
+      <h2 id="gd-h">Related guides</h2>
+      <ul class="g-list">
+        {guides.map(([href, t, d], i) => (
+          <li data-reveal style={`--d:${i}`}><a href={href}><b>{t}</b><span>{d}</span><Icon name="arrow" width="18" height="18" /></a></li>
+        ))}
+      </ul>
     </div>
   </section>
 </Base>
 
 <style>
   .fc-cta { display: flex; flex-wrap: wrap; gap: .8rem; }
+
+  /* Results stacked beside the title */
+  .res-stack { position: relative; display: grid; gap: .8rem; justify-items: end; padding-block: 1rem; }
+  .rs { width: min(100%, 330px); display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .15rem .8rem; padding: 1rem 1.1rem 1rem 1.3rem; border-radius: 18px; background: #fff; color: var(--ink); box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); position: relative; overflow: hidden; animation: rsin .8s var(--ease) both, bob 6s ease-in-out infinite; animation-delay: calc(.4s + var(--k) * .25s), calc(1.6s + var(--k) * .8s); }
+  .rs:nth-child(2) { margin-right: 2.6rem; }
+  .rs::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); }
+  .rs small { font-size: .74rem; font-weight: 700; color: var(--ink-3); }
+  .rs b { grid-row: span 2; align-self: center; font: 700 1.25rem/1 var(--fd); letter-spacing: -.02em; color: var(--c); }
+  .rs span { font-size: .86rem; color: var(--ink-2); }
+  .rs-bad { --c: #d23b3b; } .rs-warn { --c: #c27500; } .rs-ok { --c: #12803d; }
+  @keyframes rsin { from { opacity: 0; transform: translateX(40px) scale(.95); } }
+  @keyframes bob { 50% { transform: translateY(-5px); } }
+
+  /* What goes in, what comes out */
   .fc { background: var(--day); }
-  .fc-list { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-  .fc-list > li { display: grid; gap: .7rem; align-content: start; padding: clamp(1.4rem, 1rem + 1vw, 1.9rem); border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
-  .fi { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; background: linear-gradient(145deg, #172654, var(--ink)); color: var(--sun-2); }
-  .fc-list h3 { font-size: var(--s1); letter-spacing: -.02em; }
-  .fc-list p { color: var(--ink-2); line-height: 1.55; }
-  .fc-honest { background: var(--day-2) !important; }
-  .fc-honest ul { list-style: none; display: grid; gap: .6rem; }
-  .fc-honest li { display: grid; grid-template-columns: 20px 1fr; gap: .55rem; color: var(--ink-2); font-size: .95rem; line-height: 1.45; }
-  .fc-honest svg { color: var(--ok); margin-top: 3px; }
+  .flow { list-style: none; display: grid; gap: .8rem; counter-reset: f; }
+  .flow > li { display: grid; grid-template-columns: 54px minmax(0, 1fr) minmax(0, 1.05fr); gap: 1.2rem; align-items: center; padding: 1.2rem 1.4rem; border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); transition: translate .4s var(--ease), box-shadow .4s var(--ease); }
+  .flow > li:hover { translate: 0 -3px; box-shadow: inset 0 0 0 1px var(--line-2), 0 24px 48px -34px rgba(10,19,48,.5); }
+  .fi { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: linear-gradient(145deg, #172654, var(--ink)); color: var(--sun-2); transition: transform .5s var(--ease); }
+  .flow > li:hover .fi { transform: rotate(-6deg) scale(1.05); }
+  .f-copy { display: grid; gap: .3rem; }
+  .f-copy h3 { font-size: var(--s1); letter-spacing: -.02em; }
+  .f-copy p { color: var(--ink-2); font-size: .95rem; line-height: 1.55; }
+  .f-io { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); align-items: center; gap: .4rem; }
+  .f-io .in, .f-io .out { padding: .65rem .8rem; border-radius: 14px; font-size: .88rem; font-weight: 600; line-height: 1.35; }
+  .f-io .in { background: var(--day-2); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .f-io .out { background: var(--night); color: #fff; }
+  .pipe { position: relative; height: 2px; background: repeating-linear-gradient(90deg, var(--sun) 0 6px, transparent 6px 11px); background-size: 22px 2px; animation: flowx 1.2s linear infinite; }
+  .pipe i { position: absolute; right: -2px; top: -4px; width: 0; height: 0; border-left: 7px solid var(--sun); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+  @keyframes flowx { to { background-position: 22px 0; } }
+
+  /* Honest limits */
+  .honest { background: radial-gradient(700px 420px at 10% 80%, rgba(61,107,255,.22), transparent 65%), var(--night); }
+  .honest .wrap { position: relative; }
+  .h-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(1.6rem, 1rem + 4vw, 4.5rem); align-items: center; }
+  .honest .head { margin-bottom: 0; }
+  .h-list { list-style: none; display: grid; gap: .7rem; }
+  .h-list li { display: grid; grid-template-columns: 36px 1fr; gap: .9rem; align-items: center; padding: 1rem 1.2rem; border-radius: 18px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px var(--line-d); color: var(--t-d1); font-size: 1.02rem; line-height: 1.5; }
+  .h-ic { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(61,220,132,.14); color: #6ff0a8; }
+
+  /* Formula */
   .how-calc { background: #fff; }
   .hc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; }
   .how-calc .head { margin-bottom: 0; }
@@ -113,19 +178,34 @@ const schema = [
   .hc-f { font: 600 1rem/1.5 var(--fm); padding: 1rem 1.1rem; border-radius: 14px; background: var(--night); color: #dfe6ff; }
   .hc-ex { display: grid; gap: .55rem; padding-left: 1.2rem; color: var(--ink-2); }
   .hc-ex b { color: var(--ink); }
+  .hc-bar { position: relative; display: grid; gap: .45rem; padding: .9rem 0 1.4rem; }
+  .hc-bar i { position: relative; display: block; height: 30px; width: var(--w); border-radius: 10px; font-style: normal; transform-origin: left; }
+  .hc-bar i span { position: absolute; left: .7rem; top: 50%; transform: translateY(-50%); font-size: .8rem; font-weight: 650; color: #fff; white-space: nowrap; }
+  .b-ok { background: linear-gradient(90deg, #12803d, #22a35a); }
+  .b-bad { background: linear-gradient(90deg, #b8322f, #e0504a); }
+  .hc-bar s { position: absolute; left: 80%; top: .4rem; bottom: .9rem; width: 2px; background: var(--ink); }
+  .hc-bar em { position: absolute; left: 80%; bottom: -.2rem; transform: translateX(-50%); font-style: normal; font-size: .76rem; font-weight: 650; color: var(--ink); }
+  .js .hc-bar i { transform: scaleX(0); transition: transform 1.1s var(--ease); }
+  .js .hc-bar.in i, .js .hc-box.in .hc-bar i { transform: none; }
+  .js .hc-bar i + i { transition-delay: .2s; }
   .hc-more { display: inline-flex; align-items: center; gap: .4rem; font-weight: 650; color: var(--sun-ink); }
-  .fc-faq { background: var(--day-2); }
-  .fc-faq h2 { font-size: var(--s3); margin-bottom: 1.4rem; }
-  .fq { display: grid; gap: .6rem; max-width: 860px; }
-  .fq details { border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); padding: 0 1.2rem; }
-  .fq summary { cursor: pointer; padding: 1rem 0; font-weight: 650; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
-  .fq summary::after { content: '+'; color: var(--sun); font-weight: 700; transition: transform .3s var(--ease); }
-  .fq details[open] summary::after { transform: rotate(45deg); }
-  .fq summary::-webkit-details-marker { display: none; }
-  .fq p { padding-bottom: 1rem; color: var(--ink-2); line-height: 1.6; }
-  .fc-links { margin-top: 1.4rem; color: var(--ink-2); }
-  .fc-links a { color: var(--sun-ink); font-weight: 600; }
-  @media (max-width: 900px) { .hc-grid { grid-template-columns: 1fr; } }
-  @media (max-width: 980px) { .fc-list { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 620px) { .fc-list { grid-template-columns: 1fr; } .fc-cta .btn { flex: 1 1 100%; } }
+
+  /* Guides */
+  .guides { background: #fff; padding-block: clamp(2.8rem, 2rem + 3vw, 4.5rem); }
+  .guides h2 { font-size: var(--s2); margin-bottom: 1.2rem; }
+  .g-list { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .g-list a { position: relative; display: grid; gap: .45rem; align-content: start; height: 100%; padding: 1.3rem 1.3rem 3.1rem; border-radius: 18px; background: var(--day); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; transition: translate .4s var(--ease), box-shadow .4s var(--ease); }
+  .g-list b { font: 650 var(--s1)/1.2 var(--fd); letter-spacing: -.02em; }
+  .g-list span { color: var(--ink-2); font-size: .93rem; line-height: 1.5; }
+  .g-list svg { position: absolute; left: 1.3rem; bottom: 1.1rem; color: var(--sun); transition: translate .4s var(--ease); }
+  .g-list a:hover { translate: 0 -4px; box-shadow: inset 0 0 0 1.5px var(--sun), 0 20px 40px -24px rgba(47,91,255,.5); }
+  .g-list a:hover svg { translate: 5px 0; }
+
+  @media (max-width: 980px) { .flow > li { grid-template-columns: 54px minmax(0, 1fr); } .f-io { grid-column: 1 / -1; } .h-grid, .hc-grid { grid-template-columns: 1fr; } .g-list { grid-template-columns: 1fr; } }
+  @media (max-width: 620px) { .fc-cta .btn { flex: 1 1 100%; } .f-io { grid-template-columns: 1fr; } .pipe { width: 2px; height: 22px; margin-left: 1.2rem; background: repeating-linear-gradient(180deg, var(--sun) 0 6px, transparent 6px 11px); animation: none; } .pipe i { right: -4px; top: auto; bottom: -3px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--sun); border-bottom: 0; } .rs:nth-child(2) { margin-right: 0; } .res-stack { justify-items: stretch; } .rs { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .rs, .pipe { animation: none; } .js .hc-bar i { transform: none; } }
 </style>
+<script>
+  const box = document.querySelector('.hc-box');
+  if (box) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { box.classList.add('in'); o.disconnect(); } }, { threshold: .4 }).observe(box);
+</script>
