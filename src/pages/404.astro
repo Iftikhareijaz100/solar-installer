@@ -2,6 +2,12 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icons.astro';
+const go = [
+  ['/#service', 'What we take over', 'Quotations, customer records, follow-ups, net metering files and warranty dates.'],
+  ['/free-checks', 'Free checks', 'Setup check, bill check, quotation, inverter errors and load extension letters.'],
+  ['/pricing', 'Pricing', 'Fourteen days free, then one price in rupees, in writing.'],
+  ['/blog', 'Guides and news', 'The 2026 net billing rules and plain guides for installers.'],
+];
 ---
 <Base title="Page not found" description="This page doesn’t exist." path="/404" noindex>
   <PageHero kicker="Error 404" title="This page is in the shade." lede="The address may be wrong, or the page may have moved.">
@@ -10,7 +16,27 @@ import Icon from '../components/Icons.astro';
       <a class="btn btn-ghost" href="/contact">Contact us</a>
     </div>
   </PageHero>
+  <section class="band nf" aria-labelledby="nf-h">
+    <div class="wrap">
+      <h2 id="nf-h">You may be looking for one of these.</h2>
+      <ul class="nf-list">
+        {go.map(([href, t, d], i) => (
+          <li data-reveal style={`--d:${i}`}><a href={href}><b>{t}</b><span>{d}</span><Icon name="arrow" width="18" height="18" /></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
 </Base>
 <style>
   .nf-cta { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .nf h2 { font-size: var(--s2); margin-bottom: 1.4rem; }
+  .nf-list { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  .nf-list a { position: relative; display: grid; gap: .45rem; align-content: start; height: 100%; padding: 1.3rem 1.3rem 3.2rem; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; transition: translate .4s var(--ease), box-shadow .4s var(--ease); }
+  .nf-list b { font: 650 var(--s1)/1.2 var(--fd); letter-spacing: -.02em; }
+  .nf-list span { color: var(--ink-2); font-size: .93rem; line-height: 1.5; }
+  .nf-list svg { position: absolute; left: 1.3rem; bottom: 1.2rem; color: var(--sun); transition: translate .4s var(--ease); }
+  .nf-list a:hover { translate: 0 -4px; box-shadow: inset 0 0 0 1.5px var(--sun), 0 20px 40px -24px rgba(47,91,255,.5); }
+  .nf-list a:hover svg { translate: 5px 0; }
+  @media (max-width: 900px) { .nf-list { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .nf-list { grid-template-columns: 1fr; } }
 </style>

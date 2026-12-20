@@ -24,8 +24,9 @@ if (!reduced && !document.querySelector('.tp') && !root.classList.contains('embe
     const el = document.querySelector(u.hash);
     if (!el) return;
     e.preventDefault();
-    lenis.scrollTo(el, { offset: -84, duration: 1.2, easing: (x) => 1 - Math.pow(1 - x, 4) });
-    history.replaceState(null, '', u.hash);
+    const top = u.hash === '#top';
+    lenis.scrollTo(top ? 0 : el, { offset: top ? 0 : -84, duration: top ? 1.6 : 1.2, easing: (x) => 1 - Math.pow(1 - x, 4) });
+    history.replaceState(null, '', top ? location.pathname + location.search : u.hash);
   });
 }
 // Where a page opens is decided once, in Base.astro (window.__placePage). Nothing here moves the page.

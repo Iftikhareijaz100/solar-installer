@@ -1,8 +1,10 @@
 ---
-const { kicker, title, lede, crumbs = [] } = Astro.props;
+const { kicker, title, lede, crumbs = [], joined = false } = Astro.props;
 const hasAside = Astro.slots.has('aside');
+// Keep number-word pairs like "20-minute" on one line
+const ledeParts = lede ? lede.split(/(\d+-[A-Za-z]+)/) : [];
 ---
-<section class="ph dark">
+<section class={`ph dark${joined ? ' joined' : ''}`}>
   <div class="ph-glow" aria-hidden="true"></div>
   <div class="ph-grid-bg" aria-hidden="true"></div>
   <svg class="ph-sky" viewBox="0 0 600 300" aria-hidden="true">
@@ -29,7 +31,7 @@ const hasAside = Astro.slots.has('aside');
       <div class="ph-copy">
         {kicker && <p class="kicker">{kicker}</p>}
         <h1 data-split>{title.split(' ').map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}</h1>
-        {lede && <p class="lede">{lede}</p>}
+        {lede && <p class="lede">{ledeParts.map((t, i) => (i % 2 ? <span class="nw">{t}</span> : t))}</p>}
         <slot />
       </div>
       {hasAside && <div class="ph-aside"><slot name="aside" /></div>}
@@ -43,6 +45,7 @@ const hasAside = Astro.slots.has('aside');
 
 <style>
   .ph { position: relative; overflow: hidden; padding: clamp(7rem, 5.5rem + 4vw, 9rem) 0 clamp(4rem, 3rem + 4vw, 6.5rem); border-radius: 0 0 50% 0 / 0 0 clamp(18px, 4vw, 56px) 0; }
+  .ph.joined { border-radius: 0; padding-bottom: clamp(2rem, 1.4rem + 2vw, 3.5rem); }
   .ph-sky { position: absolute; right: max(-60px, calc((100vw - 1320px) / 2 - 60px)); bottom: 0; width: min(56vw, 640px); height: auto; pointer-events: none; opacity: .9; }
   .ph-inner.two ~ .ph-sky, .ph:has(.ph-inner.two) .ph-sky { opacity: .35; }
   @media (max-width: 900px) { .ph-sky { width: 80vw; right: -16vw; opacity: .3; } }

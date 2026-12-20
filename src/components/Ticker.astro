@@ -14,6 +14,10 @@ const items = ['Quotations in your name', 'Bill photos read', 'Customer records'
   </div>
 </div>
 
+<script>
+  document.querySelectorAll('.ticker').forEach((t) => new IntersectionObserver(([e]) => t.classList.toggle('off', !e.isIntersecting)).observe(t));
+</script>
+
 <style>
   .ticker { position: relative; z-index: 2; margin-top: -58px; }
   .tk-arc { display: block; width: 100%; height: 60px; fill: var(--sun); }
@@ -23,6 +27,6 @@ const items = ['Quotations in your name', 'Bill photos read', 'Customer records'
   .tk-track li { display: inline-flex; align-items: center; white-space: nowrap; font: 650 clamp(1rem, .9rem + .5vw, 1.3rem)/1 var(--fd); letter-spacing: -.02em; }
   .sun { width: 12px; height: 12px; margin: 0 clamp(1.2rem, 2.2vw, 2.2rem); border-radius: 50%; background: radial-gradient(circle, #fff7de 0 35%, #ffd978 60%); box-shadow: 0 0 12px rgba(255,217,120,.9); }
   @keyframes tk { to { transform: translateX(-50%); } }
-  .ticker:hover .tk-track { animation-play-state: paused; }
+  .ticker:hover .tk-track, .ticker.off .tk-track { animation-play-state: paused; }
   @media (prefers-reduced-motion: reduce) { .tk-track { animation: none; } }
 </style>

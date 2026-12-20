@@ -101,7 +101,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 img, svg, canvas { display: block; max-width: 100%; }
-a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1px; text-decoration-skip-ink: auto; transition: text-decoration-color .25s, text-decoration-thickness .25s; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2.5px solid var(--cell); outline-offset: 3px; border-radius: 6px; }
 h1, h2, h3, h4 { font-family: var(--fd); font-weight: 650; line-height: 1.04; letter-spacing: -0.038em; margin: 0; text-wrap: balance; }
@@ -112,6 +112,7 @@ ul, ol { margin: 0; padding: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: 1rem; top: -100px; z-index: 100; background: var(--ink); color: #fff; padding: 0.7rem 1rem; border-radius: 8px; }
 .skip:focus { top: 1rem; }
+.nw { white-space: nowrap; }
 .num { font-family: var(--fm); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 
 /* Section kicker: sentence case with a small glowing sun */
@@ -129,34 +130,44 @@ ul, ol { margin: 0; padding: 0; }
 .lede { font-size: var(--s1); line-height: 1.55; color: var(--ink-2); max-width: 42ch; }
 .dark .lede { color: var(--t-d2); }
 
-/* Buttons, with a light sweep on hover */
+/* Buttons. One system: a light rises from the bottom on hover (a small sunrise), a shine
+   sweeps across, the arrow steps forward, and a press pushes the button in. Lift and press
+   use the separate translate/scale properties, so they add to the magnetic pull (transform). */
 .btn {
-  --bg: var(--ink); --fg: #fff;
+  --bg: var(--ink); --fg: #fff; --rise: rgba(255, 255, 255, .22); --lift: 0 14px 30px -14px rgba(7, 11, 18, .55);
   position: relative; isolation: isolate; overflow: hidden;
   display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
   min-height: 50px; padding: 0.8rem 1.35rem; border-radius: 999px; border: 0;
   background: var(--bg); color: var(--fg);
   font: 600 var(--s0)/1 var(--f); letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; cursor: pointer;
-  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  -webkit-tap-highlight-color: transparent; user-select: none;
+  transition: translate .4s var(--ease), scale .25s var(--ease), box-shadow .4s var(--ease);
+}
+.btn::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(120% 140% at 50% 130%, var(--rise), transparent 62%);
+  opacity: 0; translate: 0 35%; transition: opacity .5s var(--ease), translate .6s var(--ease);
 }
 .btn::after {
-  content: ''; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.5) 48%, transparent 66%);
-  transform: translateX(-120%); transition: transform 0.8s var(--ease);
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 34%, rgba(255, 255, 255, .34) 50%, transparent 66%);
+  translate: -120% 0; transition: translate .8s var(--ease);
 }
-.btn:hover { transform: translateY(-2px); text-decoration: none; box-shadow: 0 14px 30px -14px rgba(7, 11, 18, 0.55); }
-.btn:hover::after { transform: translateX(120%); }
-.btn:active { transform: translateY(0); }
+.btn:hover { translate: 0 -2px; text-decoration: none; box-shadow: var(--lift); }
+.btn:hover::before { opacity: 1; translate: 0 0; }
+.btn:hover::after { translate: 120% 0; }
+.btn:active { translate: 0 0; scale: .97; transition-duration: .12s; }
 .btn svg { width: 20px; height: 20px; flex: none; }
-.btn-wa { --bg: var(--wa); --fg: var(--wa-ink); }
-.btn-wa:hover { box-shadow: 0 16px 34px -14px rgba(37, 211, 102, 0.8); }
-.btn-ghost { --bg: transparent; --fg: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.btn > svg:last-child:not(:first-child) { transition: translate .4s var(--ease); }
+.btn:hover > svg:last-child:not(:first-child) { translate: 4px 0; }
+.btn-wa { --bg: var(--wa); --fg: var(--wa-ink); --rise: rgba(255, 255, 255, .35); --lift: 0 16px 34px -14px rgba(37, 211, 102, .8); }
+.btn-ghost { --bg: transparent; --fg: var(--ink); --rise: rgba(47, 91, 255, .12); box-shadow: inset 0 0 0 1.5px var(--line-2); }
 .btn-ghost:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
-.dark .btn-ghost { --fg: var(--t-d1); box-shadow: inset 0 0 0 1.5px var(--line-d2); }
+.btn-ghost::after { display: none; }
+.dark .btn-ghost { --fg: var(--t-d1); --rise: rgba(157, 181, 255, .2); box-shadow: inset 0 0 0 1.5px var(--line-d2); }
 .dark .btn-ghost:hover { box-shadow: inset 0 0 0 1.5px var(--t-d1); }
-.btn-light { --bg: var(--t-d1); --fg: var(--ink); }
-.btn-sun { --bg: linear-gradient(135deg, #3d6bff, #2349e8); --fg: #fff; }
-.btn-sun:hover { box-shadow: 0 16px 34px -14px rgba(47, 91, 255, 0.75); }
+.btn-light { --bg: var(--t-d1); --fg: var(--ink); --rise: rgba(47, 91, 255, .16); --lift: 0 16px 34px -14px rgba(0, 0, 0, .6); }
+.btn-sun { --bg: linear-gradient(135deg, #3d6bff, #2349e8); --fg: #fff; --rise: rgba(190, 210, 255, .45); --lift: 0 16px 34px -14px rgba(47, 91, 255, .75); }
 .btn-sm { min-height: 42px; padding: 0.6rem 1.05rem; font-size: 0.94rem; }
 
 /* Bands */
@@ -222,9 +233,6 @@ ul, ol { margin: 0; padding: 0; }
 }
 
 /* More life: button shine, card lift, kinetic band, cursor glow on dark bands */
-.btn { position: relative; overflow: hidden; }
-.btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.38) 50%, transparent 65%); transform: translateX(-120%); transition: transform .7s var(--ease); pointer-events: none; }
-.btn:hover::after { transform: translateX(120%); }
 .spot { transition: translate .45s var(--ease), box-shadow .45s var(--ease); }
 .spot:hover { translate: 0 -6px; box-shadow: 0 22px 44px -18px rgba(10,19,48,.28), inset 0 0 0 1px var(--line-2); }
 .kicker::before { animation: kpulse 3s ease-in-out infinite; }
@@ -241,11 +249,8 @@ ul, ol { margin: 0; padding: 0; }
 .dark { --mx: 50%; --my: 20%; }
 .dark.band::after, .scenes::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(520px circle at var(--mx) var(--my), rgba(110,145,255,.14), transparent 60%); }
 @media (prefers-reduced-motion: reduce) { .kicker::before { animation: none; } .btn::after { display: none; } }
+@media (hover: none) { .btn:hover { translate: none; box-shadow: none; } .btn:hover::before { opacity: 0; translate: 0 35%; } .btn:hover::after { translate: -120% 0; } .btn:active::before { opacity: 1; translate: 0 0; transition-duration: .15s; } }
 
-/* Buttons: a background can be a gradient, so paint it with background-image too */
-.btn { background: var(--bg); }
-.btn > svg:last-child:not(:first-child) { transition: transform .35s var(--ease); }
-.btn:hover > svg:last-child:not(:first-child) { transform: translateX(4px); }
 
 /* Smooth page to page: the browser cross-fades between pages, the header stays put */
 @view-transition { navigation: auto; }
@@ -256,6 +261,9 @@ ul, ol { margin: 0; padding: 0; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
 
 ::selection { background: #cdd9ff; color: var(--ink); }
+.dark ::selection, .ph ::selection { background: #3d6bff; color: #fff; }
+html { scrollbar-color: #b9c5e3 var(--day); }
+@media (pointer: fine) { html { scrollbar-width: thin; } }
 
 /* A slowly turning blue light around the edge of the most important cards */
 @property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
@@ -284,3 +292,21 @@ ul, ol { margin: 0; padding: 0; }
 
 /* Anchor jumps land below the fixed header */
 section[id], form[id], [id].band, h2[id] { scroll-margin-top: 96px; }
+
+/* Every question list opens smoothly: the answer slides open and fades in */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  details::details-content { block-size: 0; overflow: clip; transition: block-size .45s var(--ease), content-visibility .45s allow-discrete; }
+  details[open]::details-content { block-size: auto; }
+}
+details > :not(summary) { transition: opacity .45s var(--ease) .05s, translate .45s var(--ease) .05s; }
+details:not([open]) > :not(summary) { opacity: 0; translate: 0 -6px; }
+details summary { transition: color .25s; }
+details summary:hover { color: var(--sun-ink); }
+.dark details summary:hover { color: #fff; }
+
+/* Horizon joins: a dark section rises over the light one above it like a dome, and sets
+   into the next one the same way. The corners show the neighbouring section's background. */
+.curve-t, .curve-b { --cv: clamp(26px, 4.6vw, 70px); overflow: clip; }
+.curve-t { position: relative; z-index: 1; margin-top: calc(var(--cv) * -1); padding-top: calc(clamp(3.5rem, 2.4rem + 5vw, 7rem) + var(--cv) * .7); border-top-left-radius: 50% var(--cv); border-top-right-radius: 50% var(--cv); }
+.curve-b { padding-bottom: calc(clamp(3.5rem, 2.4rem + 5vw, 7rem) + var(--cv) * .5); border-bottom-left-radius: 50% var(--cv); border-bottom-right-radius: 50% var(--cv); }

@@ -105,7 +105,7 @@ const callHref = here === '/' ? '#contact' : here === '/contact' ? '#contact-pag
     {!noindex && <link rel="canonical" href={canonical} />}
     <link rel="alternate" type="application/rss+xml" title="SolarRequests blog" href="/rss.xml" />
     {noindex ? <meta name="robots" content="noindex" /> : <meta name="robots" content="index,follow,max-image-preview:large" />}
-    <meta name="theme-color" content="#f8fafc" />
+    <meta name="theme-color" content="#0b1530" />
     <meta name="author" content="SolarRequests" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="facebook-domain-verification" content="6gmqb7kjlndkcw34bpv30odv0qbnmd" />
@@ -144,7 +144,7 @@ const callHref = here === '/' ? '#contact' : here === '/contact' ? '#contact-pag
       addEventListener('load', function () { send(); if (window.ResizeObserver) new ResizeObserver(send).observe(document.body); setInterval(send, 1000); });
     } } catch (e) {}</script>
   </head>
-  <body>
+  <body id="top">
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-head" data-head>
       <div class="head-shell">
@@ -236,7 +236,7 @@ const callHref = here === '/' ? '#contact' : here === '/contact' ? '#contact-pag
         </div>
         <p class="wordmark" data-wordmark aria-hidden="true">{'SolarRequests'.split('').map((c) => <span>{c}</span>)}</p>
         <div class="foot-base">
-          <p>© {year} SolarRequests</p>
+          <p>© {year} SolarRequests <a class="totop" href="#top">Back to top <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a></p>
           <p>Not affiliated with NEPRA, PPIB, any DISCO, or K-Electric. Rules on this site last checked {SITE.rulesChecked}.</p>
         </div>
       </div>
@@ -342,13 +342,19 @@ const callHref = here === '/' ? '#contact' : here === '/contact' ? '#contact-pag
   .foot-h { font-size: var(--s-1); color: var(--t-d3); margin-bottom: 0.9rem; }
   .foot-grid ul { list-style: none; display: grid; gap: 0.6rem; }
   @media (pointer: coarse) { .foot-grid ul { gap: 0.15rem; } .foot-grid ul a, .foot-phone a { display: inline-block; padding-block: 0.45rem; } }
-  .foot-grid ul a { text-decoration: none; color: var(--t-d1); }
-  .foot-grid ul a:hover { text-decoration: underline; }
+  .foot-grid ul a { position: relative; display: inline-block; padding-block: 0.15rem; text-decoration: none; color: var(--t-d1); transition: color .3s, translate .35s var(--ease); }
+  .foot-grid ul a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--sun-2); transform: scaleX(0); transform-origin: right; transition: transform .45s var(--ease); }
+  .foot-grid ul a:hover { color: #fff; translate: 3px 0; }
+  .foot-grid ul a:hover::after { transform: scaleX(1); transform-origin: left; }
+  .totop { display: inline-flex; align-items: center; gap: .3rem; margin-left: 1.2rem; padding-block: .25rem; color: var(--t-d2); text-decoration: none; }
+  .totop svg { transition: translate .35s var(--ease); }
+  .totop:hover { color: #fff; }
+  .totop:hover svg { translate: 0 -3px; }
   .foot-sunset { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; overflow: hidden; pointer-events: none; }
   .fs-sun { position: absolute; left: 50%; bottom: -150px; width: 420px; height: 420px; margin-left: -210px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,140,.55), rgba(255,146,113,.22) 42%, transparent 68%); animation: sunset 14s ease-in-out infinite alternate; }
   @keyframes sunset { from { transform: translateY(-30px); } to { transform: translateY(40px); } }
   .fs-line { position: absolute; left: 0; right: 0; bottom: 34%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,214,140,.35), transparent); }
-  .wordmark { position: relative; display: flex; justify-content: center; overflow: hidden; margin: 1rem 0 .6rem; padding-bottom: .08em; font: 700 clamp(3rem, 1rem + 11.2vw, 12rem)/1 var(--fd); letter-spacing: -.06em; user-select: none; }
+  .wordmark { position: relative; display: flex; justify-content: center; overflow: hidden; margin: 1rem 0 .6rem; padding-bottom: .08em; font: 700 clamp(2.6rem, .4rem + 10.8vw, 12rem)/1 var(--fd); letter-spacing: -.06em; user-select: none; }
   .wordmark span { display: inline-block; color: transparent; background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(157,181,255,.3)); -webkit-background-clip: text; background-clip: text; }
   .foot-base { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line-d); font-size: var(--s-1); color: var(--t-d3); }
   @media (max-width: 900px) { .foot-grid { grid-template-columns: 1fr 1fr; } .foot-brand { grid-column: 1 / -1; } }
