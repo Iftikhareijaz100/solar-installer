@@ -266,6 +266,8 @@ html { scrollbar-color: #b9c5e3 var(--day); }
 @media (pointer: fine) { html { scrollbar-width: thin; } }
 
 /* A slowly turning blue light around the edge of the most important cards */
+/* Sections far off screen pause their looping animations (set in motion.js) */
+.is-off, .is-off *, .is-off *::before, .is-off *::after { animation-play-state: paused !important; }
 @property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .glowline { position: relative; isolation: isolate; }
 .glowline::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--ang), transparent 0 55%, rgba(157, 181, 255, .9) 70%, #3d6bff 80%, transparent 92%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spinang 6s linear infinite; pointer-events: none; z-index: 2; }

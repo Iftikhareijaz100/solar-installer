@@ -104,16 +104,34 @@ const months = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 
     const movePill = () => { const l = (seg.querySelector('input:checked') as HTMLInputElement).parentElement as HTMLElement; Object.assign(pill.style, { width: l.offsetWidth + 'px', height: l.offsetHeight + 'px', transform: `translate(${l.offsetLeft}px, ${l.offsetTop}px)` }); };
 
-    function run() {
-      timers.forEach(clearTimeout); timers = [];
-      const d = DATA[cur];
+    // The numbers and sentences for one sample (used by run and by reserve)
+    function calc(d: S) {
       const avg = Math.round(d.units.reduce((a, b) => a + b, 0) / 12);
       const need = avg / 30 / 4; // kW, rule of thumb
       const over = need > d.load;
-      const target = over ? d.load : need;
       const n = over ? Math.floor((d.load * 1000) / PANEL) : Math.round((need * 1000) / PANEL);
       const kw = (n * PANEL) / 1000;
       const inv = INV.find((x) => x >= kw * 0.85) || 50;
+      const vals = [d.name, d.disco, d.tariff, d.load + ' kW', fmt(avg) + ' units', need.toFixed(1) + ' kW'];
+      const msg = over
+        ? `Needs ${need.toFixed(1)} kW, but the sanctioned load is ${d.load} kW. Under the 2026 rules the system is capped at ${d.load} kW, so the quotation uses ${kw.toFixed(2)} kW. A load extension letter is ready if the customer wants more.`
+        : kw < 25
+          ? `${kw.toFixed(2)} kW fits inside the ${d.load} kW sanctioned load${d.load >= 25 ? ', and stays under 25 kW, so no generation licence is needed' : ''}.`
+          : `${kw.toFixed(2)} kW fits inside the ${d.load} kW sanctioned load.`;
+      const q = [
+        ['Solar panels', `${n} × ${PANEL} W`],
+        ['Inverter', `${inv} kW on-grid`],
+        ['Mounting structure', 'For ' + n + ' panels'],
+        ['Cables, breakers, earthing', 'Included'],
+        ['Installation and net billing file', 'Included'],
+      ];
+      return { avg, need, over, n, kw, inv, vals, msg, q };
+    }
+
+    function run() {
+      timers.forEach(clearTimeout); timers = [];
+      const d = DATA[cur];
+      const { need, over, kw, vals, msg, q } = calc(d);
 
       // reset
       (['disco', 'name', 'ref', 'tariff', 'load'] as const).forEach((k) => { const el = root.querySelector(`[data-f="${k}"]`) as HTMLElement; el.textContent = k === 'load' ? d.load + ' kW' : (d as any)[k]; });
@@ -127,26 +145,13 @@ const months = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
       bill.classList.remove('scan'); void bill.offsetWidth; if (!still) bill.classList.add('scan');
       root.classList.remove('done');
 
-      const vals = [d.name, d.disco, d.tariff, d.load + ' kW', fmt(avg) + ' units', need.toFixed(1) + ' kW'];
       rec.forEach((li, i) => later(() => { li.classList.add('on'); (li.querySelector('b') as HTMLElement).textContent = vals[i]; }, 500 + i * 330));
 
       later(() => {
         check.classList.add('on', over ? 'warn' : 'ok');
-        const msg = over
-          ? `Needs ${need.toFixed(1)} kW, but the sanctioned load is ${d.load} kW. Under the 2026 rules the system is capped at ${d.load} kW, so the quotation uses ${kw.toFixed(2)} kW. A load extension letter is ready if the customer wants more.`
-          : kw < 25
-            ? `${kw.toFixed(2)} kW fits inside the ${d.load} kW sanctioned load${d.load >= 25 ? ', and stays under 25 kW, so no generation licence is needed' : ''}.`
-            : `${kw.toFixed(2)} kW fits inside the ${d.load} kW sanctioned load.`;
         (check.querySelector('span') as HTMLElement).textContent = msg;
       }, 2600);
 
-      const q = [
-        ['Solar panels', `${n} × ${PANEL} W`],
-        ['Inverter', `${inv} kW on-grid`],
-        ['Mounting structure', 'For ' + n + ' panels'],
-        ['Cables, breakers, earthing', 'Included'],
-        ['Installation and net billing file', 'Included'],
-      ];
       q.forEach(([a, b], i) => later(() => { const li = document.createElement('li'); li.innerHTML = '<span></span><b class="num"></b>'; (li.firstChild as HTMLElement).textContent = a; (li.lastChild as HTMLElement).textContent = b; lines.append(li); }, 3300 + i * 260));
       later(() => {
         approve.disabled = false; root.classList.add('done');
@@ -154,15 +159,39 @@ const months = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
       }, 4800);
     }
 
+    // Reserve the finished height of the sample on show up front, so nothing below the demo moves while it
+    // fills in. The finished look is exactly the same as before.
+    const grid = $('.b-grid');
+    function reserve() {
+      const f = [...root.querySelectorAll('[data-f]')] as HTMLElement[], rb = rec.map((li) => li.querySelector('b') as HTMLElement), cs = check.querySelector('span') as HTMLElement;
+      const keep = { f: f.map((e) => e.textContent), rb: rb.map((e) => e.textContent), cs: cs.textContent, cc: check.className, ql: lines.innerHTML, st: state.textContent, sc: state.className };
+      grid.style.minHeight = '';
+      let tall = 0;
+      {
+        const d = DATA[cur];
+        const c = calc(d);
+        (['disco', 'name', 'ref', 'tariff', 'load'] as const).forEach((k) => { const el = root.querySelector(`[data-f="${k}"]`) as HTMLElement; el.textContent = k === 'load' ? d.load + ' kW' : (d as any)[k]; });
+        rb.forEach((e, i) => { e.textContent = c.vals[i]; });
+        check.className = 'check on'; cs.textContent = c.msg;
+        lines.innerHTML = c.q.map(([a, b]) => `<li><span>${a}</span><b class="num">${b}</b></li>`).join('');
+        tall = grid.getBoundingClientRect().height;
+      }
+      f.forEach((e, i) => { e.textContent = keep.f[i]; }); rb.forEach((e, i) => { e.textContent = keep.rb[i]; });
+      cs.textContent = keep.cs; check.className = keep.cc; lines.innerHTML = keep.ql; state.textContent = keep.st; state.className = keep.sc;
+      grid.style.minHeight = tall + 'px';
+    }
+
     approve.addEventListener('click', () => {
       approve.disabled = true; approve.textContent = 'Approved';
       state.textContent = 'Approved by you. Ready to send on WhatsApp.'; state.classList.add('ok');
       live.textContent = 'Approved. In your account the quotation is now ready to send to the customer.';
     });
-    seg.addEventListener('change', () => { cur = +(seg.querySelector('input:checked') as HTMLInputElement).value; movePill(); run(); });
+    seg.addEventListener('change', () => { cur = +(seg.querySelector('input:checked') as HTMLInputElement).value; movePill(); reserve(); run(); });
     ($('[data-again]')).addEventListener('click', run);
     if ('ResizeObserver' in window) new ResizeObserver(movePill).observe(seg);
     movePill();
+    reserve();
+    if ('ResizeObserver' in window) { let w = root.offsetWidth; new ResizeObserver(() => { if (root.offsetWidth !== w) { w = root.offsetWidth; reserve(); } }).observe(root); }
     // Spotlight follows the pointer
     root.addEventListener('pointermove', (e) => { const r = root.getBoundingClientRect(); root.style.setProperty('--mx', e.clientX - r.left + 'px'); root.style.setProperty('--my', e.clientY - r.top + 'px'); });
     if ('IntersectionObserver' in window && !still) new IntersectionObserver((es, o) => { if (es[0].isIntersecting && !started) { started = true; o.disconnect(); run(); } }, { threshold: 0.35 }).observe(root);

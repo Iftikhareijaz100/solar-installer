@@ -35,6 +35,12 @@ if ('IntersectionObserver' in window) {
   targets.forEach((el) => io.observe(el));
   window.__reveal = (el) => io.observe(el);
 } else targets.forEach((el) => el.classList.add('in'));
+// Looping animations (glows, pulses, flowing lines) sleep while their section is far off screen and carry on when it
+// comes near. Same look, much less work for a phone while it scrolls (see .is-off in global.css).
+if ('IntersectionObserver' in window) {
+  const sleep = new IntersectionObserver((es) => { for (const e of es) e.target.classList.toggle('is-off', !e.isIntersecting); }, { rootMargin: '320px 0px' });
+  $$('main > *, .site-foot').forEach((s) => sleep.observe(s));
+}
 // Section headings: words rise out of a mask. Split just before they scroll into view, so load stays light.
 {
   const heads = $$('.head h2, .scenes h2').filter((h) => !h.hasAttribute('data-split') && !h.querySelector('.w') && !h.children.length);
