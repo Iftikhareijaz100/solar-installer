@@ -31,6 +31,10 @@ const rules = [
         <h2>What we are honest about</h2>
         <p>We are new. We set every company up by hand, and we would rather tell you something cannot be done than promise it. Our <a href="/limits">limits page</a> lists what we will never do, and our <a href="/privacy">privacy page</a> explains what happens to your data.</p>
       </div>
+      <div class="ab-cta" data-reveal>
+        <p><b>Two ways to work with us.</b> We run the office jobs you choose, free for 14 days. Or your team uses the five free checks on its own.</p>
+        <div class="ab-btns"><a class="btn btn-sun" href="/contact">Get a free setup call <Icon name="arrow" /></a><a class="btn btn-ghost" href="/free-checks">Try the free checks</a></div>
+      </div>
     </div>
   </section>
 
@@ -71,4 +75,8 @@ const rules = [
   .ed-cta { margin-top: 1.6rem; }
   @media (max-width: 960px) { .er { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 640px) { .facts, .er { grid-template-columns: 1fr; } }
+  .ab-cta { margin-top: 1.6rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.6rem; padding: 1.4rem 1.6rem; border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  .ab-cta p { max-width: 56ch; color: var(--ink-2); }
+  .ab-cta b { color: var(--ink); }
+  .ab-btns { display: flex; flex-wrap: wrap; gap: .7rem; }
 </style>

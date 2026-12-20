@@ -5,6 +5,7 @@ import Ticker from '../components/Ticker.astro';
 import Bench from '../components/Bench.astro';
 import Pains from '../components/Pains.astro';
 import Rules from '../components/Rules.astro';
+import Plain from '../components/Plain.astro';
 import DayStory from '../components/DayStory.astro';
 import Service from '../components/Service.astro';
 import Workbench from '../components/Workbench.astro';
@@ -26,6 +27,7 @@ const nots = [
 ];
 
 const faq = [
+  { c: 'tools', q: 'We are a small company. Is this for us?', a: 'Yes. Most companies start with one job, like quotations or the follow-up list, and add more when they trust it. The price depends on the jobs you hand over and how many customers you handle, so a small company pays a small-company price.' },
   { c: 'tools', q: 'Do I need to buy software or hire someone?', a: 'No. We set it up with you on one call and keep it running. Your team uses it from a phone, and a person on your team still approves every price.' },
   { c: 'tools', q: 'How much of my time does it take?', a: 'The setup call is about 20 minutes. After that, a few minutes a day to approve quotations and read the evening report. We will not promise it takes no time at all, because prices should stay with you.' },
   { c: 'money', q: 'What does the free trial include?', a: 'Fourteen days on your real customers, with the jobs we agree on the call and all five free checks. No card and no contract.' },
@@ -68,6 +70,7 @@ const needs = ['Quotations', 'Customer records', 'Follow-ups', 'Net metering fil
   <Ticker />
   <Bench />
   <Pains />
+  <Plain />
   <Rules />
   <DayStory />
   <Service />

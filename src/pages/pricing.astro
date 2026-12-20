@@ -37,7 +37,7 @@ const plans = [
     icon: 'wrench',
     line: 'Something else in your office that repeats every week.',
     items: ['We look at the work with you first', 'We tell you plainly if we can’t do it', 'A fixed price in writing before we start'],
-    cta: ['Tell us about it', wa('Hi SolarRequests, I have a different job in my office I would like to automate.'), 'wa'],
+    cta: ['Tell us about it', wa('Hi SolarRequests, I have a different job in my office I would like to hand over.'), 'wa'],
   },
 ];
 const faq = [
@@ -142,6 +142,7 @@ const schema = [
           </li>
         ))}
       </ul>
+      <p class="p-note" data-reveal>The five free checks come with every plan, with more daily uses than the free account.</p>
     </div>
   </section>
 
@@ -277,6 +278,8 @@ const schema = [
   .p-items svg { color: var(--ok); margin-top: 2px; }
   .plan.mid .p-items svg { color: var(--sun-2); }
   .plan .btn { margin-top: auto; align-self: stretch; }
+
+  .p-note { margin-top: 1.4rem; color: var(--ink-2); text-align: center; }
 
   /* Plan picker */
   .fit { background: radial-gradient(800px 500px at 90% 20%, rgba(61,107,255,.25), transparent 65%), var(--night); }

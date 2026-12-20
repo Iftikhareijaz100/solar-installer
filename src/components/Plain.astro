@@ -1,0 +1,79 @@
+---
+import Icon from './Icons.astro';
+const steps = [
+  ['chat', 'You send what you already have', 'A bill photo on WhatsApp, a customer’s name, one line about the job. No new forms and nothing to install.'],
+  ['file', 'The routine part is prepared for you', 'The customer record is filled in, the quotation is written with your rates, and the list of who to call is made.'],
+  ['check', 'Your team checks and sends', 'Nothing reaches a customer until a person on your team says yes. You stay in charge of every price.'],
+];
+---
+<section class="band plain" id="plain" aria-labelledby="plain-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">In plain words</p>
+      <h2 id="plain-h" data-split>{'You keep working the way you do. The routine part is prepared for you.'.split(' ').map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}</h2>
+      <p>No new staff, no new system to learn. Made for small and growing solar companies: start with one job, and add more when you trust it.</p>
+    </div>
+
+    <ol class="pl-steps">
+      {steps.map(([ic, t, d], i) => (
+        <li data-reveal style={`--d:${i}`}>
+          <span class="pl-ic" aria-hidden="true"><Icon name={ic} width="22" height="22" /></span>
+          <h3>{t}</h3>
+          <p>{d}</p>
+        </li>
+      ))}
+    </ol>
+
+    <h3 class="pl-two-h" data-reveal>Two ways to work with us</h3>
+    <div class="pl-two">
+      <article class="way main" data-reveal>
+        <span class="w-tag">Most companies start here</span>
+        <h4>We run it for you</h4>
+        <p>Tell us which office jobs take your team the most time. We set them up around your company and keep them running.</p>
+        <ul>
+          <li><Icon name="check" width="16" height="16" />Free for 14 days on your real customers</li>
+          <li><Icon name="check" width="16" height="16" />Then one price in rupees, in writing</li>
+          <li><Icon name="check" width="16" height="16" />No card, no contract</li>
+        </ul>
+        <a class="btn btn-light" href="#contact">Get a free setup call <Icon name="arrow" /></a>
+      </article>
+      <article class="way" data-reveal style="--d:1">
+        <span class="w-tag">Do it yourself</span>
+        <h4>Use the free checks</h4>
+        <p>Five everyday checks your team can use on its own: string voltage, bill check, quotation, inverter errors and load extension letters.</p>
+        <ul>
+          <li><Icon name="check" width="16" height="16" />Free to use in your account</li>
+          <li><Icon name="check" width="16" height="16" />A plan gives your team more daily uses</li>
+          <li><Icon name="check" width="16" height="16" />Try a sample here, no sign-up</li>
+        </ul>
+        <a class="btn btn-ghost" href="#free">Try the free checks <Icon name="arrow" /></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .plain { background: var(--day); }
+  .pl-steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; position: relative; }
+  .pl-steps li { position: relative; display: grid; gap: .55rem; align-content: start; padding: 1.5rem; border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); transition: translate .4s var(--ease), box-shadow .4s var(--ease); }
+  .pl-steps li:hover { translate: 0 -4px; box-shadow: inset 0 0 0 1px var(--line-2), 0 24px 44px -30px rgba(10,19,48,.45); }
+  .pl-steps li:not(:last-child)::after { content: ''; position: absolute; top: 2.3rem; right: -1rem; width: 1rem; height: 2px; background: repeating-linear-gradient(90deg, var(--sun) 0 5px, transparent 5px 9px); }
+  .pl-ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; margin-bottom: .3rem; background: var(--night); color: var(--sun-2); }
+  .pl-steps h3 { font-size: var(--s1); letter-spacing: -.02em; }
+  .pl-steps p { color: var(--ink-2); font-size: .97rem; line-height: 1.55; }
+  .pl-two-h { margin: clamp(2.4rem, 1.8rem + 2vw, 3.4rem) 0 1rem; font-size: var(--s2); letter-spacing: -.03em; }
+  .pl-two { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem; }
+  .way { display: grid; gap: .8rem; align-content: start; padding: clamp(1.4rem, 1rem + 1.4vw, 2.2rem); border-radius: 24px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  .way.main { background: radial-gradient(420px 260px at 100% 0%, rgba(61,107,255,.45), transparent 70%), var(--night); color: #fff; box-shadow: 0 40px 70px -45px rgba(11,21,48,.8); }
+  .w-tag { justify-self: start; font-size: .76rem; font-weight: 700; padding: .28rem .7rem; border-radius: 99px; background: var(--sun-hot); color: var(--sun-ink); }
+  .way.main .w-tag { background: rgba(157,181,255,.18); color: var(--sun-2); }
+  .way h4 { font: 700 var(--s2)/1.1 var(--fd); letter-spacing: -.03em; }
+  .way p { color: var(--ink-2); }
+  .way.main p, .way.main li { color: var(--t-d2); }
+  .way ul { list-style: none; display: grid; gap: .5rem; margin-bottom: .4rem; }
+  .way li { display: grid; grid-template-columns: 18px 1fr; gap: .55rem; align-items: start; font-size: .96rem; color: var(--ink-2); }
+  .way li svg { margin-top: 3px; color: var(--ok); }
+  .way.main li svg { color: var(--sun-2); }
+  .way .btn { justify-self: start; }
+  @media (max-width: 860px) { .pl-steps, .pl-two { grid-template-columns: 1fr; } .pl-steps li:not(:last-child)::after { top: auto; bottom: -1rem; right: auto; left: 2.3rem; width: 2px; height: 1rem; background: repeating-linear-gradient(180deg, var(--sun) 0 5px, transparent 5px 9px); } }
+</style>
