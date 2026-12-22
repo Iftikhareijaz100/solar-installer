@@ -176,6 +176,37 @@ input[type=text],input[type=password],input[type=email],input[type=search],input
 @media(max-width:900px){.gate2{grid-template-columns:1fr}.g-sky{min-height:240px;padding-bottom:6rem}.g-copy ul{display:none}.g-copy h2{margin:0;font-size:1.8rem}.gate2 .gate{padding-top:0;margin-top:-4rem;position:relative;z-index:2}.gate-theme .themebar span{display:none}}
 @media(max-width:760px){.top{padding:1.2rem 1.2rem 1.4rem;border-radius:22px}.sky{width:min(62%,300px);opacity:.6}.side{background:linear-gradient(180deg,#0f1b40,#0a1229)}}
 @media(prefers-reduced-motion:reduce){.sky animate,.sky animateMotion,.g-scene animate,.g-scene animateMotion{display:none}}
+.side-toggle{display:none}
+/* ===== Collapsible sidebar (desktop and tablet) ===== */
+@media(min-width:761px){
+.app{grid-template-columns:240px minmax(0,1fr)}
+html[data-side=min] .app{grid-template-columns:72px minmax(0,1fr)}
+.side{overflow-x:hidden;overflow-y:auto;scrollbar-width:none;white-space:nowrap}.side>*{flex:none}
+.side .foot{grid-template-columns:minmax(0,1fr)}.side .who{overflow:hidden;text-overflow:ellipsis}
+.side .brand{overflow:hidden}.side .brand .sun,.live .dot{flex:none}
+.nav a,.side-toggle{overflow:hidden;padding-left:.78rem}
+.nav .lb,.side-toggle .lb,.side .brand .lb,.live .lb,.side .who,.side .out .lb{transition:opacity .2s ease,visibility .2s}
+.side-toggle{display:flex;align-items:center;gap:.7rem;width:100%;border:0;background:transparent;border-radius:11px;padding-top:.6rem;padding-bottom:.6rem;margin-top:-.7rem;color:#8d9cc8;cursor:pointer;transition:background .2s,color .2s}
+.side-toggle:hover{background:rgba(255,255,255,.07);color:#fff}
+.side-toggle svg{width:18px;height:18px;flex:none;transition:rotate .35s var(--ease)}
+html[data-side=min] .side-toggle svg{rotate:180deg}
+html[data-side=min] :is(.nav .lb,.side-toggle .lb,.side .brand .lb,.live .lb,.side .who,.side .out .lb){opacity:0;visibility:hidden}
+html[data-side=min] .side .brand{padding-left:.28rem;padding-right:0}
+html[data-side=min] .nav a:hover{transform:none}
+html[data-side=min] .nav a.on:before{display:none}
+html[data-side=min] .nav .pill{position:absolute;right:2px;top:2px;margin:0;font-size:.62rem;padding:0 .3rem;line-height:1.5}
+html[data-side=min] .live{overflow:hidden;padding-left:.55rem;padding-right:0;gap:.4rem;font-size:.75rem}
+html[data-side=min] .side .who{height:0;overflow:hidden}
+html[data-side=min] .side .themebar{flex-direction:column;align-self:center;justify-self:center}
+html[data-side=min] .side .themebar button span{display:none}
+html[data-side=min] .side .out{justify-self:center;width:38px;height:38px;padding:0;justify-content:center;gap:0}
+html[data-side=min] .side .out .lb{display:none}
+html.side-anim .app{transition:grid-template-columns .36s var(--ease)}
+html.side-anim :is(.side .brand,.live,.nav a){transition:padding .36s var(--ease),background .2s,color .2s}
+}
+.side .out svg{width:16px;height:16px;display:none}
+html[data-side=min] .side .out svg{display:block}
+@media(max-width:760px){html[data-side=min] .side .out svg{display:none}}
 CSS;
 }
 
@@ -184,6 +215,7 @@ function adm_icon(string $n): string {
         'home' => '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
         'inbox' => '<path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 13h5l1 3h6l1-3h5"/>',
         'users' => '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 0 1 0 8M22 21c0-3-2-5.5-5-6.4"/>',
+        'building' => '<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 10h4a1 1 0 0 1 1 1v10M2 21h20M8 8h3M8 12h3M8 16h3"/>',
         'shield' => '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
         'gear' => '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
         'sun' => '<circle cx="12" cy="12" r="4" fill="#1a1100" stroke="none"/><path stroke="#1a1100" stroke-width="2" stroke-linecap="round" d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
@@ -193,7 +225,7 @@ function adm_icon(string $n): string {
 }
 
 function adm_theme_boot(): string {
-    return "(function(){var d=document.documentElement,m=matchMedia('(prefers-color-scheme: light)');function pick(){var c='auto';try{c=localStorage.getItem('sr_theme')||'auto'}catch(e){}return c}function apply(){var c=pick();d.dataset.pref=c;d.dataset.theme=c==='auto'?(m.matches?'light':'dark'):c}apply();m.addEventListener&&m.addEventListener('change',apply);window.srTheme=function(c){try{localStorage.setItem('sr_theme',c)}catch(e){}apply();document.querySelectorAll('[data-theme-set]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.themeSet===c))})}})();";
+    return "try{if(localStorage.getItem('sr_side')==='min')document.documentElement.dataset.side='min'}catch(e){}(function(){var d=document.documentElement,m=matchMedia('(prefers-color-scheme: light)');function pick(){var c='auto';try{c=localStorage.getItem('sr_theme')||'auto'}catch(e){}return c}function apply(){var c=pick();d.dataset.pref=c;d.dataset.theme=c==='auto'?(m.matches?'light':'dark'):c}apply();m.addEventListener&&m.addEventListener('change',apply);window.srTheme=function(c){try{localStorage.setItem('sr_theme',c)}catch(e){}apply();document.querySelectorAll('[data-theme-set]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.themeSet===c))})}})();";
 }
 function adm_themebar(): string {
     $i = ['auto' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
@@ -251,17 +283,17 @@ function adm_page_login(string $err, string $stage, string $ok = '', string $csr
 }
 
 function adm_shell_start(string $page, array $ctx, array $badges): void {
-    $items = ['overview' => ['Overview', 'home'], 'leads' => ['Requests', 'inbox'], 'visitors' => ['Visitors', 'users'], 'companies' => ['Companies', 'users'], 'security' => ['Security', 'shield'], 'settings' => ['Settings', 'gear']];
+    $items = ['overview' => ['Overview', 'home'], 'leads' => ['Requests', 'inbox'], 'visitors' => ['Visitors', 'users'], 'companies' => ['Companies', 'building'], 'security' => ['Security', 'shield'], 'settings' => ['Settings', 'gear']];
     adm_head(($items[$page][0] ?? 'Admin') . ' · SolarRequests');
-    echo '<body><div class="app"><aside class="side" id="side"><div class="brand"><span class="sun"><img src="data:image/svg+xml,' . rawurlencode(ADM_LOGO) . '" alt="" width="34" height="34"></span>SolarRequests</div><nav class="nav" aria-label="Admin">';
+    echo '<body><div class="app"><aside class="side" id="side"><div class="brand"><span class="sun"><img src="data:image/svg+xml,' . rawurlencode(ADM_LOGO) . '" alt="" width="34" height="34"></span><span class="lb">SolarRequests</span></div><nav class="nav" aria-label="Admin">';
     foreach ($items as $k => [$label, $icon]) {
-        echo '<a href="/admin?v=' . $k . '" class="' . ($page === $k ? 'on' : '') . '"' . ($page === $k ? ' aria-current="page"' : '') . '>' . adm_icon($icon) . h($label);
+        echo '<a href="/admin?v=' . $k . '" class="' . ($page === $k ? 'on' : '') . '"' . ($page === $k ? ' aria-current="page"' : '') . '>' . adm_icon($icon) . '<span class="lb">' . h($label) . '</span>';
         if ($k === 'leads' && !empty($badges['new'])) echo '<span class="pill">' . (int) $badges['new'] . '</span>';
         echo '</a>';
     }
-    echo '</nav><div class="foot"><div class="live" title="Visitors active in the last 5 minutes"><span class="dot"></span><span><b id="live" class="mono">' . (int) ($badges['online'] ?? 0) . '</b> on the site now</span></div>'
-       . '<div>Signed in from<br><span class="mono">' . h($ctx['ip']) . '</span></div>' . adm_themebar()
-       . '<form method="post"><input type="hidden" name="csrf" value="' . h($ctx['csrf']) . '"><input type="hidden" name="action" value="logout"><button class="btn ghost sm" type="submit">Sign out</button></form></div></aside><main class="main">';
+    echo '</nav><button class="side-toggle" type="button" data-side-toggle aria-controls="side" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 7l-5 5 5 5M18 7l-5 5 5 5"/></svg><span class="lb">Hide menu</span></button><div class="foot"><div class="live" title="Visitors active in the last 5 minutes"><span class="dot"></span><span><b id="live" class="mono">' . (int) ($badges['online'] ?? 0) . '</b><span class="lb"> on the site now</span></span></div>'
+       . '<div class="who">Signed in from<br><span class="mono">' . h($ctx['ip']) . '</span></div>' . adm_themebar()
+       . '<form method="post"><input type="hidden" name="csrf" value="' . h($ctx['csrf']) . '"><input type="hidden" name="action" value="logout"><button class="btn ghost sm out" type="submit" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"/></svg><span class="lb">Sign out</span></button></form></div></aside><main class="main">';
     if ($ctx['ok']) echo '<div class="toast ok" role="status">' . h($ctx['ok']) . '</div>';
     if ($ctx['err']) echo '<div class="toast err" role="alert">' . h($ctx['err']) . '</div>';
 }
@@ -271,6 +303,11 @@ function adm_shell_end(): void {
 (function(){
 var s=document.getElementById('side');
 document.addEventListener('click',function(e){var b=e.target.closest('[data-menu]');if(b){s.classList.toggle('open');return}if(s&&s.classList.contains('open')&&!e.target.closest('#side'))s.classList.remove('open')});
+var d=document.documentElement,t=document.querySelector('[data-side-toggle]');
+function side(min){if(min)d.dataset.side='min';else delete d.dataset.side;if(!t)return;t.setAttribute('aria-expanded',String(!min));t.setAttribute('aria-label',min?'Show menu':'Hide menu');t.title=min?'Show menu':'';
+  s.querySelectorAll('.nav a').forEach(function(a){a.title=min?a.querySelector('.lb').textContent:''})}
+if(t){side(d.dataset.side==='min');t.addEventListener('click',function(){var min=d.dataset.side!=='min';d.classList.add('side-anim');side(min);try{localStorage.setItem('sr_side',min?'min':'full')}catch(e){}})}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&s)s.classList.remove('open')});
 var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('[data-count]').forEach(function(el){
   var to=parseFloat(el.dataset.count),dec=parseInt(el.dataset.dec||'0',10),suf=el.dataset.suf||'';
