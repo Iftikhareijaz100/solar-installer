@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import '../styles/tool.css';
+import { SITE } from '../site.js';
+
+const fields = [
+  ['voc', 'Panel Voc (V)', '52.5'], ['vmp', 'Panel Vmp (V)', '44'], ['isc', 'Panel Isc (A)', '14.1'], ['coeff', 'Voc coefficient (% per °C)', '0.30'],
+  ['series', 'Panels in series', '8'], ['strings', 'Parallel strings on one MPPT', '1'], ['tmin', 'Coldest morning (°C)', '0'],
+  ['maxdc', 'Inverter max DC (V)', '500'], ['mpptmin', 'MPPT minimum (V)', '90'], ['mpptmax', 'MPPT maximum (V)', '450'], ['maxisc', 'Inverter max Isc per MPPT (A)', '18'],
+];
+const faq = [
+  ['How do I calculate the maximum string voltage?', 'Multiply panel Voc by (1 + coefficient × (25 − coldest °C) ÷ 100), then by the number of panels in series. It must stay below the inverter’s maximum DC input.'],
+  ['Which temperature should I use in Pakistan?', 'The coldest morning at the site in a normal year. About 0 °C suits most of the plains. Use lower figures for hill areas and Quetta.'],
+  ['Where do I find these numbers?', 'Voc, Vmp, Isc and the temperature coefficient are on the panel datasheet or label. The DC and MPPT limits are on the inverter datasheet.'],
+  ['Is a passing result enough to install?', 'No. It checks voltage and current against the numbers you typed. Follow the makers’ manuals and use a qualified technician.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Solar string voltage calculator', url: `${SITE.url}/string-voltage-calculator`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR' }, provider: { '@id': `${SITE.url}/#organization` } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Solar String Voltage Calculator" fullTitle="Solar String Voltage Calculator (Free) | SolarRequests" description="Free solar string voltage calculator: check cold-morning voltage, MPPT range and short circuit current against your inverter limits. No sign-up." path="/string-voltage-calculator" crumb="String voltage calculator" ogImage="/og/string-voltage-calculator.jpg" schema={schema}>
+  <PageHero kicker="Free tool" title="Solar string voltage calculator." lede="Check cold-morning voltage, the MPPT window and current before you connect a string. No sign-up." crumbs={[{ href: '/', label: 'Home' }, { href: '/free-checks', label: 'Free checks' }, { label: 'String voltage calculator' }]} />
+
+  <section class="band tl tool" aria-labelledby="calc-h">
+    <div class="wrap">
+      <h2 id="calc-h">Your panel and inverter</h2>
+      <div class="tl-box">
+        <form class="tl-card" data-strcalc>
+          <p>The boxes hold an example. Type your own datasheet numbers over it.</p>
+          <div class="tl-fields">{fields.map(([n, l, v]) => <label>{l}<input name={n} value={v} inputmode={n === 'tmin' ? 'text' : 'decimal'} /></label>)}</div>
+        </form>
+        <div class="tl-card" aria-live="polite">
+          <p class="tl-verdict" data-verdict>Turn on JavaScript to use the calculator.</p>
+          <p data-range></p>
+          <ul class="tl-res" data-out></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band tl alt" aria-labelledby="f-h">
+    <div class="wrap narrow">
+      <h2 id="f-h">The formula</h2>
+      <p><b>Cold string voltage = Voc × (1 + coefficient × (25 − coldest °C) ÷ 100) × panels in series</b></p>
+      <p>Example: a 52.5 V panel with a 0.30% coefficient at 0 °C reaches 56.4 V. Ten in series give 564 V, too high for a 500 V inverter. Eight give 452 V.</p>
+      <p>The hot-day check assumes a panel temperature of 70 °C and a working voltage change of 0.35% per °C.</p>
+      <p>More detail is in the <a href="/blog/solar-string-voltage-cold-morning">cold-morning voltage guide</a>.</p>
+    </div>
+  </section>
+
+  <Faq items={faq.map(([q, a]) => ({ q, a, c: 'tools' }))} id="svq" kicker="Questions" title="Questions about string voltage" />
+  <CtaBand title="Quoting many systems a week?" text="We set up your quotations and customer records. Free for 14 days." message="Hi SolarRequests, I used your string voltage calculator and want to know more." />
+</Base>
+
+<script>
+  import { checkSetup } from '../lib/solar.js';
+  const f = document.querySelector<HTMLFormElement>('[data-strcalc]')!;
+  const out = document.querySelector('[data-out]')!;
+  const verdict = document.querySelector('[data-verdict]')!;
+  const range = document.querySelector('[data-range]')!;
+  const WORD: Record<string, string> = { pass: 'Safe on these numbers', warn: 'Check the warnings', fail: 'Not safe: do not connect', incomplete: 'Some checks are missing numbers' };
+  const run = () => {
+    const d = Object.fromEntries(new FormData(f)) as Record<string, string>;
+    const res = checkSetup({ panel: { voc: d.voc, vmp: d.vmp, isc: d.isc, coeff: d.coeff }, inverter: { maxdc: d.maxdc, mpptmin: d.mpptmin, mpptmax: d.mpptmax, maxisc: d.maxisc }, series: d.series, strings: d.strings, tmin: d.tmin });
+    verdict.textContent = WORD[res.verdict];
+    const { minSeries, maxSeries } = res.values;
+    range.textContent = minSeries && maxSeries && maxSeries >= minSeries ? `Panels in series that fit this inverter: ${minSeries} to ${maxSeries}.` : maxSeries ? `Most panels in series for this voltage limit: ${maxSeries}.` : '';
+    out.replaceChildren(...res.checks.map((c: { status: string; title: string; detail: string }) => {
+      const li = document.createElement('li'); li.className = c.status;
+      const b = document.createElement('b'); b.textContent = c.title;
+      li.append(b, c.detail); return li;
+    }));
+  };
+  f.addEventListener('input', run);
+  f.addEventListener('submit', (e) => e.preventDefault());
+  run();
+</script>

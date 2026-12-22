@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Faq from '../components/Faq.astro';
+import Icon from '../components/Icons.astro';
+import CtaBand from '../components/CtaBand.astro';
+import '../styles/tool.css';
+import { SITE, TRIAL_URL } from '../site.js';
+
+const parts = [
+  ['Quotations', 'You save your own rates once. A quote is laid out line by line: panels, inverter, structure, wiring, labour, battery and your margin.', 'You check it, approve it, then send it from your WhatsApp or print it.'],
+  ['Customer records (CRM)', 'Each customer has one record: details, conversation notes, stage of the job and who needs a reply.', 'A bill photo can fill in the name, reference, load and units.'],
+  ['Net billing files', 'A checklist for each file, with the electricity company, the stage and the date the agreement ends.', 'You see what is missing before the customer asks.'],
+  ['After-sales', 'Installed systems with panels, inverter, serial numbers and warranty date, plus faults that are still open.', 'Ready cleaning reminders that you send yourself.'],
+  ['Evening report', 'New customers, quotations made, surveys booked, open faults and who needs a person.', 'You can also download your records as spreadsheet files.'],
+];
+const faq = [
+  ['Is this a solar CRM or quotation software?', 'Both, for the office side of an installation company: customer records, quotations, net billing files, warranty records and a daily report. We also set it up with you and keep it running.'],
+  ['Does it design the roof or calculate shading?', 'No. It does not draw roof layouts or simulate yield. Keep your design software for that.'],
+  ['Does it do accounting, stock or tax invoices?', 'No. It is not an accounting or inventory system.'],
+  ['Does it send messages to customers by itself?', 'No. It prepares the message. A person on your team sends it.'],
+  ['What does it cost?', 'The first 14 days are free, with no card. After that you get a price in rupees, in writing, before you pay.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'SolarRequests', url: `${SITE.url}/solar-software`, applicationCategory: 'BusinessApplication', operatingSystem: 'Any (web browser)', description: 'Quotation and customer record software for solar installers in Pakistan, with net billing file tracking and warranty records.', provider: { '@id': `${SITE.url}/#organization` } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Solar Software for Installers in Pakistan" fullTitle="Solar CRM and Quotation Software in Pakistan | SolarRequests" description="Solar CRM and quotation software for installers in Pakistan: quotes at your rates, customer records, net billing files and warranty. Free for 14 days." path="/solar-software" crumb="Solar software" ogImage="/og/solar-software.jpg" schema={schema} waText="Hi SolarRequests, I want to try your solar software.">
+  <PageHero kicker="Solar software" title="CRM and quotation software for solar installers." lede="Quotations at your own rates, one record for every customer, and net billing files you can follow. Set up with you on one call and used from a phone." crumbs={[{ href: '/', label: 'Home' }, { label: 'Solar software' }]}>
+    <div class="tl-btns">
+      <a class="btn btn-light" href={TRIAL_URL}>Start the 14-day free trial <Icon name="arrow" /></a>
+      <a class="btn btn-ghost" href="#does">See what it does</a>
+    </div>
+  </PageHero>
+
+  <section class="band tl" id="does" aria-labelledby="does-h">
+    <div class="wrap">
+      <h2 id="does-h">What it does</h2>
+      <table class="tl-table">
+        <thead><tr><th scope="col">Part</th><th scope="col">What is in it</th><th scope="col">What you get</th></tr></thead>
+        <tbody>{parts.map(([a, b, c]) => <tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="band tl alt" aria-labelledby="fit-h">
+    <div class="wrap tl-box">
+      <div class="narrow">
+        <h2 id="fit-h">Who it suits</h2>
+        <p>Solar companies whose office work lives in WhatsApp chats, notebooks and one person’s memory. A two-person shop can use it, and so can a company with several site crews.</p>
+        <p>Before you start, try the <a href="/string-voltage-calculator">string voltage calculator</a> and the <a href="/electricity-bill-check">electricity bill check</a>. Both work without an account.</p>
+      </div>
+      <div class="narrow">
+        <h2>What it does not do</h2>
+        <ul class="plain">
+          <li>Roof design, shading or yield simulation</li>
+          <li>Accounting, stock or tax invoices</li>
+          <li>Automatic messages to your customers</li>
+          <li>Promises about savings, payback or approval dates</li>
+        </ul>
+        <p>We are new and set up every company by hand. Our <a href="/limits">limits page</a> says what we will never do.</p>
+      </div>
+    </div>
+  </section>
+
+  <Faq items={faq.map(([q, a]) => ({ q, a, c: 'tools' }))} id="swq" kicker="Questions" title="Questions about the software" />
+  <CtaBand title="Try it on your real customers." text="Free for 14 days. No card and no contract." message="Hi SolarRequests, I want to try your solar software." />
+</Base>

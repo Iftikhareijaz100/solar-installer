@@ -171,6 +171,9 @@ const share = wa(`${post.title} ${url}`);
   .prose-b :global(h3) { font-size: var(--s1); color: var(--ink); margin: 1.8rem 0 .6rem; }
   .prose-b :global(p) { margin: 0 0 1.1rem; }
   .prose-b :global(strong) { color: var(--ink); }
+  .prose-b :global(table) { width: 100%; border-collapse: collapse; margin: 0 0 1.4rem; font-size: .96rem; line-height: 1.5; }
+  .prose-b :global(th), .prose-b :global(td) { text-align: left; vertical-align: top; padding: .6rem .55rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .prose-b :global(th) { color: var(--ink); }
   .prose-b :global(ul), .prose-b :global(ol) { margin: 0 0 1.2rem; padding-left: 1.3rem; display: grid; gap: .45rem; }
   .prose-b :global(li::marker) { color: var(--cell); font-weight: 700; }
   .prose-b :global(a) { color: var(--ink); font-weight: 600; text-decoration-color: var(--cell); text-decoration-thickness: 2px; }

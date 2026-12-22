@@ -14,6 +14,9 @@ Key facts:
 
 - [Home](https://solarrequests.com/): what SolarRequests does, how it starts, free checks, promises, price, questions and the contact form
 - [Free checks](https://solarrequests.com/free-checks): five free checks for solar installers and a string voltage calculator with the formula
+- [Solar CRM and quotation software](https://solarrequests.com/solar-software): quotes, customer records, net billing files, after-sales; and what it does not do
+- [String voltage calculator](https://solarrequests.com/string-voltage-calculator): free, no sign-up
+- [Electricity bill check](https://solarrequests.com/electricity-bill-check): free, no sign-up
 - [Pricing](https://solarrequests.com/pricing): free trial, Starter, Growth and custom work plans
 - [Contact](https://solarrequests.com/contact): request a free setup call or message on WhatsApp
 - [About and editorial policy](https://solarrequests.com/about): who we are and how guides are written and checked
@@ -21,10 +24,13 @@ Key facts:
 
 ## Guides
 
-- [Net billing rules 2026 in Pakistan](https://solarrequests.com/blog/net-billing-rules-2026-pakistan): NEPRA Prosumer Regulations 2026, net billing, buyback rate, five-year agreements, sanctioned-load cap, who keeps net metering
+- [Net billing rules 2026 in Pakistan](https://solarrequests.com/blog/net-billing-rules-2026-pakistan): NEPRA Prosumer Regulations 2026, three-phase requirement, net billing, buyback rate, five-year agreements, sanctioned-load cap, who keeps net metering
 - [Solar string voltage on a cold morning](https://solarrequests.com/blog/solar-string-voltage-cold-morning): formula and worked example for cold-morning Voc, MPPT window and current limits
 - [Reading a Pakistani electricity bill for solar](https://solarrequests.com/blog/read-electricity-bill-for-solar): sanctioned load, phase, tariff, usage history and checking the bill adds up
 - [Solar quotation checklist](https://solarrequests.com/blog/solar-quotation-checklist): eight things every solar quotation should include
+
+- [Single phase to three phase for solar](https://solarrequests.com/blog/single-phase-to-three-phase-for-solar): why net billing needs three phase and the order of work
+- [Net billing documents for K-Electric and LESCO](https://solarrequests.com/blog/net-billing-documents-k-electric-lesco): papers, stages and rejection reasons
 
 ## Optional
 

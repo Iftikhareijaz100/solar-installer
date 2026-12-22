@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import '../styles/tool.css';
+import { SITE } from '../site.js';
+
+const discos = ['LESCO', 'K-Electric', 'IESCO', 'FESCO', 'GEPCO', 'MEPCO', 'PESCO', 'HESCO', 'SEPCO', 'QESCO', 'TESCO'];
+const faq = [
+  ['How are billed units worked out?', 'Present reading minus previous reading, multiplied by the meter multiplier printed on the bill.'],
+  ['My meter and the bill use different dates. Is that an error?', 'Not by itself. Compare the two readings printed on the bill, not today’s meter.'],
+  ['Does this check the rupee amount?', 'No. It checks units against readings, exported units, arrears and load. Tariffs, taxes and surcharges are not recalculated.'],
+  ['Is my data sent anywhere?', 'What you type on this page is worked out in your browser and is not sent to us.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Electricity bill check for solar', url: `${SITE.url}/electricity-bill-check`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR' }, provider: { '@id': `${SITE.url}/#organization` } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Electricity Bill Check" fullTitle="Electricity Bill Check: Units and Readings | SolarRequests" description="Free electricity bill check for Pakistan: do the units match the readings, is solar export missing, is the phase right for net billing. No sign-up." path="/electricity-bill-check" crumb="Electricity bill check" ogImage="/og/electricity-bill-check.jpg" schema={schema}>
+  <PageHero kicker="Free tool" title="Electricity bill check." lede="Type the numbers from a LESCO, K-Electric or other bill. See if the units match the readings and whether the connection can apply for net billing." crumbs={[{ href: '/', label: 'Home' }, { href: '/free-checks', label: 'Free checks' }, { label: 'Electricity bill check' }]} />
+
+  <section class="band tl tool" aria-labelledby="bc-h">
+    <div class="wrap">
+      <h2 id="bc-h">Numbers from the bill</h2>
+      <div class="tl-box">
+        <form class="tl-card in-card" data-bill>
+          <div class="tl-fields">
+            <label>Electricity company<select name="disco">{discos.map((d) => <option>{d}</option>)}</select></label>
+            <label>Previous reading<input name="previous" inputmode="numeric" /></label>
+            <label>Present reading<input name="present" inputmode="numeric" /></label>
+            <label>Multiplier<input name="multiplier" inputmode="numeric" value="1" /></label>
+            <label>Units billed<input name="units" inputmode="numeric" /></label>
+            <label>Arrears (Rs)<input name="arrears" inputmode="numeric" /></label>
+            <label>Phase<select name="phase"><option value="">Not sure</option><option value="1">Single phase</option><option value="3">Three phase</option></select></label>
+            <label>Sanctioned load (kW)<input name="load_kw" inputmode="decimal" /></label>
+            <label>Solar system (kW), if any<input name="systemKw" inputmode="decimal" /></label>
+            <label>Solar already exporting?<select name="solar"><option value="">No</option><option value="1">Yes</option></select></label>
+            <label>Exported units<input name="export_units" inputmode="numeric" /></label>
+            <label>Reference number<input name="reference" /></label>
+          </div>
+        </form>
+        <div class="tl-card">
+          <div aria-live="polite">
+            <p class="tl-verdict" data-verdict>Turn on JavaScript to use the check.</p>
+            <ul class="tl-res" data-out></ul>
+          </div>
+          <div data-letterbox hidden>
+            <p><b>Correction letter</b></p>
+            <p class="tl-letter" data-letter></p>
+            <div class="tl-btns"><button type="button" class="btn btn-sun btn-sm" data-copyletter>Copy letter</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band tl alt" aria-labelledby="w-h">
+    <div class="wrap narrow">
+      <h2 id="w-h">What to read on the bill</h2>
+      <p>Previous and present reading, multiplier, units billed, sanctioned load, phase and any arrears. The <a href="/blog/read-electricity-bill-for-solar">bill reading guide</a> explains each one.</p>
+      <p>A single-phase connection cannot apply for net billing. See <a href="/blog/single-phase-to-three-phase-for-solar">changing to three phase</a>.</p>
+    </div>
+  </section>
+
+  <Faq items={faq.map(([q, a]) => ({ q, a, c: 'tools' }))} id="ebq" kicker="Questions" title="Questions about the bill check" />
+  <CtaBand title="Want bill photos read for you?" text="In your account, a photo fills in the customer record. Free for 14 days." message="Hi SolarRequests, I used your bill check and want to know more." />
+</Base>
+
+<script>
+  import { checkBill, complaintLetter } from '../lib/bill.js';
+  const f = document.querySelector<HTMLFormElement>('[data-bill]')!;
+  const q = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T;
+  const out = q('[data-out]'), verdict = q('[data-verdict]'), box = q('[data-letterbox]'), letter = q('[data-letter]');
+  type Flag = { level: string; title: string; detail: string; complaint: string };
+  const run = () => {
+    const d = Object.fromEntries(new FormData(f)) as Record<string, string>;
+    const flags: Flag[] = checkBill(d, { solar: !!d.solar, systemKw: d.systemKw });
+    if (d.phase === '1') flags.push({ level: 'warn', title: 'Single phase: cannot apply for net billing', detail: 'The connection has to change to three phase first.', complaint: '' });
+    if (d.phase === '3') flags.push({ level: 'ok', title: 'Three phase connection', detail: 'This meets the phase rule for net billing. Other rules still apply.', complaint: '' });
+    const problems = flags.filter((x) => x.level !== 'ok').length;
+    verdict.textContent = !flags.length ? 'Type the readings and units to start' : problems ? `${problems} thing${problems > 1 ? 's' : ''} to look at` : 'Nothing wrong found in what you typed';
+    out.replaceChildren(...flags.map((x) => { const li = document.createElement('li'); li.className = x.level; const b = document.createElement('b'); b.textContent = x.title; li.append(b, x.detail); return li; }));
+    const text = complaintLetter(d, flags, new Date().toLocaleDateString('en-GB'));
+    box.hidden = !text; letter.textContent = text;
+  };
+  f.addEventListener('input', run);
+  f.addEventListener('submit', (e) => e.preventDefault());
+  q('[data-copyletter]').addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    try { await navigator.clipboard.writeText(letter.textContent || ''); b.textContent = 'Copied'; } catch { b.textContent = 'Select the text to copy'; }
+  });
+  run();
+</script>

@@ -218,6 +218,7 @@ function ap_build_quote(array $rates, float $kw, float $bat, ?float $sanctioned)
     $warn = [];
     if ($sanctioned !== null && $sanctioned > 0 && $kw > $sanctioned) $warn[] = 'The size is above the sanctioned load of ' . rtrim(rtrim(number_format($sanctioned, 1), '0'), '.') . ' kW. Under the 2026 rules a net billing system is limited to the sanctioned load, so a load extension or a smaller system is needed.';
     if ($sanctioned === null || $sanctioned <= 0) $warn[] = 'The sanctioned load has not been checked. Confirm it from the customer’s bill before the quote goes out.';
+    $warn[] = 'Net billing needs a three-phase connection. Check the phase on the customer’s bill.';
     if ($bat > 0) $warn[] = 'Confirm the battery works with the inverter chosen, and that the inverter is on your battery-ready list.';
     $warn[] = 'This quote states a price only. It makes no promise about savings, payback, or DISCO approval or dates.';
     if ($rates['panel_per_w'] === null || $rates['inverter_per_kw'] === null) $warn[] = 'Some rates are missing from the rate sheet, so lines are left out.';

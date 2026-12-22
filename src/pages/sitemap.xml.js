@@ -5,6 +5,9 @@ export function GET() {
   const pages = [
     ['/', '1.0', 'weekly'],
     ['/free-checks', '0.9', 'monthly'],
+    ['/string-voltage-calculator', '0.9', 'monthly'],
+    ['/electricity-bill-check', '0.9', 'monthly'],
+    ['/solar-software', '0.9', 'monthly'],
     ['/pricing', '0.8', 'monthly'],
     ['/blog', '0.9', 'weekly'],
     ...POSTS.map((p) => [`/blog/${p.slug}`, '0.7', 'monthly', p.updated || p.date]),

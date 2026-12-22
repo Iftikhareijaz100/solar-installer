@@ -108,6 +108,7 @@ const needs = ['Quotations', 'Customer records', 'Follow-ups', 'Net metering fil
         <a class="btn" href="#contact">Get a free setup call <Icon name="arrow" /></a>
         <a class="btn btn-ghost" href="/pricing">See the plans</a>
       </div>
+      <p class="p-more">What you are paying for: <a href="/solar-software">solar CRM and quotation software</a>, set up with you.</p>
     </div>
   </section>
 
@@ -191,4 +192,6 @@ const needs = ['Quotations', 'Customer records', 'Follow-ups', 'Net metering fil
   .contact .c-form :global(.form-top) { background: linear-gradient(100deg, var(--sun-ink), var(--sun) 70%, #5b7dff); }
   .contact .c-form :global(.form-top span) { color: #dfe6ff; }
   @media (max-width: 900px) { .c-grid { grid-template-columns: 1fr; } }
+  .p-more { grid-column: 1 / -1; margin-top: 1.2rem; }
+  .p-more a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 </style>
