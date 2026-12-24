@@ -2,7 +2,9 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /app
+Disallow: /app$
+Disallow: /app/
+Disallow: /app?
 Disallow: /admin
 
 Sitemap: https://solarrequests.com/sitemap.xml

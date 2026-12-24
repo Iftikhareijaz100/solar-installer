@@ -16,11 +16,11 @@ const pains = [
     </div>
     <div class="chat" role="list">
       {pains.map(([who, q, a], i) => (
-        <article class="bub" role="listitem" data-reveal style={`--d:${i}`}>
+        <div class="bub" role="listitem" data-reveal style={`--d:${i}`}>
           <small>{who}</small>
           <h3>“{q}”</h3>
           <p>{a}</p>
-        </article>
+        </div>
       ))}
     </div>
   </div>

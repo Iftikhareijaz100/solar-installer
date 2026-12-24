@@ -5,7 +5,7 @@ seoTitle: "Net Billing Rules 2026 in Pakistan Explained for Solar Installers"
 seoDescription: "Net billing in Pakistan in plain words: why a three-phase connection is needed, the buyback rate, the sanctioned-load cap and who keeps net metering."
 keywords: "net billing Pakistan 2026, NEPRA prosumer regulations 2026, net metering Pakistan, solar buyback rate, sanctioned load solar"
 date: "2026-12-18"
-updated: "2026-12-22"
+updated: "2026-12-24"
 category: "Rules and news"
 featured: true
 points:
@@ -24,6 +24,7 @@ faq:
   - q: "How big can a new solar system be?"
     a: "Under the 2026 rules the system is capped at the customer's sanctioned load. A customer who wants a bigger system needs a load extension first."
 sources:
+  - ["NEPRA: S.R.O. 1330(I)/2026, amendment of 6 August 2026 (PDF)", "https://nepra.org.pk/Legislation/3-Reg/3.35%20NEPRA%20%20Prosumer%20Regulations%202026/SRO%201330(I)-2026%20Dated%2006-08-2026.pdf"]
   - ["NEPRA (Prosumer) Regulations 2026, S.R.O. 251(I)/2026 (PDF)", "https://www.nepra.org.pk/Legislation/3-Reg/3.35%20NEPRA%20%20Prosumer%20Regulations%202026/NEPRA%20Prosumer%20Regulations%20(SRO%20251(I)2026)%2009-02-26.PDF"]
   - ["Business Recorder: NEPRA notifies Prosumer Regulations (10 Feb 2026)", "https://www.brecorder.com/news/40406474/nepra-notifies-prosumer-regulations"]
   - ["Geo News: No more net metering as government shifts to net billing", "https://www.geo.tv/latest/650018-no-more-net-metering-as-govt-shifts-to-net-billing"]
@@ -34,7 +35,7 @@ sources:
 
 On 9 February 2026 NEPRA notified the **Prosumer Regulations 2026**. They replaced the 2015 net metering regulations, which most solar customers in Pakistan were connected under. This guide explains what changed, in plain words, and what it means when you sit with a customer today.
 
-This page was last checked on 22 December 2026. Rules change, so confirm with NEPRA and the customer's electricity company before you advise on a specific case. It is not legal advice.
+This page was last checked on 24 December 2026. Rules change, so confirm with NEPRA and the customer's electricity company before you advise on a specific case. It is not legal advice.
 
 ## Net billing in one paragraph
 
@@ -70,6 +71,8 @@ Read the sanctioned load from the bill before you size anything. It saves a quot
 ## The licence and fee for small systems
 
 The 2026 rules first required a licence and a fee for every prosumer. NEPRA later withdrew the licence requirement, and the fee of Rs 1,000 per kW, for systems **below 25 kW**. That covers most homes and small shops.
+
+On 6 August 2026 NEPRA amended the rules again (S.R.O. 1330(I)/2026). A system of **25 kW or below** no longer needs NEPRA's concurrence: the customer's electricity company approves it. The application, interconnection and safety requirements still apply.
 
 ## What this means for your sales conversation
 

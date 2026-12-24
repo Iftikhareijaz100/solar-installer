@@ -14,6 +14,9 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTP_HOST} ^www\. [NC]
   RewriteRule ^ https://solarrequests.com%{REQUEST_URI} [L,R=301]
 
+  # Hidden files and folders (such as .git) are never served
+  RewriteRule (^|/)\.(?!well-known/) - [F]
+
   # Form and visit counter go to the PHP versions of the Vercel functions
   RewriteRule ^(tools|quotes|customer-records|follow-ups|net-billing-files|after-sales|owner-report|whatsapp-replies|battery-follow-up)/?$ /#service [NE,L,R=301]
   RewriteRule ^how-it-works/?$ /#how [NE,L,R=301]

@@ -59,6 +59,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['a'] ?? '') === 'lo
     $pw = (string) ($_POST['password'] ?? '');
     if (sr_rate_blocked($db, 'aplogin', 10, 900)) { http_response_code(429); ap_login_page('Too many attempts. Wait 15 minutes and try again.'); exit; }
     sr_rate_add($db, 'aplogin', 900);
+    // Also count per account, so changing the visitor address does not allow endless guesses at one password
+    $acct = 'a' . substr(hash('sha256', $email), 0, 11);
+    if (sr_rate_blocked($db, $acct, 20, 900, 'global')) { http_response_code(429); ap_login_page('Too many attempts. Wait 15 minutes and try again.'); exit; }
     $st = $db->prepare('SELECT * FROM ap_users WHERE email = ? AND disabled = 0');
     $st->execute([$email]);
     $u = $st->fetch();
@@ -70,6 +73,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['a'] ?? '') === 'lo
         $db->prepare('UPDATE ap_users SET last_login = ? WHERE id = ?')->execute([sr_now(), $u['id']]);
         ap_go($u['must_change'] ? 'settings' : 'today');
     }
+    sr_rate_add($db, $acct, 900, 'global');
     http_response_code(401);
     ap_login_page('That email and password do not match.', $email);
     exit;

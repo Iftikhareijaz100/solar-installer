@@ -5,7 +5,7 @@ seoTitle: "Net Billing Documents: K-Electric and LESCO (2026)"
 seoDescription: "Documents for a K-Electric net billing application, what LESCO customers need under NEPRA rules, stage timelines and common reasons for rejection."
 keywords: "K-Electric net billing documents, LESCO net billing, net billing application Pakistan, net metering documents 2026"
 date: "2026-12-22"
-updated: "2026-12-22"
+updated: "2026-12-24"
 category: "Installer guides"
 points:
   - "The applicant must be a three-phase 400V or 11kV consumer."
@@ -16,7 +16,7 @@ faq:
   - q: "How long does a net billing application take?"
     a: "The stated stage limits are counted in working days and add up to roughly eleven weeks in a clean case at K-Electric. Missing papers, site differences or transformer limits add to that. Never promise a date."
   - q: "Is there a government fee?"
-    a: "For systems of 25 kW and below, the Rs 1,000 per kW fee was withdrawn in August 2026. Meter and connection charges still apply. K-Electric's April 2026 guideline was written before that change, so confirm what is payable."
+    a: "For systems of 25 kW and below, NEPRA withdrew the Rs 1,000 per kW fee in April 2026, and since August 2026 the electricity company approves these systems without NEPRA's concurrence. Meter and connection charges still apply. K-Electric's guideline is dated April 2026, so confirm what is payable."
   - q: "Do the same documents work for LESCO?"
     a: "The core ones are the same, but each company can ask for its own forms. Take LESCO's current checklist before you file."
 sources:
