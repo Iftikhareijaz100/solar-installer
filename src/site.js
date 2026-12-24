@@ -27,3 +27,6 @@ export const GROUPS = [
 export const APP_URL = '/app';
 export const TRIAL_URL = '/contact';
 export const UPDATED = '18 December 2026';
+
+// Net billing export rate (national average energy purchase price). Update here when NEPRA revises it.
+export const BUYBACK = { rate: '8.13', year: '2026', checked: '24 December 2026' };

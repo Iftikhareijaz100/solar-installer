@@ -11,7 +11,7 @@ featured: true
 points:
   - "New solar connections are on net billing, not unit-for-unit net metering."
   - "Only a three-phase 400V or 11kV consumer can apply. A single-phase connection has to be changed first."
-  - "Exported units are bought at the national average energy purchase price, which is revised."
+  - "Exported units earn the national average energy purchase price: Rs 8.13 in NEPRA's 2026 figures."
   - "Customers who signed before 9 February 2026 keep their old terms until their agreement ends."
   - "New agreements run five years, and the system size is capped at the sanctioned load."
 faq:
@@ -20,10 +20,11 @@ faq:
   - q: "Is net metering finished in Pakistan?"
     a: "For new connections, yes. Since 9 February 2026 new solar connections are on net billing. Customers with an agreement signed before that date keep their old rate and mechanism until the agreement ends."
   - q: "What rate do exported units get under net billing?"
-    a: "The national average energy purchase price, set by the regulator and revised from time to time. It was reported at around Rs 11 per unit when the rules were notified. Always check the current figure before quoting it."
+    a: "Rs 8.13 per unit in NEPRA's figures for 2026. It is the national average energy purchase price. Many websites still show the Rs 11 reported in February 2026. NEPRA can revise the rate, so check it before quoting."
   - q: "How big can a new solar system be?"
     a: "Under the 2026 rules the system is capped at the customer's sanctioned load. A customer who wants a bigger system needs a load extension first."
 sources:
+  - ["NEPRA: decision of 5 December 2026 using Rs 8.13 for net billing energy, paragraph 18 (PDF)", "https://nepra.org.pk/tariff/Tariff/Ex-WAPDA%20DISCOS/2026/TRF-100%20XWDISCOS%20PERIODIC%20ADJUSTMENT%203rd%20QUARTER%20OF%20CY%202026%2005-12-2026%2022908-25.pdf"]
   - ["NEPRA: S.R.O. 1330(I)/2026, amendment of 6 August 2026 (PDF)", "https://nepra.org.pk/Legislation/3-Reg/3.35%20NEPRA%20%20Prosumer%20Regulations%202026/SRO%201330(I)-2026%20Dated%2006-08-2026.pdf"]
   - ["NEPRA (Prosumer) Regulations 2026, S.R.O. 251(I)/2026 (PDF)", "https://www.nepra.org.pk/Legislation/3-Reg/3.35%20NEPRA%20%20Prosumer%20Regulations%202026/NEPRA%20Prosumer%20Regulations%20(SRO%20251(I)2026)%2009-02-26.PDF"]
   - ["Business Recorder: NEPRA notifies Prosumer Regulations (10 Feb 2026)", "https://www.brecorder.com/news/40406474/nepra-notifies-prosumer-regulations"]
@@ -39,9 +40,11 @@ This page was last checked on 24 December 2026. Rules change, so confirm with NE
 
 ## Net billing in one paragraph
 
-Under the old net metering, an exported unit cancelled out an imported unit, one for one. Under **net billing** the two are priced separately. The units a customer takes from the grid are billed at their normal tariff. The units they send back are bought by the electricity company at the **national average energy purchase price**, a rate set by the regulator. When the rules were notified, news reports put it at around Rs 11 per unit, far below the price of an imported unit. The rate is revised, so never quote it as fixed.
+Under the old net metering, an exported unit cancelled out an imported unit, one for one. Under **net billing** the two are priced separately. The units a customer takes from the grid are billed at their normal tariff. The units they send back are bought by the electricity company at the **national average energy purchase price**, a rate set by the regulator. In NEPRA's figures for 2026 it is **Rs 8.13 per unit**, far below the price of an imported unit. News reports in February put it at around Rs 11, and an earlier version of this page repeated that. See [the current rate and its source](/blog/net-billing-rate-per-unit-pakistan). NEPRA can revise it, so never quote it as fixed.
 
-If the exported value is larger than the bill in a month, the extra is carried to the next bill.
+If the exported value is larger than the imported value in a month, the difference is either credited to the next bill or paid by the electricity company every quarter.
+
+To see it with a customer's own numbers, use the free [net billing calculator](/net-billing-calculator).
 
 ## Who can apply: three-phase only
 
@@ -67,6 +70,8 @@ New agreements under the 2026 rules run for **five years**, down from seven unde
 A new system cannot be bigger than the customer's **sanctioned load**. Under the old rules it could go up to one and a half times. A customer with a 5 kW sanctioned load who wants an 8 kW system needs a **load extension** first.
 
 Read the sanctioned load from the bill before you size anything. It saves a quotation that has to be redone.
+
+Two more limits apply. A system can be **1 MW** at most. And the electricity company stops accepting applications on a transformer once the solar connected to it reaches **80% of the transformer's rated capacity**. In a street with many systems, ask about the transformer before you take an advance.
 
 ## The licence and fee for small systems
 

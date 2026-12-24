@@ -5,6 +5,7 @@ export function GET() {
   const pages = [
     ['/', '1.0', 'weekly'],
     ['/free-checks', '0.9', 'monthly', '2026-12-24'],
+    ['/net-billing-calculator', '0.9', 'monthly', '2026-12-24'],
     ['/string-voltage-calculator', '0.9', 'monthly'],
     ['/electricity-bill-check', '0.9', 'monthly'],
     ['/solar-software', '0.9', 'monthly'],
@@ -13,7 +14,7 @@ export function GET() {
     ...POSTS.map((p) => [`/blog/${p.slug}`, '0.7', 'monthly', p.updated || p.date]),
     ['/contact', '0.7', 'yearly'],
     ['/about', '0.6', 'yearly'],
-    ['/limits', '0.5', 'yearly'],
+    ['/limits', '0.5', 'yearly', '2026-12-24'],
     ['/privacy', '0.3', 'yearly'],
     ['/terms', '0.3', 'yearly'],
   ];

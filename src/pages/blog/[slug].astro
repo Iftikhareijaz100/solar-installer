@@ -79,7 +79,7 @@ const share = wa(`${post.title} ${url}`);
         {post.sources?.length > 0 && (
           <section class="src" aria-labelledby="src-h">
             <h2 id="src-h">Sources</h2>
-            <ul>{post.sources.map(([t, u]) => <li><a href={u} target="_blank" rel="noopener nofollow">{t}</a></li>)}</ul>
+            <ul>{post.sources.map(([t, u]) => <li><a href={u} target="_blank" rel="noopener">{t}</a></li>)}</ul>
           </section>
         )}
 

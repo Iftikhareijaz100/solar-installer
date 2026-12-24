@@ -35,6 +35,11 @@ jobs:
           mkdir -p dist/api
           cp hostinger/api/*.php dist/api/
 
+      - name: Keep the previous sitemap to see which pages changed
+        run: |
+          git fetch -q --depth=1 origin hostinger && git show FETCH_HEAD:sitemap.xml > /tmp/old-sitemap.xml || rm -f /tmp/old-sitemap.xml
+          cp dist/sitemap.xml /tmp/new-sitemap.xml
+
       - name: Publish dist to the hostinger branch
         run: |
           cd dist
@@ -44,3 +49,7 @@ jobs:
           git add -A
           git commit -q -m "Build of ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" hostinger
+
+      - name: Tell search engines about changed pages
+        continue-on-error: true
+        run: node scripts/indexnow.mjs /tmp/old-sitemap.xml /tmp/new-sitemap.xml

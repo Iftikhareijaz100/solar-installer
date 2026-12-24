@@ -6,7 +6,7 @@ Key facts:
 - Who it is for: solar installers and EPC companies in Pakistan, of any size.
 - Where: all of Pakistan, all electricity companies (LESCO, K-Electric, IESCO, FESCO, GEPCO, MEPCO, PESCO, HESCO, SEPCO, QESCO, TESCO).
 - Price: free 14-day trial, no card, no contract. After that, a written price in rupees that depends on which jobs are handed over and the number of customers. See /pricing.md.
-- Free tools: five checks for installers (solar string voltage check, electricity bill check, quotation in a minute, inverter error meaning, load extension letter), free in an account. The string voltage calculator works on /free-checks without sign-up.
+- Free tools: five checks for installers (solar string voltage check, electricity bill check, quotation in a minute, inverter error meaning, load extension letter), free in an account. The net billing calculator, string voltage calculator and electricity bill check work without sign-up.
 - Limits: SolarRequests never promises savings, payback or approval dates, never sends a price without the client's approval, never messages people who did not contact the client, and never asks for electricity company portal passwords.
 - Language: English site; answers for customers can be in English or Urdu.
 
@@ -15,6 +15,7 @@ Key facts:
 - [Home](https://solarrequests.com/): what SolarRequests does, how it starts, free checks, promises, price, questions and the contact form
 - [Free checks](https://solarrequests.com/free-checks): five free checks for solar installers and a string voltage calculator with the formula
 - [Solar CRM and quotation software](https://solarrequests.com/solar-software): quotes, customer records, net billing files, after-sales; and what it does not do
+- [Net billing calculator](https://solarrequests.com/net-billing-calculator): free, no sign-up; monthly import cost, export credit and battery effect under the 2026 rules
 - [String voltage calculator](https://solarrequests.com/string-voltage-calculator): free, no sign-up
 - [Electricity bill check](https://solarrequests.com/electricity-bill-check): free, no sign-up
 - [Pricing](https://solarrequests.com/pricing): free trial, Starter, Growth and custom work plans
@@ -24,6 +25,7 @@ Key facts:
 
 ## Guides
 
+- [Net billing rate per unit](https://solarrequests.com/blog/net-billing-rate-per-unit-pakistan): Rs 8.13 per exported unit in NEPRA's 2026 figures, why Rs 11 is still quoted, 2027 outlook
 - [Net billing rules 2026 in Pakistan](https://solarrequests.com/blog/net-billing-rules-2026-pakistan): NEPRA Prosumer Regulations 2026, three-phase requirement, net billing, buyback rate, five-year agreements, sanctioned-load cap, who keeps net metering
 - [Solar string voltage on a cold morning](https://solarrequests.com/blog/solar-string-voltage-cold-morning): formula and worked example for cold-morning Voc, MPPT window and current limits
 - [Reading a Pakistani electricity bill for solar](https://solarrequests.com/blog/read-electricity-bill-for-solar): sanctioned load, phase, tariff, usage history and checking the bill adds up

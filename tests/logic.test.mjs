@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checkSetup } from '../src/lib/solar.js';
 import { checkBill, complaintLetter, loadLetter } from '../src/lib/bill.js';
+import { netBilling } from '../src/lib/netbilling.js';
 import { quoteTotals, priceRows, toCsv } from '../src/lib/money.js';
 
 const panel = { watt: 585, voc: 52.5, vmp: 44, isc: 14.1, imp: 13.3, maxsys: 1500 };
@@ -69,4 +70,27 @@ test('quote totals skip unpriced lines and count them', () => {
 test('price rows work out rupees per watt; csv cannot run formulas', () => {
   assert.equal(priceRows([{ category: 'Panel', watt: 585, price: 19890 }])[0].perWatt, 34);
   assert.equal(toCsv([['=1+1', 'a,b']]), "'=1+1,\"a,b\"");
+});
+
+const nb = { phase: 'three', kw: 10, load: 10, perKw: 4, use: 900, dayShare: 40, rate: 45, buyback: 8.13, battery: 0 };
+test('net billing prices imports and exports separately', () => {
+  const r = netBilling(nb);
+  assert.equal(r.made, 1200); assert.equal(r.direct, 360); assert.equal(r.exported, 840); assert.equal(r.imported, 540);
+  assert.equal(Math.round(r.importCost), 24300); assert.equal(Math.round(r.credit), 6829); assert.equal(Math.round(r.net), 17471);
+});
+test('a battery moves exported units into the evening, less its losses', () => {
+  const r = netBilling({ ...nb, battery: 10 });
+  assert.equal(r.fromBattery, 270); assert.equal(r.exported, 540); assert.equal(r.imported, 270); assert.equal(Math.round(r.net), 7760);
+});
+test('energy always adds up and never goes negative', () => {
+  for (const battery of [0, 5, 50, 500]) for (const dayShare of [0, 40, 100, 250]) for (const kw of [0, 1, 10, 60]) {
+    const r = netBilling({ ...nb, battery, dayShare, kw });
+    for (const k of ['direct', 'fromBattery', 'exported', 'imported']) assert.ok(r[k] >= 0, k);
+    assert.ok(Math.abs(r.direct + r.fromBattery + r.imported - 900) < 1e-6);
+    assert.ok(Math.abs(r.direct + r.fromBattery / 0.9 + r.exported - r.made) < 1e-6);
+  }
+});
+test('net billing warns about phase and sanctioned load, and asks for missing numbers', () => {
+  const r = netBilling({ ...nb, phase: 'single', kw: 12, rate: '' });
+  assert.deepEqual(r.notes.map((n) => n.id), ['phase', 'load']); assert.deepEqual(r.missing, ['rate']);
 });

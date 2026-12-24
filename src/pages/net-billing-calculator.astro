@@ -1,0 +1,124 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import '../styles/tool.css';
+import { SITE, BUYBACK } from '../site.js';
+
+const fields = [
+  ['kw', 'Solar system (kW)', '10'], ['load', 'Sanctioned load (kW)', '10'],
+  ['perKw', 'Units made per kW, per day', '4'], ['use', 'Units used in a month', '900'],
+  ['dayShare', 'Share used in sunshine hours (%)', '40'], ['battery', 'Battery used each day (kWh)', '0'],
+  ['rate', 'Price of a grid unit (Rs)', '45'], ['buyback', 'Price of an exported unit (Rs)', BUYBACK.rate],
+];
+const faq = [
+  ['What is the net billing rate per unit in Pakistan?', `NEPRA's figure for ${BUYBACK.year} is Rs ${BUYBACK.rate} a unit. It is the national average energy purchase price, and NEPRA can revise it. We last checked it on ${BUYBACK.checked}.`],
+  ['How is a net billing bill worked out?', 'Units taken from the grid are billed at the normal tariff. Units sent to the grid are credited at the energy purchase price. The credit is taken off the bill.'],
+  ['What if the credit is more than the bill?', 'The regulations say the difference is either credited to the next billing cycle or paid by the electricity company every quarter.'],
+  ['Does this include taxes and fixed charges?', 'No. It covers units only. Fixed charges, fuel adjustments, duty and sales tax are extra. For a closer figure, divide a recent bill by its units and use that as the price of a grid unit.'],
+  ['Can I use this if my agreement was signed before 9 February 2026?', 'No. Those customers keep their old rate and mechanism until the agreement ends. This calculator is for net billing.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Net billing calculator for Pakistan', url: `${SITE.url}/net-billing-calculator`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true,
+    description: 'Works out the monthly import cost and export credit of a solar system under Pakistan’s 2026 net billing rules, with or without a battery.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR' }, provider: { '@id': `${SITE.url}/#organization` } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Net Billing Calculator" fullTitle="Net Billing Calculator Pakistan 2026 (Free) | SolarRequests" description={`Free net billing calculator for Pakistan. See import cost, export credit at Rs ${BUYBACK.rate} a unit and the effect of a battery. No sign-up.`} path="/net-billing-calculator" crumb="Net billing calculator" ogImage="/og/net-billing-calculator.jpg" schema={schema}>
+  <PageHero kicker="Free tool" title="Net billing calculator." lede={`See what a solar system does to a monthly bill under the 2026 rules, with exported units at Rs ${BUYBACK.rate}. No sign-up.`} crumbs={[{ href: '/', label: 'Home' }, { href: '/free-checks', label: 'Free checks' }, { label: 'Net billing calculator' }]} />
+
+  <section class="band tl tool" aria-labelledby="nb-h">
+    <div class="wrap">
+      <h2 id="nb-h">The customer’s numbers</h2>
+      <div class="tl-box">
+        <form class="tl-card" data-nbcalc>
+          <p>The boxes hold an example. Type the customer’s own numbers over it.</p>
+          <div class="tl-fields">
+            <label>Connection<select name="phase"><option value="three">Three phase</option><option value="single">Single phase</option></select></label>
+            {fields.map(([n, l, v]) => <label>{l}<input name={n} value={v} inputmode="decimal" autocomplete="off" /></label>)}
+          </div>
+        </form>
+        <div class="tl-card">
+          <p class="tl-verdict" data-verdict aria-live="polite">Turn on JavaScript to use the calculator.</p>
+          <p data-sub></p>
+          <ul class="tl-res" data-out></ul>
+          <p class="nb-note">This is arithmetic on the numbers you typed. It is not a promise of a bill or a saving. Taxes, fixed charges and fuel adjustments are not included.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band tl alt" aria-labelledby="nf-h">
+    <div class="wrap narrow">
+      <h2 id="nf-h">How it is worked out</h2>
+      <p><b>Units bill = units imported × grid price − units exported × Rs {BUYBACK.rate}</b></p>
+      <p>Take a 10 kW system making 4 units per kW a day, which is 1,200 units a month. The home uses 900 units, 40% of them in sunshine hours, and pays Rs 45 a unit.</p>
+      <table class="tl-table nb-table">
+        <thead><tr><th>In a month</th><th>No battery</th><th>10 kWh used daily</th></tr></thead>
+        <tbody>
+          <tr><th>Solar used at home</th><td data-l="No battery: ">360 units</td><td data-l="10 kWh battery: ">630 units</td></tr>
+          <tr><th>Sent to the grid</th><td data-l="No battery: ">840 units, Rs 6,829 credit</td><td data-l="10 kWh battery: ">540 units, Rs 4,390 credit</td></tr>
+          <tr><th>Taken from the grid</th><td data-l="No battery: ">540 units, Rs 24,300</td><td data-l="10 kWh battery: ">270 units, Rs 12,150</td></tr>
+          <tr><th>Left to pay for units</th><td data-l="No battery: ">Rs 17,471</td><td data-l="10 kWh battery: ">Rs 7,760</td></tr>
+        </tbody>
+      </table>
+      <p>The battery loses about 10% of what it stores, and the calculator allows for that. It does not count the price of the battery.</p>
+      <h2>Where to find each number</h2>
+      <ul class="plain">
+        <li><b>Sanctioned load, phase and units:</b> on the electricity bill. See <a href="/blog/read-electricity-bill-for-solar">how to read it</a>.</li>
+        <li><b>Units per kW per day:</b> from your design software or a system you installed nearby. Four is only an example. Winter is lower.</li>
+        <li><b>Share used in sunshine hours:</b> ask who is home during the day and what runs. Water pumps and air conditioners change it most.</li>
+        <li><b>Price of an exported unit:</b> Rs {BUYBACK.rate} for {BUYBACK.year}. Read <a href="/blog/net-billing-rate-per-unit-pakistan">why some sites still say Rs 11</a>.</li>
+      </ul>
+      <p>The full rules are in the <a href="/blog/net-billing-rules-2026-pakistan">2026 net billing guide</a>.</p>
+    </div>
+  </section>
+
+  <Faq items={faq.map(([q, a]) => ({ q, a, c: 'tools' }))} id="nbq" kicker="Questions" title="Questions about net billing bills" />
+  <CtaBand title="Explaining this to customers all day?" text="We prepare your quotations and track every net billing file. Free for 14 days." message="Hi SolarRequests, I used your net billing calculator and want to know more." />
+</Base>
+
+<script>
+  import { netBilling } from '../lib/netbilling.js';
+  const f = document.querySelector<HTMLFormElement>('[data-nbcalc]')!;
+  const out = document.querySelector('[data-out]')!;
+  const verdict = document.querySelector('[data-verdict]')!;
+  const sub = document.querySelector('[data-sub]')!;
+  const NAME: Record<string, string> = { kw: 'solar system', perKw: 'units made per kW', use: 'units used', dayShare: 'share used in sunshine hours', rate: 'price of a grid unit', buyback: 'price of an exported unit' };
+  const n = (v: number) => Math.round(v).toLocaleString('en-US');
+  const row = (level: string, title: string, detail: string) => {
+    const li = document.createElement('li'); li.className = level;
+    const b = document.createElement('b'); b.textContent = title;
+    li.append(b, detail); return li;
+  };
+  const run = () => {
+    const d = Object.fromEntries(new FormData(f)) as Record<string, string>;
+    const r = netBilling(d);
+    const notes = r.notes.map((x: { level: string; title: string; detail: string }) => row(x.level, x.title, x.detail));
+    if (r.missing.length) {
+      verdict.textContent = 'A number is missing';
+      sub.textContent = `Fill in: ${r.missing.map((k: string) => NAME[k]).join(', ')}.`;
+      out.replaceChildren(...notes);
+      return;
+    }
+    verdict.textContent = r.net! >= 0 ? `About Rs ${n(r.net!)} left to pay for units` : `About Rs ${n(-r.net!)} in credit`;
+    sub.textContent = `Without solar, the same units would cost Rs ${n(r.before!)}.`;
+    out.replaceChildren(
+      ...notes,
+      row('ok', `${n(r.direct! + r.fromBattery!)} units used at home`, r.fromBattery ? `${n(r.direct!)} straight from the panels and ${n(r.fromBattery)} from the battery, out of ${n(r.made!)} made.` : `Out of ${n(r.made!)} units made in the month.`),
+      row('set', `${n(r.exported!)} units sent to the grid`, `Credit of Rs ${n(r.credit!)}.`),
+      row('', `${n(r.imported!)} units taken from the grid`, `Cost of Rs ${n(r.importCost!)}.`),
+      ...(r.ratio && r.ratio > 1 ? [row('', `A unit used at home is worth ${r.ratio.toFixed(1)} times an exported one`, `Rs ${d.rate} against Rs ${d.buyback}.`)] : []),
+    );
+  };
+  f.addEventListener('input', run);
+  f.addEventListener('submit', (e) => e.preventDefault());
+  run();
+</script>
+
+<style>
+  .nb-note { font-size: .92rem; }
+  @media (max-width: 640px) { .nb-table td::before { content: attr(data-l); font-weight: 600; color: var(--ink); } }
+</style>

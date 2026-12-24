@@ -28,12 +28,13 @@ sources:
 
 Most delays in a net billing file come from a missing paper or a site that does not match the form. This page lists what to collect before you file.
 
-This page was last checked on 22 December 2026. Lists change, so open the company's own page before you submit. It is not legal advice.
+This page was last checked on 24 December 2026. Lists change, so open the company's own page before you submit. It is not legal advice.
 
-## Check these two things first
+## Check these three things first
 
 1. The connection is **three phase** (400V) or 11kV. If not, [change it first](/blog/single-phase-to-three-phase-for-solar).
 2. The system is **no larger than the sanctioned load**.
+3. The **transformer has room**. Under the 2026 rules, no new application is accepted once solar on that transformer reaches 80% of its rated capacity.
 
 ## K-Electric: documents
 

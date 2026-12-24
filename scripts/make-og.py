@@ -9,6 +9,7 @@ pages = [
   ('free-checks', 'Free for installers', 'Five free checks for solar installers.', 'String voltage · Bill check · Quotation · Inverter errors · Load extension'),
   ('pricing', 'Pricing', 'Free for 14 days. Then one price in rupees, in writing.', 'No card · No contract · Stop any time'),
   ('solar-software', 'Solar software', 'CRM and quotation software for solar installers.', 'Quotes · Customers · Net billing files · After-sales'),
+  ('net-billing-calculator', 'Free tool', 'Net billing calculator for Pakistan.', 'Import cost · Export credit · Battery'),
   ('string-voltage-calculator', 'Free tool', 'Solar string voltage calculator.', 'Cold-morning voltage · MPPT range · Current'),
   ('electricity-bill-check', 'Free tool', 'Electricity bill check.', 'Units · Readings · Phase · Correction letter'),
   ('contact', 'Free setup call', 'Tell us about your solar company.', 'WhatsApp 0315 2552692'),
