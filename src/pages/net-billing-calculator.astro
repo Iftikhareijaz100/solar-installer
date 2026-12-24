@@ -17,6 +17,7 @@ const faq = [
   ['How is a net billing bill worked out?', 'Units taken from the grid are billed at the normal tariff. Units sent to the grid are credited at the energy purchase price. The credit is taken off the bill.'],
   ['What if the credit is more than the bill?', 'The regulations say the difference is either credited to the next billing cycle or paid by the electricity company every quarter.'],
   ['Does this include taxes and fixed charges?', 'No. It covers units only. Fixed charges, fuel adjustments, duty and sales tax are extra. For a closer figure, divide a recent bill by its units and use that as the price of a grid unit.'],
+  ['Is tax taken off the export credit?', 'It was on the one real bill we checked: an IESCO bill from November 2026 took 5.5% income tax off the credit. The calculator shows the credit before that tax. Check the line on the customer’s own bill.'],
   ['Can I use this if my agreement was signed before 9 February 2026?', 'No. Those customers keep their old rate and mechanism until the agreement ends. This calculator is for net billing.'],
 ];
 const schema = [
@@ -44,7 +45,7 @@ const schema = [
           <p class="tl-verdict" data-verdict aria-live="polite">Turn on JavaScript to use the calculator.</p>
           <p data-sub></p>
           <ul class="tl-res" data-out></ul>
-          <p class="nb-note">This is arithmetic on the numbers you typed. It is not a promise of a bill or a saving. Taxes, fixed charges and fuel adjustments are not included.</p>
+          <p class="nb-note">This is arithmetic on the numbers you typed. It is not a promise of a bill or a saving. Taxes, fixed charges and fuel adjustments are not included, and income tax may be taken off the export credit.</p>
         </div>
       </div>
     </div>

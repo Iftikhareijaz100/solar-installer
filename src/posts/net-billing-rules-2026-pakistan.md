@@ -15,6 +15,8 @@ points:
   - "Customers who signed before 9 February 2026 keep their old terms until their agreement ends."
   - "New agreements run five years, and the system size is capped at the sanctioned load."
 faq:
+  - q: "Will adding panels end my old net metering terms?"
+    a: "It can. The April 2026 amendment protects old agreements, but not after a change that alters the system's maximum output. Ask the electricity company in writing before adding panels or a bigger inverter."
   - q: "Can a single-phase home get net billing?"
     a: "No. The 2026 rules define an applicant as a three-phase 400V or 11kV consumer. A single-phase home has to change to three phase before it applies."
   - q: "Is net metering finished in Pakistan?"
@@ -30,6 +32,8 @@ sources:
   - ["Business Recorder: NEPRA notifies Prosumer Regulations (10 Feb 2026)", "https://www.brecorder.com/news/40406474/nepra-notifies-prosumer-regulations"]
   - ["Geo News: No more net metering as government shifts to net billing", "https://www.geo.tv/latest/650018-no-more-net-metering-as-govt-shifts-to-net-billing"]
   - ["Business Recorder: Pre-9 February agreements keep existing net metering rates (3 Apr 2026)", "https://www.brecorder.com/news/amp/40414602"]
+  - ["Pakistan Today: existing agreements protected, material changes are not (3 Apr 2026)", "https://www.pakistantoday.com.pk/2026/04/03/nepra-revises-solar-rules-protects-existing-net-metering-agreements"]
+  - ["The Nation: Export MDI check on solar connections (1 Apr 2026)", "https://www.nation.com.pk/01-Apr-2026/govt-tightens-net-metering-rules-ends-incentives-excess-solar-power-generation"]
   - ["Dawn: Licence and fee curbs on prosumers abolished", "https://www.dawn.com/news/1995869"]
   - ["NEPRA: amendment to the Prosumer Regulations 2026 (PDF)", "https://www.nepra.org.pk/Admission%20Notices/2026/02%20Feb/Notification_Amendment_Prosumer%20Regs-Final.pdf"]
 ---
@@ -60,6 +64,14 @@ So when a customer asks “does this affect me?”, the first question is simple
 
 - **Signed before 9 February 2026:** old terms until the agreement ends.
 - **New connection, or renewal:** net billing under the 2026 rules.
+
+There is one trap. An old customer **loses the old terms by changing the system so that its maximum output changes**. More panels or a bigger inverter can do that. Tell the customer before you quote an extension, and ask the electricity company in writing how it will treat the change.
+
+## Export above the approved capacity earns nothing
+
+In April 2026 the government added an **Export MDI check**. MDI is the highest rate of export the meter recorded in the month, in kW. If a system sends out more than its approved capacity, the excess is counted as zero units.
+
+So compare two numbers on the bill: the approved capacity and the export MDI. If the inverter is larger than the approval, set its export limit to the approved figure.
 
 ## Agreements now run five years
 

@@ -11,6 +11,7 @@ points:
   - "New net billing customers: Rs 8.13 for each exported unit, by NEPRA's figure for 2026."
   - "Customers with an agreement from before 9 February 2026: Rs 25.32 is the matching figure."
   - "The Rs 10 to 11 seen on many websites came from press reports in February 2026."
+  - "One real bill we checked also had 5.5% income tax taken off the export credit."
   - "The reference is being reset for 2027. Check it again in January before you quote."
 faq:
   - q: "What is the net billing rate per unit in Pakistan in 2026?"
@@ -24,6 +25,7 @@ faq:
 sources:
   - ["NEPRA: quarterly adjustment decision for July to September 2026, dated 5 December 2026, paragraph 18 (PDF)", "https://nepra.org.pk/tariff/Tariff/Ex-WAPDA%20DISCOS/2026/TRF-100%20XWDISCOS%20PERIODIC%20ADJUSTMENT%203rd%20QUARTER%20OF%20CY%202026%2005-12-2026%2022908-25.pdf"]
   - ["NEPRA (Prosumer) Regulations 2026, S.R.O. 251(I)/2026, regulation 14 (PDF)", "https://www.nepra.org.pk/Legislation/3-Reg/3.35%20NEPRA%20%20Prosumer%20Regulations%202026/NEPRA%20Prosumer%20Regulations%20(SRO%20251(I)2026)%2009-02-26.PDF"]
+  - ["AJ Electric: a real IESCO net billing bill explained (video, December 2026)", "https://www.youtube.com/watch?v=vZAH-AFKOHg"]
   - ["The Nation: NEPRA's power purchase price for 2026 (10 Jan 2026)", "https://www.nation.com.pk/10-Jan-2026/nepra-projects-higher-capacity-charges-2026"]
   - ["The Nation: power purchase price projections for 2027 (20 Oct 2026)", "https://www.nation.com.pk/20-Oct-2026/power-purchase-price-projected-rs25-883-29-255-per-unit-cy2027"]
   - ["Dawn: Nepra pulls the plug on net-metering (Feb 2026)", "https://www.dawn.com/news/1972203/nepra-pulls-the-plug-on-net-metering"]
@@ -64,6 +66,21 @@ Take a home that sends 840 units to the grid in a month.
 That is Rs 2,411 a month the customer was told about and will not see. They will find it on the first bill, and you will get the call.
 
 You can put your customer's own numbers into the free [net billing calculator](/net-billing-calculator). It shows the units used at home, the export credit and what a battery changes.
+
+## What a real bill shows
+
+The installer AJ Electric showed one of the first net billing bills [in a video](https://www.youtube.com/watch?v=vZAH-AFKOHg): an IESCO home with a 10 kW system, billed in November 2026. We checked the sums.
+
+| Line on the bill | Amount |
+|---|---|
+| Exported units | 18,075 |
+| Export credit | Rs 146,949.75 |
+| Income tax, section 153(1)(a) | Rs 8,082 |
+| Credit after tax | Rs 138,867.75 |
+
+The credit divided by the units is exactly **Rs 8.13**. The tax is **5.5%** of the credit, which leaves about Rs 7.68 a unit. This is one bill, and the tax may differ for other customers, so check the line on your own customer's bill.
+
+That customer still had about Rs 4 lakh to pay. The bill covered roughly a year, and the 10,745 units taken from the grid cost about Rs 50 each with taxes.
 
 ## What may change in 2027
 
