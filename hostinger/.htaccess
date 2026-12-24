@@ -19,6 +19,7 @@ ErrorDocument 404 /404.html
   RewriteRule ^how-it-works/?$ /#how [NE,L,R=301]
   RewriteRule ^rules/?$ /blog/net-billing-rules-2026-pakistan [L,R=301]
   RewriteRule ^trial/?$ /contact [L,R=301]
+  RewriteRule ^projects/?$ / [L,R=301]
   RewriteRule ^(solar-quotation-maker|warranty-card-maker|load-extension-application|inverter-error-codes|solar-price-list-reader|free-tools)/?$ /free-checks [L,R=301]
   RewriteRule ^solar-setup-checker/?$ /string-voltage-calculator [L,R=301]
   RewriteRule ^electricity-bill-checker/?$ /electricity-bill-check [L,R=301]

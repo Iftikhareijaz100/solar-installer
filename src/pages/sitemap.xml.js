@@ -4,7 +4,7 @@ import { POSTS } from '../blog.js';
 export function GET() {
   const pages = [
     ['/', '1.0', 'weekly'],
-    ['/free-checks', '0.9', 'monthly'],
+    ['/free-checks', '0.9', 'monthly', '2026-12-24'],
     ['/string-voltage-calculator', '0.9', 'monthly'],
     ['/electricity-bill-check', '0.9', 'monthly'],
     ['/solar-software', '0.9', 'monthly'],
@@ -17,11 +17,12 @@ export function GET() {
     ['/privacy', '0.3', 'yearly'],
     ['/terms', '0.3', 'yearly'],
   ];
-  const today = new Date().toISOString().slice(0, 10);
+  // Pages without a date of their own: change this when their content changes
+  const changed = '2026-12-22';
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages
-  .map(([p, pr, cf, lm]) => `  <url><loc>${SITE.url}${p === '/' ? '/' : p}</loc><lastmod>${lm || today}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`)
+  .map(([p, pr, cf, lm]) => `  <url><loc>${SITE.url}${p === '/' ? '/' : p}</loc><lastmod>${lm || changed}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`)
   .join('\n')}
 </urlset>
 `;

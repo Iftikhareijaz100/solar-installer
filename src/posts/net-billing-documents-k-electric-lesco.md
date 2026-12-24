@@ -42,7 +42,7 @@ For every applicant:
 - CNIC of the owner, with name and address matching the bill
 - Latest K-Electric bill
 - Vendor checklist, filled and authenticated
-- PPIB vendor certificate
+- PPIB vendor certificate ([how installers get certified](/blog/ppib-solar-installer-certification))
 - Inverter data sheet
 - Inverter settings on the vendor's letterhead, stamped and signed
 

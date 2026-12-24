@@ -1,11 +1,11 @@
 ---
-title: "What a good solar quotation includes: a checklist for Pakistani installers"
-description: "Eight things every solar quotation should show, from validity dates and model names to warranty terms and what is not included, so customers trust it and compare fairly."
-seoTitle: "Solar Quotation Checklist: 8 Things Every Quote Needs"
-seoDescription: "What to put in a solar quotation in Pakistan: validity date, models, line items, warranty terms and exclusions, so customers trust it and compare fairly."
+title: "Solar quotation format for Pakistan: free template and checklist"
+description: "A free solar quotation format you can download and edit, with totals worked out for you, plus the eight things every quotation should show."
+seoTitle: "Solar Quotation Format in Pakistan: Free Excel Template"
+seoDescription: "Free solar quotation format for Pakistani installers. Download the Excel template with automatic totals and check the eight things every quote needs."
 keywords: "solar quotation format, solar quotation Pakistan, solar system quotation, solar installer quotation template"
 date: "2026-12-18"
-updated: "2026-12-18"
+updated: "2026-12-24"
 category: "Running the business"
 points:
   - "A quotation without a validity date invites arguments when prices move."
@@ -19,6 +19,20 @@ faq:
 ---
 
 Customers in Pakistan often collect three or four quotations before they decide. The one that wins is not always the cheapest. It is usually the one that is clearest and easiest to trust. Here is what to put in it.
+
+## Download the free quotation format
+
+**[Download the solar quotation format (Excel)](/downloads/solar-quotation-format.xlsx)**. No sign-up. Fill in the shaded cells with your company, the customer, your items and your rates. The amounts and total are worked out for you, and it is set to print on one A4 page. It also opens in Google Sheets.
+
+It has no prices in it, because yours change. Check the tax line with your accountant before you use it.
+
+| Part of the quotation | What it holds |
+| --- | --- |
+| Top | Your company, quotation number, date, price validity |
+| Customer | Name, address, electricity company, sanctioned load, phase, system size |
+| Items | Panels, inverter, battery, structure, cables, protection, earthing, installation, paperwork, transport |
+| Totals | Subtotal, discount, tax if charged, total |
+| Terms | Payment, delivery time, each warranty, what is not included, signatures |
 
 ## 1. Your company's name and contact
 
